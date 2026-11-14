@@ -1,27 +1,25 @@
-// Feature definitions for subscriptions
-const features = [
-  { id: "qr", name: "QR Functionality", description: "Basic QR code for menu scanning" },
-  { id: "premium_qr", name: "Premium QR", description: "Custom branded QR code with advanced design" },
-  { id: "additional_qr", name: "Additional/Paid QR", description: "Extra QR codes for different purposes" },
-  { id: "website", name: "Restaurant Website", description: "Dedicated restaurant website with customizable theme" },
-  { id: "inquiry", name: "Inquiry Form", description: "Contact and inquiry form for customer requests" },
-  { id: "offers", name: "Offer Module", description: "Create and manage special offers and promotions" },
-  { id: "google_review", name: "Google Review", description: "Integrated Google review collection and display" },
-];
+import { getAllFeatures as getCatalogFeatures } from "../../packages/data/featureData";
 
-export const getAllFeatures = () => features;
+export const getAllFeatures = () => getCatalogFeatures();
 
-export const getFeatureById = (id) => features.find(f => f.id === id);
+export const getFeatureById = (id) => {
+  const all = getCatalogFeatures();
+  return all.find(f => f.id === id) || { id, name: id.replace(/_/g, ' ').toUpperCase(), description: "" };
+};
 
-export const getFeaturesByIds = (ids) => ids.map(id => getFeatureById(id)).filter(Boolean);
+export const getFeaturesByIds = (ids = []) => ids.map(id => getFeatureById(id)).filter(Boolean);
 
-export const getFeaturesByPackageName = (packageName) => {
-  const packageFeatures = {
-    "Basic": ["qr", "website"],
-    "Standard": ["qr", "premium_qr", "website", "inquiry", "offers", "google_review"],
-    "Premium": ["qr", "premium_qr", "additional_qr", "website", "inquiry", "offers", "google_review"],
-    "Starter": ["qr"],
-  };
-  const featureIds = packageFeatures[packageName] || [];
-  return getFeaturesByIds(featureIds);
+export const getFeaturesByPackageName = (packageName = "") => {
+  const name = packageName.toLowerCase();
+  const all = getCatalogFeatures();
+  if (name.includes("trial") || name.includes("free")) {
+    return all;
+  }
+  if (name.includes("starter")) {
+    return all.filter(f => ["qr_menu", "sharp_download", "table_sessions", "waiter_request", "live_orders"].includes(f.id));
+  }
+  if (name.includes("pro")) {
+    return all.filter(f => !["ai_prompts", "gst_reports", "design_requests"].includes(f.id));
+  }
+  return all;
 };

@@ -104,11 +104,17 @@ export default function PackageDetailsDrawer() {
                         <span className="font-medium text-theme">{tier.durationDisplay}</span>
                       </div>
                       <div className="text-2xl font-bold text-theme mt-2">
-                        ₹{tier.price.toLocaleString()}
+                        {tier.price === 0 ? "₹0 (Free Trial)" : `₹${tier.price.toLocaleString()}`}
                       </div>
-                      <div className="text-xs text-secondary mt-0.5">
-                        ≈ ₹{Math.round(tier.price / (tier.durationDays / 30)).toLocaleString()} / month
-                      </div>
+                      {tier.price > 0 ? (
+                        <div className="text-xs text-secondary mt-0.5">
+                          ≈ ₹{Math.round(tier.price / (tier.durationDays / 30)).toLocaleString()} / month
+                        </div>
+                      ) : (
+                        <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
+                          100% Free · No Payment Required
+                        </div>
+                      )}
                     </div>
                     <div className="text-[11px] text-secondary mt-3 pt-2 border-t border-theme/60 flex items-center justify-between">
                       <span>Duration:</span>

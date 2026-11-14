@@ -103,9 +103,9 @@ export default function PackageTable({
                             title={`${tier.durationDisplay} (${tier.durationDays} Days): ₹${tier.price.toLocaleString()}`}
                           >
                             <span className="text-secondary text-[11px]">
-                              {tier.durationDays === 30 ? "1 Mo" : tier.durationDays === 180 ? "6 Mos" : "1 Yr"}:
+                              {tier.durationDays === 30 ? (tier.price === 0 ? "Trial" : "1 Mo") : tier.durationDays === 180 ? "6 Mos" : "1 Yr"}:
                             </span>
-                            <span>₹{tier.price.toLocaleString()}</span>
+                            <span>{tier.price === 0 ? "₹0 (Free Trial)" : `₹${tier.price.toLocaleString()}`}</span>
                             {tier.isPopular && (
                               <span className="text-[9px] bg-amber-500 text-white font-bold rounded px-1 uppercase tracking-tight">
                                 Best
