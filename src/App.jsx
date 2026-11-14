@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AdminLayout from "./layouts/AdminLayout";
 import PlaceholderPage from "./pages/PlaceholderPage";
+import DashboardPage from "./pages/dashboard/DashboardPage";
 import RestaurantsPage from "./pages/restaurants/RestaurantsPage";
 import PackagesPage from "./pages/packages/PackagesPage";
 import SubscriptionsPage from "./pages/subscriptions/SubscriptionsPage";
@@ -27,7 +28,7 @@ export default function App() {
         {/* Protected Routes (Accessible only when logged in) */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AdminLayout />}>
-            <Route index element={<PlaceholderPage title="Dashboard" />} />
+            <Route index element={<DashboardPage />} />
             <Route path="/master-menu" element={<MasterMenuPage />} />
             <Route path="/restaurants" element={<RestaurantsPage />} />
             <Route path="/biz-growth" element={<BizGrowthPage />} />
