@@ -13,7 +13,7 @@ function TemplateCard({ template, onEdit, onDelete, API_BASE }) {
         {/* Precise image wrapper that strictly shrink-wraps the rendered image */}
         <div className="relative max-h-full max-w-full inline-block shadow-sm">
           <img 
-            src={`${API_BASE}${template.imagePath}`} 
+            src={template.imagePath?.startsWith('http') ? template.imagePath : `${API_BASE}${template.imagePath}`} 
             alt={template.name}
             className="max-h-56 max-w-full w-auto h-auto object-contain rounded-sm select-none block"
             style={{ imageRendering: "auto" }}

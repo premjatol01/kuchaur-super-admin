@@ -313,7 +313,7 @@ export default function MapCoordinatesModal() {
             {/* Template Image with high-quality rendering */}
             <img
               ref={imgRef}
-              src={`${API_BASE}${selectedTemplate.imagePath}`}
+              src={selectedTemplate.imagePath?.startsWith('http') ? selectedTemplate.imagePath : `${API_BASE}${selectedTemplate.imagePath}`}
               alt="Template"
               className="max-h-[62vh] max-w-full w-auto h-auto pointer-events-none select-none block rounded-sm"
               style={{ imageRendering: "auto" }}
