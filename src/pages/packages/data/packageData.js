@@ -1,0 +1,110 @@
+import { packageFeatureGroups } from "./featureData";
+
+export const initialPackages = [
+  {
+    id: "PKG-TRIAL",
+    name: "1 Month Free Trial",
+    description: "Full-access 30-day risk-free trial for new restaurants with complete platform features",
+    maxTables: 15,
+    duration: "30_days",
+    durationDisplay: "1 Month Free Trial (30 Days)",
+    price: 0,
+    features: [
+      "qr_menu",
+      "table_sessions",
+      "waiter_request",
+      "table_games",
+      "website",
+      "offers_promos",
+      "google_review",
+      "biz_growth"
+    ],
+    status: "active",
+    createdAt: "2024-01-01",
+    updatedAt: "2024-01-01",
+  },
+  {
+    id: "PKG-001",
+    name: "Starter Plan",
+    description: "Essential table QR ordering and digital presence for cafes & quick-service food trucks",
+    maxTables: 10,
+    duration: "30_days",
+    durationDisplay: "30 Days / 1 Year",
+    price: 499,
+    features: [
+      "qr_menu",
+      "table_sessions",
+      "waiter_request",
+      "website",
+      "live_orders"
+    ],
+    status: "active",
+    createdAt: "2024-01-15",
+    updatedAt: "2024-01-15",
+  },
+  {
+    id: "PKG-002",
+    name: "Pro Growth Plan",
+    description: "Complete dine-in ordering, guest games & marketing automation for growing restaurants",
+    maxTables: 35,
+    duration: "30_days",
+    durationDisplay: "30 Days / 1 Year",
+    price: 1499,
+    features: [
+      "qr_menu",
+      "designer_qr",
+      "sharp_download",
+      "table_sessions",
+      "waiter_request",
+      "live_orders",
+      "table_games",
+      "offers_promos",
+      "social_campaign",
+      "wifi_sharing",
+      "google_review",
+      "biz_growth"
+    ],
+    status: "active",
+    createdAt: "2024-01-10",
+    updatedAt: "2024-02-20",
+  },
+  {
+    id: "PKG-003",
+    name: "Enterprise Plan",
+    description: "Complete multi-staff management, AI menu engineering & dedicated support for busy venues & chains",
+    maxTables: 100,
+    duration: "30_days",
+    durationDisplay: "30 Days / 1 Year",
+    price: 3499,
+    features: [
+      "qr_menu",
+      "designer_qr",
+      "sharp_download",
+      "table_sessions",
+      "waiter_request",
+      "live_orders",
+      "table_games",
+      "offers_promos",
+      "social_campaign",
+      "wifi_sharing",
+      "google_review",
+      "biz_growth",
+      "website",
+      "multi_staff",
+      "gst_reports"
+    ],
+    status: "active",
+    createdAt: "2024-01-05",
+    updatedAt: "2024-03-01",
+  },
+];
+
+export const durationOptions = [
+  { value: "free_trial", label: "1 Month Free Trial (30 Days)", days: 30 },
+  { value: "30_days", label: "30 Days", days: 30 },
+  { value: "3_months", label: "3 Months", days: 90 },
+  { value: "6_months", label: "6 Months", days: 180 },
+  { value: "1_year", label: "1 Year", days: 365 },
+];
+
+export { packageFeatureGroups };
