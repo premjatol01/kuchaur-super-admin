@@ -1,10 +1,30 @@
 import { create } from 'zustand';
 import { authAPI } from '../api/auth';
 
+const getStoredUser = () => {
+  try {
+    const raw = localStorage.getItem('user');
+    if (!raw || raw === 'undefined' || raw === 'null') return null;
+    return JSON.parse(raw);
+  } catch {
+    localStorage.removeItem('user');
+    return null;
+  }
+};
+
+const initialToken = localStorage.getItem('token');
+const initialUser = getStoredUser();
+const initialAuth = Boolean(initialToken && initialUser?.role === 'super_admin');
+
+if (!initialAuth && (initialToken || initialUser)) {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+}
+
 const useAuthStore = create((set) => ({
-  user: JSON.parse(localStorage.getItem('user')) || null,
-  token: localStorage.getItem('token') || null,
-  isAuthenticated: !!localStorage.getItem('token'),
+  user: initialAuth ? initialUser : null,
+  token: initialAuth ? initialToken : null,
+  isAuthenticated: initialAuth,
   isLoading: false,
   error: null,
 
@@ -12,26 +32,34 @@ const useAuthStore = create((set) => ({
     set({ isLoading: true, error: null });
     try {
       const response = await authAPI.login({ email, password });
-      
-      // Response structure assumes the data comes back in response.data due to axios interceptor
-      // But we just did response.data in interceptor, so `response` is the payload here
-      const { user, token } = response.data;
-      
+
+      const payload = response?.data || response;
+      const { user, token } = payload || {};
+
+      if (!token || !user) {
+        throw new Error(response?.message || 'Invalid login response from server');
+      }
+
+      if (user.role !== 'super_admin') {
+        throw new Error('Access denied. Super Admin credentials are required.');
+      }
+
       localStorage.setItem('user', JSON.stringify(user));
       localStorage.setItem('token', token);
-      
-      set({ 
-        user, 
-        token, 
-        isAuthenticated: true, 
-        isLoading: false 
+
+      set({
+        user,
+        token,
+        isAuthenticated: true,
+        isLoading: false,
+        error: null,
       });
-      
-      return response; // Return response on success
+
+      return response;
     } catch (err) {
-      set({ 
-        error: err.message || 'Login failed', 
-        isLoading: false 
+      set({
+        error: err.message || 'Login failed',
+        isLoading: false,
       });
       throw err;
     }
@@ -45,9 +73,9 @@ const useAuthStore = create((set) => ({
     } finally {
       localStorage.removeItem('user');
       localStorage.removeItem('token');
-      set({ user: null, token: null, isAuthenticated: false });
+      set({ user: null, token: null, isAuthenticated: false, error: null });
     }
-  }
+  },
 }));
 
 export default useAuthStore;

@@ -31,8 +31,8 @@ export default function LoginPage() {
   const displayError = localError || error;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface">
-      <div className="w-full max-w-md p-8 bg-white dark:bg-[var(--color-surface)] rounded-xl shadow-sm border border-theme">
+    <div className="min-h-screen flex items-center justify-center bg-theme p-4">
+      <div className="w-full max-w-md p-8 bg-surface rounded-xl shadow-sm border border-theme">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-theme">Super Admin Login</h1>
           <p className="text-sm text-secondary mt-2">Sign in to manage the platform</p>
@@ -42,6 +42,7 @@ export default function LoginPage() {
           <Input
             label="Email Address"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="admin@example.com"
@@ -50,6 +51,7 @@ export default function LoginPage() {
           <Input
             label="Password"
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
