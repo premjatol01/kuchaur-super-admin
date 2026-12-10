@@ -12,9 +12,27 @@ const getStoredUser = () => {
   }
 };
 
+const isTokenValid = (token) => {
+  if (!token || typeof token !== 'string') return false;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64));
+    if (payload?.exp && payload.exp * 1000 <= Date.now()) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 const initialToken = localStorage.getItem('token');
 const initialUser = getStoredUser();
-const initialAuth = Boolean(initialToken && initialUser?.role === 'super_admin');
+const initialAuth = Boolean(
+  isTokenValid(initialToken) && initialUser?.role === 'super_admin'
+);
 
 if (!initialAuth && (initialToken || initialUser)) {
   localStorage.removeItem('token');
@@ -28,10 +46,10 @@ const useAuthStore = create((set) => ({
   isLoading: false,
   error: null,
 
-  login: async (email, password) => {
+  login: async (email, password, rememberMe = false) => {
     set({ isLoading: true, error: null });
     try {
-      const response = await authAPI.login({ email, password });
+      const response = await authAPI.login({ email, password, rememberMe });
 
       const payload = response?.data || response;
       const { user, token } = payload || {};

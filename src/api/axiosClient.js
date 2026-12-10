@@ -50,7 +50,7 @@ axiosClient.interceptors.response.use(
       
       // Don't reload if we're already on the login page
       if (window.location.pathname !== '/login') {
-        window.location.href = '/login';
+        window.location.replace('/login');
       }
     }
     return Promise.reject(error.response?.data || new Error(error.message));
