@@ -1,3 +1,4 @@
+import { getBackendOrigin } from "../../utils/network";
 import { useEffect } from "react";
 import { Plus, LayoutTemplate, Trash2, Edit3, Sparkles } from "lucide-react";
 import Button from "../../components/ui/Button";
@@ -90,7 +91,7 @@ export default function QRConfigPage() {
     fetchTemplates();
   }, [fetchTemplates]);
 
-  const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5000';
+  const API_BASE = getBackendOrigin();
 
   return (
     <div className="flex flex-col h-full space-y-6">

@@ -1,3 +1,4 @@
+import { getBackendOrigin } from "../../../utils/network";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { MoreHorizontal, Eye, Edit2, Power, CreditCard, ToggleLeft, X, Mail } from "lucide-react";
@@ -171,7 +172,7 @@ export default function RestaurantTable({
                       <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-medium text-sm flex-shrink-0 overflow-hidden shadow-sm">
                         {restaurant.logo ? (
                           <img 
-                            src={restaurant.logo.startsWith('http') ? restaurant.logo : `${(import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace('/api', '')}${restaurant.logo}`} 
+                            src={restaurant.logo.startsWith('http') ? restaurant.logo : `${getBackendOrigin()}${restaurant.logo}`} 
                             alt={restaurant.name} 
                             className="w-full h-full object-cover" 
                           />

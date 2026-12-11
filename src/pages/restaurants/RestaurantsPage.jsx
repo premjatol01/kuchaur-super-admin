@@ -1,3 +1,4 @@
+import { getApiUrl } from "../../utils/network";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useRestaurantsStore } from "../../store/restaurantsStore";
@@ -60,7 +61,7 @@ export default function RestaurantsPage() {
     try {
       toast.loading("Sending invitation...", { id: "invite" });
       const token = localStorage.getItem('token');
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'}/restaurants/${restaurant._id || restaurant.id}/send-invite`, {
+      const response = await fetch(`${getApiUrl()}/restaurants/${restaurant._id || restaurant.id}/send-invite`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`

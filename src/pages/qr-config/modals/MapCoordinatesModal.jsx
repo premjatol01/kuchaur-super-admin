@@ -1,3 +1,4 @@
+import { getBackendOrigin } from "../../../utils/network";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { 
@@ -42,7 +43,7 @@ export default function MapCoordinatesModal() {
     imgRect: null,
   });
 
-  const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace('/api', '') || 'http://localhost:5000';
+  const API_BASE = getBackendOrigin();
 
   useEffect(() => {
     if (selectedTemplate) {

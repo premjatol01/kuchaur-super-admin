@@ -1,3 +1,4 @@
+import { getBackendOrigin } from "../../utils/network";
 import { useState, useEffect, useCallback } from "react";
 import {
   TrendingUp,
@@ -265,7 +266,7 @@ export default function BizGrowthPage() {
                   const thumb = item.thumbnail
                     ? item.thumbnail.startsWith("http")
                       ? item.thumbnail
-                      : `http://localhost:5000${item.thumbnail}`
+                      : `${getBackendOrigin()}${item.thumbnail}`
                     : null;
 
                   return (

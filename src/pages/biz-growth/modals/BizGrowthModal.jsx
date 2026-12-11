@@ -1,3 +1,4 @@
+import { getBackendOrigin } from "../../../utils/network";
 import { useState, useEffect } from "react";
 import { Video, FileText, Newspaper, Share2, Upload, Link as LinkIcon, Check, Sparkles } from "lucide-react";
 import Modal from "../../../components/ui/Modal";
@@ -69,7 +70,7 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
         initialData.thumbnail
           ? initialData.thumbnail.startsWith("http")
             ? initialData.thumbnail
-            : `http://localhost:5000${initialData.thumbnail}`
+            : `${getBackendOrigin()}${initialData.thumbnail}`
           : ""
       );
       setFeatured(Boolean(initialData.featured));

@@ -1,3 +1,4 @@
+import { getBackendOrigin } from "../../../utils/network";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import SelectReact from "react-select";
@@ -334,7 +335,7 @@ export default function AddEditRestaurantModal() {
             />
             <ImageUploader 
               label="Restaurant Logo (Max 1MB)" 
-              value={formData.logo ? (formData.logo.startsWith('http') || formData.logo.startsWith('blob:') ? formData.logo : `${(import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace('/api', '')}${formData.logo}`) : ''} 
+              value={formData.logo ? (formData.logo.startsWith('http') || formData.logo.startsWith('blob:') ? formData.logo : `${getBackendOrigin()}${formData.logo}`) : ''} 
               onChange={(url, file) => {
                 if (file && file.size > 1024 * 1024) {
                   toast.error("Logo size must be under 1MB");

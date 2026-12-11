@@ -1,3 +1,4 @@
+import { getBackendOrigin } from "../../../utils/network";
 import { useNavigate } from "react-router-dom";
 import { 
   X, 
@@ -61,7 +62,7 @@ export default function RestaurantDetailsDrawer() {
           <div className="w-16 h-16 rounded-xl bg-primary flex items-center justify-center text-white font-bold text-xl flex-shrink-0 overflow-hidden">
             {selectedRestaurant.logo ? (
               <img 
-                src={selectedRestaurant.logo.startsWith("http") ? selectedRestaurant.logo : `${(import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api").replace("/api", "")}${selectedRestaurant.logo}`} 
+                src={selectedRestaurant.logo.startsWith("http") ? selectedRestaurant.logo : `${getBackendOrigin()}${selectedRestaurant.logo}`} 
                 alt={selectedRestaurant.name} 
                 className="w-full h-full object-cover rounded-xl" 
               />

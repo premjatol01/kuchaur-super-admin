@@ -1,3 +1,4 @@
+import { getApiUrl } from "../../../utils/network";
 import { useState } from "react";
 import { X, CheckCircle, XCircle, ExternalLink, Calendar, DollarSign, User, FileText, AlertCircle } from "lucide-react";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
@@ -9,7 +10,7 @@ function getImageUrl(path) {
   if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:") || path.startsWith("blob:")) {
     return path;
   }
-  const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+  const apiBase = getApiUrl();
   const base = apiBase.replace(/\/api\/?$/, "");
   return `${base}${path.startsWith("/") ? "" : "/"}${path}`;
 }

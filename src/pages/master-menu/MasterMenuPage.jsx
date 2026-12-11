@@ -1,3 +1,4 @@
+import { getBackendOrigin } from "../../utils/network";
 import { useState, useEffect, useMemo } from "react";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
@@ -421,7 +422,7 @@ export default function MasterMenuPage() {
               <ImageUploader 
                 label="Category Image" 
                 hint="Upload file or internet URL"
-                value={formData.image ? (formData.image.startsWith('http') || formData.image.startsWith('blob:') ? formData.image : `${(import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace('/api', '')}${formData.image}`) : ''} 
+                value={formData.image ? (formData.image.startsWith('http') || formData.image.startsWith('blob:') ? formData.image : `${getBackendOrigin()}${formData.image}`) : ''} 
                 onChange={(url, file) => setFormData({...formData, image: url, imageFile: file})} 
               />
               <Input 
@@ -452,7 +453,7 @@ export default function MasterMenuPage() {
               <ImageUploader 
                 label="Item Image" 
                 hint="Upload file or internet URL"
-                value={formData.image ? (formData.image.startsWith('http') || formData.image.startsWith('blob:') ? formData.image : `${(import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace('/api', '')}${formData.image}`) : ''} 
+                value={formData.image ? (formData.image.startsWith('http') || formData.image.startsWith('blob:') ? formData.image : `${getBackendOrigin()}${formData.image}`) : ''} 
                 onChange={(url, file) => setFormData({...formData, image: url, imageFile: file})} 
               />
               <Input 
@@ -544,7 +545,7 @@ function CategoriesTable({ categories, onEdit, onToggleStatus, hasActiveFilters 
                 <div className="w-10 h-10 bg-primary/10 rounded-lg overflow-hidden flex items-center justify-center text-primary font-medium shrink-0 border border-theme">
                   {cat.image ? (
                     <img 
-                      src={cat.image.startsWith('http') ? cat.image : `${(import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace('/api', '')}${cat.image}`} 
+                      src={cat.image.startsWith('http') ? cat.image : `${getBackendOrigin()}${cat.image}`} 
                       alt={cat.name} 
                       className="w-full h-full object-cover" 
                     />
@@ -646,7 +647,7 @@ function ItemsTable({ items, onEdit, onToggleStatus, hasActiveFilters }) {
                 <div className="w-9 h-9 bg-primary/10 rounded-lg overflow-hidden flex items-center justify-center text-primary font-medium shrink-0">
                   {item.image ? (
                     <img 
-                      src={item.image.startsWith('http') ? item.image : `${(import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace('/api', '')}${item.image}`} 
+                      src={item.image.startsWith('http') ? item.image : `${getBackendOrigin()}${item.image}`} 
                       alt={item.name} 
                       className="w-full h-full object-cover" 
                     />
