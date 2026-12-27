@@ -26,9 +26,12 @@ export const useSubscriptionsStore = create((set, get) => ({
     total: 0,
   },
 
-  // Payment Verification Modal State
+  // Payment Verification Modal & Requests List State
   verifyingPayment: null,
   showVerifyPaymentModal: false,
+  paymentRequests: [],
+  paymentRequestsLoading: false,
+  paymentRequestFilter: "pending",
 
   // Support Tickets State
   tickets: [],
@@ -149,13 +152,36 @@ export const useSubscriptionsStore = create((set, get) => ({
       const msg = res?.message || (status === "confirmed" ? "Payment confirmed and subscription activated!" : "Payment rejected.");
       toast.success(msg);
       get().closeVerifyPaymentModal();
-      await get().fetchSubscriptions();
+      await Promise.all([
+        get().fetchSubscriptions(),
+        get().fetchPaymentRequests(),
+      ]);
       return { success: true };
     } catch (err) {
       const msg = err.response?.data?.message || err.message || "Failed to review payment request";
       toast.error(msg);
       return { success: false, message: msg };
     }
+  },
+
+  fetchPaymentRequests: async (overrideFilter) => {
+    set({ paymentRequestsLoading: true });
+    try {
+      const statusFilter = overrideFilter !== undefined ? overrideFilter : get().paymentRequestFilter;
+      const params = {};
+      if (statusFilter) params.status = statusFilter;
+      const res = await subscriptionsAPI.getPaymentRequests(params);
+      const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+      set({ paymentRequests: list, paymentRequestsLoading: false });
+    } catch (err) {
+      console.error("Failed to fetch payment requests:", err);
+      set({ paymentRequestsLoading: false });
+    }
+  },
+
+  setPaymentRequestFilter: (filter) => {
+    set({ paymentRequestFilter: filter });
+    get().fetchPaymentRequests(filter);
   },
 
   // Support Tickets

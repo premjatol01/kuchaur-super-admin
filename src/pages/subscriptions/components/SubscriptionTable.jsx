@@ -162,7 +162,7 @@ export default function SubscriptionTable({
                         {hasPendingPayment && (
                           <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 font-medium">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                            Needs verification
+                            {sub.isInGraceWindow ? `Grace active (${sub.graceHoursRemaining}h)` : "Needs verification"}
                           </span>
                         )}
                       </div>

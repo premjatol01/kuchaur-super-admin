@@ -1,9 +1,9 @@
 import { getApiUrl } from "../../../utils/network";
-import { useState } from "react";
-import { X, CheckCircle, XCircle, ExternalLink, Calendar, DollarSign, User, FileText, AlertCircle } from "lucide-react";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
+import { X, CheckCircle, XCircle, ExternalLink, AlertCircle, Clock } from "lucide-react";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
 import Button from "../../../components/ui/Button";
-import Input from "../../../components/ui/Input";
 
 function getImageUrl(path) {
   if (!path) return "";
@@ -20,9 +20,17 @@ export default function VerifyPaymentModal() {
   const [reviewNote, setReviewNote] = useState("");
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (showVerifyPaymentModal) {
+      setReviewNote("");
+    }
+  }, [showVerifyPaymentModal, verifyingPayment?._id]);
+
   if (!showVerifyPaymentModal || !verifyingPayment) return null;
 
   const payment = verifyingPayment;
+  const isPending = payment.status === "pending";
+  const isConfirmed = payment.status === "confirmed" || payment.status === "approved";
   const rawUrl = payment.screenshotUrl || payment.screenshot?.url || payment.screenshot?.dataUrl || "";
   const imageUrl = getImageUrl(rawUrl);
 
@@ -34,7 +42,7 @@ export default function VerifyPaymentModal() {
 
   const handleReject = async () => {
     if (!reviewNote.trim()) {
-      alert("Please provide a rejection note explaining why the payment proof was rejected.");
+      toast.error("Please provide a rejection note explaining why the payment proof was rejected.");
       return;
     }
     setLoading(true);
@@ -102,6 +110,14 @@ export default function VerifyPaymentModal() {
                 <strong className="text-theme">Restaurant Note:</strong> "{payment.userNote}"
               </p>
             )}
+            {isPending && payment.isInGraceWindow && (
+              <div className="flex items-center gap-2 pt-1 text-amber-700 dark:text-amber-400 font-medium">
+                <Clock size={13} />
+                <span>
+                  Restaurant is currently running on a 72-hour grace window ({payment.graceHoursRemaining}h remaining).
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Payment Screenshot Preview */}
@@ -136,20 +152,38 @@ export default function VerifyPaymentModal() {
             </div>
           </div>
 
-          {/* Review Note Input */}
-          <div>
-            <label className="text-xs font-semibold text-theme block mb-1.5">
-              Admin Remarks / Review Note (Optional for approval, required for rejection)
-            </label>
-            <input
-              type="text"
-              maxLength={300}
-              className="w-full h-9 text-sm rounded-lg border border-theme bg-surface px-3 text-theme placeholder:text-secondary focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
-              placeholder="e.g., Payment received and verified in HDFC account"
-              value={reviewNote}
-              onChange={(e) => setReviewNote(e.target.value)}
-            />
-          </div>
+          {/* Review Note Input (when pending) OR Audit Details (when already reviewed) */}
+          {isPending ? (
+            <div>
+              <label className="text-xs font-semibold text-theme block mb-1.5">
+                Admin Remarks / Review Note (Optional for approval, required for rejection)
+              </label>
+              <input
+                type="text"
+                maxLength={300}
+                className="w-full h-9 text-sm rounded-lg border border-theme bg-surface px-3 text-theme placeholder:text-secondary focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
+                placeholder="e.g., Payment received and verified in HDFC account"
+                value={reviewNote}
+                onChange={(e) => setReviewNote(e.target.value)}
+              />
+            </div>
+          ) : (
+            <div className="pt-3 border-t border-theme-faded text-xs space-y-1">
+              <p className="text-secondary">
+                Verification status:{" "}
+                <strong className={isConfirmed ? "text-[#16a34a]" : "text-red-600"}>
+                  {isConfirmed ? "Confirmed & Activated" : "Rejected"}
+                </strong>
+                {payment.reviewedBy ? ` by ${payment.reviewedBy}` : ""}
+                {payment.reviewedAt ? ` on ${new Date(payment.reviewedAt).toLocaleString("en-IN")}` : ""}
+              </p>
+              {payment.reviewNote && (
+                <p className="text-secondary">
+                  <strong className="text-theme">Review Note:</strong> {payment.reviewNote}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Footer Actions */}
@@ -160,28 +194,30 @@ export default function VerifyPaymentModal() {
             onClick={closeVerifyPaymentModal}
             disabled={loading}
           >
-            Cancel
+            {isPending ? "Cancel" : "Close"}
           </Button>
 
-          <div className="flex items-center gap-2.5">
-            <Button
-              type="button"
-              className="bg-red-600 hover:bg-red-700 text-white border-red-600"
-              onClick={handleReject}
-              disabled={loading}
-            >
-              <XCircle size={14} /> Reject Payment
-            </Button>
-            <Button
-              type="button"
-              className="bg-green-600 hover:bg-green-700 text-white border-green-600"
-              onClick={handleConfirm}
-              loading={loading}
-              disabled={loading}
-            >
-              <CheckCircle size={14} /> Confirm & Activate Subscription
-            </Button>
-          </div>
+          {isPending && (
+            <div className="flex items-center gap-2.5">
+              <Button
+                type="button"
+                className="bg-red-600 hover:bg-red-700 text-white border-red-600"
+                onClick={handleReject}
+                disabled={loading}
+              >
+                <XCircle size={14} /> Reject Payment
+              </Button>
+              <Button
+                type="button"
+                className="bg-green-600 hover:bg-green-700 text-white border-green-600"
+                onClick={handleConfirm}
+                loading={loading}
+                disabled={loading}
+              >
+                <CheckCircle size={14} /> Confirm & Activate Subscription
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>

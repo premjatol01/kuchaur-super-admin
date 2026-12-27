@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
 import { restaurantAPI } from "../../../api/restaurantAPI";
+import { subscriptionsAPI } from "../../../api/subscriptions";
 import { packagesAPI, extractCatalog } from "../../../api/packages";
 import { getFeaturesByIds } from "../data/featureHelper";
 import Button from "../../../components/ui/Button";
@@ -35,6 +36,7 @@ export default function AssignSubscriptionModal() {
   const [formData, setFormData] = useState(getInitialFormData());
   const [showConfirm, setShowConfirm] = useState(false);
   const [restaurants, setRestaurants] = useState([]);
+  const [restaurantsLoading, setRestaurantsLoading] = useState(false);
   const [packages, setPackages] = useState([]);
   const [catalogDurations, setCatalogDurations] = useState(DEFAULT_DURATIONS);
 
@@ -42,11 +44,61 @@ export default function AssignSubscriptionModal() {
     if (showAssignModal) {
       setFormData(getInitialFormData());
       setShowConfirm(false);
+      setRestaurantsLoading(true);
       
-      // Load real restaurants
-      restaurantAPI.getRestaurants({ limit: 100 })
-        .then(res => setRestaurants(res.data?.data || res.data || []))
-        .catch(() => {});
+      // Load all restaurants & subscriptions to show only restaurants without an active plan
+      Promise.all([
+        restaurantAPI.getRestaurants({ limit: 500 }).catch(() => null),
+        subscriptionsAPI.getSubscriptions({ limit: 500 }).catch(() => null),
+      ])
+        .then(([restRes, subRes]) => {
+          const allRestaurants = Array.isArray(restRes?.data)
+            ? restRes.data
+            : Array.isArray(restRes?.data?.data)
+            ? restRes.data.data
+            : Array.isArray(restRes)
+            ? restRes
+            : [];
+
+          const allSubs = Array.isArray(subRes?.data)
+            ? subRes.data
+            : Array.isArray(subRes?.data?.data)
+            ? subRes.data.data
+            : Array.isArray(subRes)
+            ? subRes
+            : [];
+
+          const now = new Date();
+          const activeRestaurantIds = new Set();
+
+          allSubs.forEach((sub) => {
+            const rId = sub.restaurantId ? String(sub.restaurantId) : null;
+            if (!rId) return;
+            const status = sub.realtimeStatus || sub.status;
+            const isNotCancelledOrExpired = !["cancelled", "expired"].includes(status);
+            const notPastEnd = !sub.endDate || new Date(sub.endDate) > now;
+            if (isNotCancelledOrExpired && notPastEnd) {
+              activeRestaurantIds.add(rId);
+            }
+          });
+
+          const withoutActivePlan = allRestaurants.filter((r) => {
+            const rId = String(r._id || r.id || "");
+            if (activeRestaurantIds.has(rId)) return false;
+
+            const sub = r.subscription;
+            if (!sub || (!sub.packageName && !sub.packageId && !sub.package)) {
+              return true;
+            }
+
+            const hasActiveStatus = ["active", "expiring", "scheduled"].includes(sub.status);
+            const notExpired = !sub.endDate || new Date(sub.endDate) > now;
+            return !(hasActiveStatus && notExpired);
+          });
+
+          setRestaurants(withoutActivePlan);
+        })
+        .finally(() => setRestaurantsLoading(false));
 
       // Load canonical packages and durations from shared catalog API
       packagesAPI.getCatalog({ status: 'active' })
@@ -217,13 +269,32 @@ export default function AssignSubscriptionModal() {
     );
   }
 
+  const handleContinueToConfirm = (e) => {
+    e.preventDefault();
+    if (!formData.restaurantId) {
+      toast.error("Please select a restaurant");
+      return;
+    }
+    if (!formData.packageName) {
+      toast.error("Please select a package");
+      return;
+    }
+    if (!formData.startDate) {
+      toast.error("Please select a start date");
+      return;
+    }
+    setShowConfirm(true);
+  };
+
   return (
     <Modal isOpen={showAssignModal} onClose={closeAssignModal} title="Assign subscription" size="lg">
-      <form onSubmit={(e) => { e.preventDefault(); setShowConfirm(true); }} className="space-y-6">
+      <form onSubmit={handleContinueToConfirm} className="space-y-6">
         <div className="space-y-4">
           <div>
             <h3 className="text-sm font-semibold text-theme">Restaurant</h3>
-            <p className="text-xs text-secondary mt-0.5">Select the restaurant to assign subscription</p>
+            <p className="text-xs text-secondary mt-0.5">
+              Only restaurants without an active subscription plan are listed
+            </p>
           </div>
           <Select
             label="Restaurant *"
@@ -233,8 +304,20 @@ export default function AssignSubscriptionModal() {
               value: r._id || r.id,
               label: `${r.name} (Admin: ${r.admin?.name || '-'})`
             }))}
-            placeholder="Select restaurant"
+            placeholder={
+              restaurantsLoading
+                ? "Loading restaurants..."
+                : restaurants.length === 0
+                ? "No restaurants without an active plan"
+                : "Select restaurant"
+            }
+            disabled={restaurantsLoading || restaurants.length === 0}
           />
+          {!restaurantsLoading && restaurants.length === 0 && (
+            <p className="text-xs text-secondary">
+              All registered restaurants currently have an active subscription plan. Use Renew or Change Package for existing plans.
+            </p>
+          )}
         </div>
 
         <div className="pt-5 border-t border-theme-faded space-y-4">

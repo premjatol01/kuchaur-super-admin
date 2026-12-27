@@ -1,11 +1,12 @@
 import { useEffect } from "react";
-import { Users, MessageSquare, QrCode } from "lucide-react";
+import { Users, MessageSquare, QrCode, ShieldCheck } from "lucide-react";
 import { useSubscriptionsStore } from "../../store/subscriptionsStore";
 import SubscriptionFilters from "./components/SubscriptionFilters";
 import SubscriptionTable from "./components/SubscriptionTable";
 import SubscriptionSummaryCard from "./components/SubscriptionSummaryCard";
 import SubscriptionTicketsView from "./components/SubscriptionTicketsView";
 import PaymentSettingsView from "./components/PaymentSettingsView";
+import PaymentVerificationView from "./components/PaymentVerificationView";
 import Pagination from "../restaurants/components/Pagination";
 import AssignSubscriptionModal from "./modals/AssignSubscriptionModal";
 import SubscriptionDetailsDrawer from "./modals/SubscriptionDetailsDrawer";
@@ -84,6 +85,19 @@ export default function SubscriptionsPage() {
           >
             <Users size={14} strokeWidth={1.5} className={activeTab === "subscriptions" ? "text-primary" : "text-muted"} />
             <span>Subscriptions</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("verifications")}
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+              activeTab === "verifications"
+                ? "bg-surface text-theme shadow-xs"
+                : "text-secondary hover:text-theme"
+            }`}
+          >
+            <ShieldCheck size={14} strokeWidth={1.5} className={activeTab === "verifications" ? "text-primary" : "text-muted"} />
+            <span>Payment verification</span>
             {pendingVerificationCount > 0 && (
               <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 font-mono-tabular font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
@@ -157,7 +171,12 @@ export default function SubscriptionsPage() {
         </div>
       )}
 
-      {/* Tab 2: Support Tickets & Notes */}
+      {/* Tab 2: Payment Screenshot Verification Queue */}
+      {activeTab === "verifications" && (
+        <PaymentVerificationView />
+      )}
+
+      {/* Tab 3: Support Tickets & Notes */}
       {activeTab === "tickets" && (
         <SubscriptionTicketsView />
       )}
