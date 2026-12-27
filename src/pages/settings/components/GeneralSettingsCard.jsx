@@ -21,13 +21,14 @@ export default function GeneralSettingsCard({ register, errors, editing = true, 
       <TextField
         id="platformName"
         label="Platform Name"
+        maxLength={80}
         editing={editing}
         error={errors.platformName?.message}
         placeholder="e.g. KuchAur"
         {...register('platformName')}
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="space-y-4">
         <ImageUploader
           label="Platform Logo"
           value={values.logoUrl ? (values.logoUrl.startsWith('http') || values.logoUrl.startsWith('blob:') ? values.logoUrl : `${getBackendOrigin()}${values.logoUrl}`) : ''}

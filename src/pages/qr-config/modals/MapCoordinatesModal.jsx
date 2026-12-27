@@ -396,7 +396,7 @@ export default function MapCoordinatesModal() {
           <div className="space-y-4">
             
             {/* Size Slider & Input */}
-            <div className="p-4 bg-surface rounded-xl border border-theme space-y-3">
+            <div className="pb-4 border-b border-theme-faded space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-theme flex items-center gap-1.5">
                   <Sliders size={15} className="text-primary" /> QR Zone Size
@@ -416,7 +416,7 @@ export default function MapCoordinatesModal() {
                   const val = parseFloat(e.target.value);
                   setBox(clampAndAdjust(box.x, box.y, val));
                 }}
-                className="w-full accent-primary h-2 bg-gray-200 dark:bg-gray-700 rounded-lg cursor-pointer"
+                className="w-full accent-primary h-2 bg-[var(--border)] rounded-lg cursor-pointer"
               />
 
               <div className="flex items-center justify-between text-xs text-secondary font-mono">
@@ -427,7 +427,7 @@ export default function MapCoordinatesModal() {
             </div>
 
             {/* Position Sliders */}
-            <div className="p-4 bg-surface rounded-xl border border-theme space-y-3 text-xs">
+            <div className="pb-4 border-b border-theme-faded space-y-3 text-xs">
               <span className="text-sm font-semibold text-theme block mb-1">Position Coordinates</span>
               
               {/* X Axis */}
@@ -443,7 +443,7 @@ export default function MapCoordinatesModal() {
                   step="0.5"
                   value={box.x}
                   onChange={(e) => setBox(prev => ({ ...prev, x: parseFloat(e.target.value) }))}
-                  className="w-full accent-primary h-1.5 bg-gray-200 dark:bg-gray-700 rounded-lg cursor-pointer"
+                  className="w-full accent-primary h-1.5 bg-[var(--border)] rounded-lg cursor-pointer"
                 />
               </div>
 
@@ -460,12 +460,12 @@ export default function MapCoordinatesModal() {
                   step="0.5"
                   value={box.y}
                   onChange={(e) => setBox(prev => ({ ...prev, y: parseFloat(e.target.value) }))}
-                  className="w-full accent-primary h-1.5 bg-gray-200 dark:bg-gray-700 rounded-lg cursor-pointer"
+                  className="w-full accent-primary h-1.5 bg-[var(--border)] rounded-lg cursor-pointer"
                 />
               </div>
 
               {/* Pixel Readout */}
-              <div className="pt-2 border-t border-theme flex items-center justify-between text-secondary">
+              <div className="pt-2 border-t border-theme-faded flex items-center justify-between text-secondary">
                 <span>Output Resolution</span>
                 <span className="font-mono font-semibold text-theme">
                   {boxWidthPx} × {boxWidthPx} px
@@ -474,13 +474,13 @@ export default function MapCoordinatesModal() {
             </div>
 
             {/* Quick Alignment Tools */}
-            <div className="p-3 bg-surface rounded-xl border border-theme space-y-2">
+            <div className="space-y-2">
               <span className="text-xs font-semibold text-theme block">Quick Align</span>
               <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   onClick={alignHorizontalCenter}
-                  className="px-2 py-1.5 rounded bg-primary-light/20 hover:bg-primary-light/40 text-theme text-xs font-medium transition-colors cursor-pointer"
+                  className="h-9 px-2 rounded-lg bg-primary-light/20 hover:bg-primary-light/40 text-theme text-xs font-medium transition-colors cursor-pointer"
                   title="Center Horizontally"
                 >
                   Center X
@@ -488,7 +488,7 @@ export default function MapCoordinatesModal() {
                 <button
                   type="button"
                   onClick={alignVerticalCenter}
-                  className="px-2 py-1.5 rounded bg-primary-light/20 hover:bg-primary-light/40 text-theme text-xs font-medium transition-colors cursor-pointer"
+                  className="h-9 px-2 rounded-lg bg-primary-light/20 hover:bg-primary-light/40 text-theme text-xs font-medium transition-colors cursor-pointer"
                   title="Center Vertically"
                 >
                   Center Y
@@ -496,7 +496,7 @@ export default function MapCoordinatesModal() {
                 <button
                   type="button"
                   onClick={alignFullCenter}
-                  className="px-2 py-1.5 rounded bg-primary text-white text-xs font-medium transition-colors cursor-pointer"
+                  className="h-9 px-2 rounded-lg bg-primary text-white text-xs font-medium transition-colors cursor-pointer"
                   title="Full Center"
                 >
                   Center All
@@ -504,7 +504,7 @@ export default function MapCoordinatesModal() {
                 <button
                   type="button"
                   onClick={alignTop}
-                  className="px-2 py-1.5 rounded bg-primary-light/20 hover:bg-primary-light/40 text-theme text-xs font-medium transition-colors cursor-pointer"
+                  className="h-9 px-2 rounded-lg bg-primary-light/20 hover:bg-primary-light/40 text-theme text-xs font-medium transition-colors cursor-pointer"
                   title="Align to Top"
                 >
                   Top
@@ -512,7 +512,7 @@ export default function MapCoordinatesModal() {
                 <button
                   type="button"
                   onClick={alignBottom}
-                  className="px-2 py-1.5 rounded bg-primary-light/20 hover:bg-primary-light/40 text-theme text-xs font-medium transition-colors cursor-pointer"
+                  className="h-9 px-2 rounded-lg bg-primary-light/20 hover:bg-primary-light/40 text-theme text-xs font-medium transition-colors cursor-pointer"
                   title="Align to Bottom"
                 >
                   Bottom
@@ -520,7 +520,7 @@ export default function MapCoordinatesModal() {
                 <button
                   type="button"
                   onClick={resetDefaults}
-                  className="px-2 py-1.5 rounded bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-theme text-xs font-medium transition-colors cursor-pointer flex items-center justify-center gap-1"
+                  className="h-9 px-2 rounded-lg border border-theme-faded bg-theme hover:bg-surface-raised text-theme text-xs font-medium transition-colors cursor-pointer flex items-center justify-center gap-1"
                   title="Reset to 25% Center"
                 >
                   <RotateCcw size={11} /> Reset
@@ -535,7 +535,7 @@ export default function MapCoordinatesModal() {
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-3 border-t border-theme flex flex-col gap-2">
+          <div className="pt-3 border-t border-theme-faded flex flex-col gap-2">
             <Button onClick={handleSave} loading={loading} className="w-full flex items-center justify-center gap-2">
               <Save size={16} /> Save Mapping
             </Button>

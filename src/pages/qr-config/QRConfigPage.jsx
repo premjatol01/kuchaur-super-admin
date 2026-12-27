@@ -8,9 +8,9 @@ import MapCoordinatesModal from "./modals/MapCoordinatesModal";
 
 function TemplateCard({ template, onEdit, onDelete, API_BASE }) {
   return (
-    <div className="bg-surface border border-theme rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col group relative">
+    <div className="bg-surface border border-theme-faded rounded-2xl overflow-hidden flex flex-col group relative">
       {/* Canvas container for the template image */}
-      <div className="relative h-64 bg-surface-raised border-b border-theme flex items-center justify-center p-3 overflow-hidden group">
+      <div className="relative h-64 bg-surface-raised border-b border-theme-faded flex items-center justify-center p-3 overflow-hidden group">
         {/* Precise image wrapper that strictly shrink-wraps the rendered image */}
         <div className="relative max-h-full max-w-full inline-block shadow-xs">
           <img 
@@ -94,16 +94,16 @@ export default function QRConfigPage() {
   const API_BASE = getBackendOrigin();
 
   return (
-    <div className="flex flex-col h-full space-y-6">
+    <div className="flex-1 min-h-0 flex flex-col space-y-4">
       {/* Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex-none flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-medium text-theme">QR templates and mapping</h2>
           <p className="text-xs text-secondary mt-0.5">
             Upload branded standees and flyers with square QR placement coordinates
           </p>
         </div>
-        <Button onClick={openUploadModal} className="self-start sm:self-auto">
+        <Button size="md" onClick={openUploadModal} className="self-start sm:self-auto">
           <Plus size={16} strokeWidth={1.5} /> Upload template
         </Button>
       </div>
@@ -124,7 +124,7 @@ export default function QRConfigPage() {
           ))}
           
           {templates.length === 0 && (
-            <div className="col-span-full py-16 text-center text-secondary border border-dashed border-theme rounded-2xl bg-surface">
+            <div className="col-span-full py-16 text-center text-secondary border border-dashed border-theme-faded rounded-2xl bg-surface">
               <LayoutTemplate size={36} strokeWidth={1.5} className="mx-auto mb-3 text-muted" />
               <p className="font-medium text-sm text-theme">No QR templates uploaded</p>
               <p className="text-xs text-muted mt-1">Upload a high-resolution standee or table flyer template to begin mapping</p>

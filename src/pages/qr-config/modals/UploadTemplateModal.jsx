@@ -52,6 +52,7 @@ export default function UploadTemplateModal() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input 
           label="Template Name" 
+          maxLength={100}
           value={name} 
           onChange={(e) => setName(e.target.value)} 
           placeholder="e.g. Standard Pink Template" 
@@ -60,7 +61,7 @@ export default function UploadTemplateModal() {
 
         <div>
           <label className="block text-sm font-medium text-theme mb-2">Template Image</label>
-          <div className="border-2 border-dashed border-theme rounded-xl p-4 text-center cursor-pointer hover:bg-primary-light/5 transition-colors relative"
+          <div className="border-2 border-dashed border-theme-faded rounded-xl p-4 text-center cursor-pointer hover:bg-primary-light/5 transition-colors relative"
                onClick={() => document.getElementById('template-upload').click()}
           >
             <input 
@@ -82,7 +83,7 @@ export default function UploadTemplateModal() {
           </div>
         </div>
 
-        <div className="pt-4 flex justify-end gap-3 border-t border-theme">
+        <div className="pt-4 flex justify-end gap-3 border-t border-theme-faded">
           <Button variant="secondary" onClick={closeUploadModal} type="button">Cancel</Button>
           <Button type="submit" loading={loading} disabled={!file || !name.trim()}>Upload</Button>
         </div>

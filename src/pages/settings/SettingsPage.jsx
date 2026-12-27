@@ -175,7 +175,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+    <div className="max-w-4xl mx-auto space-y-5">
       <SettingsHeader
         platformStatus={values.platformStatus || savedSettings?.platformStatus || 'Active'}
       />
@@ -187,13 +187,13 @@ export default function SettingsPage() {
       {loadStatus === 'ready' && savedSettings && (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Navigation Tabs */}
-          <div className="inline-flex flex-wrap items-center gap-1 bg-surface-raised p-1 rounded-xl border border-theme">
+          <div className="inline-flex flex-wrap items-center gap-1 bg-surface-raised p-1 rounded-xl border border-theme-faded">
             {TABS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                className={`flex items-center gap-2 px-3.5 h-8 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
                   activeTab === id
                     ? 'bg-surface text-theme shadow-xs'
                     : 'text-secondary hover:text-theme'

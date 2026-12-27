@@ -2,7 +2,7 @@ import { Save, Loader2, RotateCcw } from 'lucide-react';
 
 export default function SaveChangesBar({ onCancel, onSave, isSaving, isDirty = true }) {
   return (
-    <div className="sticky bottom-4 z-30 flex items-center justify-between gap-3 rounded-2xl border border-theme bg-surface shadow-[0_8px_24px_rgba(0,0,0,0.08)] px-4 py-3">
+    <div className="sticky bottom-4 z-30 flex items-center justify-between gap-3 rounded-xl border border-theme-faded bg-surface shadow-[0_8px_24px_rgba(0,0,0,0.08)] px-4 py-3">
       <div className="text-xs text-secondary hidden sm:flex items-center gap-2">
         <span className={`w-1.5 h-1.5 rounded-full ${isDirty ? 'bg-amber-500' : 'bg-[#16a34a]'}`} />
         <span>{isDirty ? 'Unsaved changes' : 'All settings saved'}</span>

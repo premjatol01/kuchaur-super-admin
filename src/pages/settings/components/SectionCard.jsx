@@ -1,6 +1,6 @@
 export default function SectionCard({ title, description, children }) {
   return (
-    <section className="rounded-xl border border-theme bg-surface p-4 sm:p-5">
+    <section className="pt-5 border-t border-theme-faded first:border-t-0 first:pt-0">
       <div className="mb-4">
         <h2 className="text-sm font-semibold text-theme">{title}</h2>
         {description && <p className="text-xs text-secondary mt-0.5">{description}</p>}

@@ -5,7 +5,6 @@ import { packagesAPI } from "../../../api/packages";
 import { getFeaturesByIds } from "../data/featureHelper";
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
-import FormSection from "../../../components/ui/FormSection";
 import Select from "../../../components/ui/Select";
 import { CheckCircle, AlertTriangle } from "lucide-react";
 
@@ -87,62 +86,67 @@ export default function ChangePackageModal() {
   }
 
   return (
-    <Modal isOpen={showChangePackageModal} onClose={closeChangePackageModal} title="Change Subscription Package" size="lg">
-      <div className="space-y-6">
-        <div className="grid grid-cols-2 gap-4 p-4 bg-primary-light/10 border border-theme rounded-xl">
+    <Modal isOpen={showChangePackageModal} onClose={closeChangePackageModal} title="Change subscription package" size="lg">
+      <div className="space-y-5">
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-xs text-secondary">Restaurant</p>
-            <p className="text-sm font-semibold text-theme">{selectedSubscription.restaurantName}</p>
+            <p className="text-xs text-muted">Restaurant</p>
+            <p className="text-sm font-medium text-theme mt-0.5">{selectedSubscription.restaurantName}</p>
           </div>
           <div>
-            <p className="text-xs text-secondary">Current Active Package</p>
-            <p className="text-sm font-semibold text-theme">{selectedSubscription.packageName}</p>
+            <p className="text-xs text-muted">Current active package</p>
+            <p className="text-sm font-medium text-theme mt-0.5">{selectedSubscription.packageName}</p>
           </div>
         </div>
 
-        <FormSection title="Target Package Tier" description="Select a new package tier to upgrade or downgrade">
-          <Select 
-            label="New Package" 
-            value={newPackageName} 
+        <div className="pt-4 border-t border-theme-faded space-y-3">
+          <div>
+            <h3 className="text-sm font-semibold text-theme">Target package tier</h3>
+            <p className="text-xs text-secondary mt-0.5">Select a new package tier to upgrade or downgrade</p>
+          </div>
+          <Select
+            label="New package"
+            value={newPackageName}
             onChange={(v) => setNewPackageName(v)}
-            options={availablePackages.map(p => ({ 
-              value: p.name, 
-              label: `${p.name} Plan (${p.maxTables || 15} Tables limit)` 
+            options={availablePackages.map(p => ({
+              value: p.name,
+              label: `${p.name} Plan (${p.maxTables || 15} Tables limit)`
             }))}
-            placeholder="Select New Package"
+            placeholder="Select new package"
           />
-        </FormSection>
+        </div>
 
         {newPackage && (
-          <FormSection title="Feature Comparison">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-3.5 border border-theme rounded-xl bg-surface">
-                <p className="text-xs font-semibold text-secondary mb-2">Current ({selectedSubscription.packageName}):</p>
+          <div className="pt-4 border-t border-theme-faded space-y-3">
+            <h3 className="text-sm font-semibold text-theme">Feature comparison</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <p className="text-xs font-medium text-secondary mb-2">Current ({selectedSubscription.packageName})</p>
                 <div className="space-y-1.5">
                   {currentFeatures.map(f => (
-                    <div key={f.id} className="flex items-center gap-2 text-xs text-theme">
-                      <CheckCircle size={13} className="text-secondary" />
+                    <div key={f.id} className="flex items-center gap-2 text-xs text-secondary">
+                      <CheckCircle size={13} strokeWidth={1.5} className="text-muted shrink-0" />
                       <span>{f.name}</span>
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="p-3.5 border border-primary/40 rounded-xl bg-primary-light/15">
-                <p className="text-xs font-semibold text-primary mb-2">New ({newPackage.name}):</p>
+              <div>
+                <p className="text-xs font-medium text-primary mb-2">New ({newPackage.name})</p>
                 <div className="space-y-1.5">
                   {newFeatures.map(f => (
                     <div key={f.id} className="flex items-center gap-2 text-xs text-theme font-medium">
-                      <CheckCircle size={13} className="text-green-600" />
+                      <CheckCircle size={13} strokeWidth={1.5} className="text-[#16a34a] shrink-0" />
                       <span>{f.name}</span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
-          </FormSection>
+          </div>
         )}
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-theme">
+        <div className="flex justify-end gap-3 pt-4 border-t border-theme-faded">
           <Button variant="secondary" onClick={closeChangePackageModal}>Cancel</Button>
           <Button onClick={() => setShowConfirm(true)} disabled={!newPackageName || newPackageName === selectedSubscription.packageName}>
             Continue

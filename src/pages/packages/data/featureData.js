@@ -32,7 +32,6 @@ export const packageFeatureGroups = [
       { id: "social_campaign", name: "Instagram Follow & Win Campaign", description: "Engage diners to follow your official Instagram handle to unlock instant dining discounts" },
       { id: "wifi_sharing", name: "Guest Wi-Fi QR Code Sharing", description: "One-tap secure guest Wi-Fi connection directly from the mobile table portal" },
       { id: "google_review", name: "Google Review Booster", description: "Direct prompt to satisfied diners to leave 5-star Google reviews and elevate ratings" },
-      { id: "biz_growth", name: "Biz Growth Hub & Masterclasses", description: "Curated video masterclasses, operational playbooks, and menu engineering guides" },
     ],
   },
   {

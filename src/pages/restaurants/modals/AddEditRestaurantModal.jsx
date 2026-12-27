@@ -2,19 +2,46 @@ import { getBackendOrigin } from "../../../utils/network";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import SelectReact from "react-select";
-import { useRestaurantsStore, subscriptionPackages } from "../../../store/restaurantsStore";
-import { packagesAPI } from "../../../api/packages";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { useRestaurantsStore } from "../../../store/restaurantsStore";
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
-import FormSection from "../../../components/ui/FormSection";
 import Input from "../../../components/ui/Input";
 import Textarea from "../../../components/ui/Textarea";
 import Select from "../../../components/ui/Select";
 import ImageUploader from "../../../components/ui/ImageUploader";
-import { Calendar, Users } from "lucide-react";
 import { INDIAN_STATES, COUNTRY_OPTIONS, selectCustomStyles } from "../../../constants/addressConstants";
 
-// Helper to strictly extract 10 digits without any country code (strips +91 or leading 91)
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const WEBSITE_REGEX = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/.*)?$/i;
+
+// Exact character limits enforced by api-backend Restaurant & User Mongoose schemas
+const LIMITS = {
+  name: 120,
+  description: 1000,
+  phone: 10,
+  email: 120,
+  website: 255,
+  line1: 150,
+  line2: 150,
+  area: 100,
+  landmark: 100,
+  city: 80,
+  state: 80,
+  country: 80,
+  pincode: 10,
+  adminName: 100,
+  adminEmail: 120,
+  adminPhone: 10,
+};
+
+const STEPS = [
+  { id: 1, title: "Restaurant & contact" },
+  { id: 2, title: "Address" },
+  { id: 3, title: "Admin details" },
+];
+
+// Strictly extract up to 10 digits without country code (+91 / 91)
 const clean10Digits = (val) => {
   if (!val) return "";
   let digits = String(val).replace(/\D/g, "");
@@ -26,21 +53,21 @@ const clean10Digits = (val) => {
   return digits;
 };
 
-const normalizeDuration = (dur) => {
-  if (!dur) return "1_month";
-  if (dur === "30" || dur === "30_days") return "1_month";
-  if (dur === "90" || dur === "90_days" || dur === "3_months") return "6_months";
-  if (dur === "180" || dur === "180_days") return "6_months";
-  if (dur === "365" || dur === "1_year" || dur === "12_months") return "12_months";
-  return dur;
-};
-
 const getInitialFormData = (restaurant = null) => ({
   name: restaurant?.name || "",
   logo: restaurant?.logo || null,
+  logoFile: null,
   description: restaurant?.description || "",
-  houseNumber: restaurant?.detailedAddress?.line1 !== undefined ? restaurant.detailedAddress.line1 : (restaurant?.detailedAddress?.houseNumber || ""),
-  street: restaurant?.detailedAddress?.line2 !== undefined ? restaurant.detailedAddress.line2 : (restaurant?.detailedAddress?.street !== undefined ? restaurant.detailedAddress.street : ""),
+  houseNumber:
+    restaurant?.detailedAddress?.line1 !== undefined
+      ? restaurant.detailedAddress.line1
+      : restaurant?.detailedAddress?.houseNumber || "",
+  street:
+    restaurant?.detailedAddress?.line2 !== undefined
+      ? restaurant.detailedAddress.line2
+      : restaurant?.detailedAddress?.street !== undefined
+      ? restaurant.detailedAddress.street
+      : "",
   area: restaurant?.detailedAddress?.area || "",
   landmark: restaurant?.detailedAddress?.landmark || "",
   city: restaurant?.detailedAddress?.city || restaurant?.address?.city || "",
@@ -48,235 +75,287 @@ const getInitialFormData = (restaurant = null) => ({
   country: restaurant?.detailedAddress?.country || restaurant?.address?.country || "India",
   pincode: restaurant?.detailedAddress?.pincode || restaurant?.address?.pincode || "",
   address: restaurant?.address?.fullAddress || "",
-  // Contact Information (Clean 10 digits without 91 code)
+  // Contact Information (clean 10 digits without 91)
   phone: clean10Digits(restaurant?.phone || restaurant?.contact?.primaryPhone),
   email: restaurant?.email || restaurant?.contact?.email || "",
-  website: restaurant?.websiteUrl || (typeof restaurant?.website === 'string' ? restaurant?.website : restaurant?.website?.url || restaurant?.website?.subdomain) || "",
-  // Admin Information (Clean 10 digits without 91 code)
+  website:
+    restaurant?.websiteUrl ||
+    (typeof restaurant?.website === "string"
+      ? restaurant.website
+      : restaurant?.website?.url || restaurant?.website?.subdomain) ||
+    "",
+  status: restaurant?.status || "active",
+  // Admin Information
   adminName: restaurant?.admin?.name || "",
   adminEmail: restaurant?.admin?.email || "",
   adminPhone: clean10Digits(restaurant?.admin?.phone),
-  adminHouseNumber: restaurant?.admin?.personalAddress?.line1 || "",
-  adminStreet: restaurant?.admin?.personalAddress?.line2 || "",
-  adminArea: restaurant?.admin?.personalAddress?.area || "",
-  adminLandmark: restaurant?.admin?.personalAddress?.landmark || "",
-  adminCity: restaurant?.admin?.personalAddress?.city || "",
-  adminState: restaurant?.admin?.personalAddress?.state || "Rajasthan",
-  adminCountry: restaurant?.admin?.personalAddress?.country || "India",
-  adminPincode: restaurant?.admin?.personalAddress?.pincode || "",
-  // Subscription Package
-  package: restaurant?.subscription?.packageName || restaurant?.subscription?.package || "Basic",
-  duration: normalizeDuration(restaurant?.subscription?.duration),
-  startDate: restaurant?.subscription?.startDate ? new Date(restaurant.subscription.startDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-  status: restaurant?.status || "active",
 });
 
-function calculateEndDate(start, days) {
-  if (!start || !days) return null;
-  const date = new Date(start);
-  date.setDate(date.getDate() + parseInt(days));
-  return date.toISOString().split('T')[0];
+function FieldLabel({ label, required, count, max }) {
+  return (
+    <div className="flex items-center justify-between gap-2 mb-1">
+      <label className="text-sm font-medium text-theme">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+      {max && (
+        <span className="text-[11px] font-mono-tabular text-muted">
+          {count}/{max}
+        </span>
+      )}
+    </div>
+  );
 }
 
 export default function AddEditRestaurantModal() {
-  const { showAddModal, closeAddModal, addRestaurant, updateRestaurant, editingRestaurant } = useRestaurantsStore();
+  const { showAddModal, closeAddModal, addRestaurant, updateRestaurant, editingRestaurant } =
+    useRestaurantsStore();
   const isEdit = !!editingRestaurant;
+
+  const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState(getInitialFormData());
-  const [availablePackages, setAvailablePackages] = useState([]);
-
-  useEffect(() => {
-    packagesAPI.getPackages({ status: 'active' })
-      .then(res => {
-        const pkgs = res.data?.data || res.data || [];
-        setAvailablePackages(pkgs);
-      })
-      .catch(() => {});
-  }, []);
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (showAddModal) {
       setFormData(getInitialFormData(editingRestaurant));
+      setErrors({});
+      setStep(1);
     }
   }, [showAddModal, editingRestaurant]);
 
-  const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
+  const handleChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
 
-  const effectivePackages = availablePackages.length > 0 ? availablePackages : subscriptionPackages;
-  const selectedPkg = effectivePackages.find(p => (p.name || p.label)?.toLowerCase() === (formData.package || '').toLowerCase()) || effectivePackages[0];
+  const validateStep = (targetStep) => {
+    const stepErrors = {};
 
-  const durationOptions = (selectedPkg?.pricing && selectedPkg.pricing.length > 0)
-    ? selectedPkg.pricing.map(item => ({
-        value: item.duration,
-        label: `${item.durationDisplay} — ₹${item.price.toLocaleString()}${item.isPopular ? ' ★ (Best Value)' : ''}`,
-        days: item.durationDays,
-        price: item.price,
-        display: item.durationDisplay,
-        isPopular: item.isPopular
-      }))
-    : [
-        { value: "1_month", label: "1 Month (30 Days) — ₹999", days: 30, price: 999, display: "1 Month (30 Days)" },
-        { value: "6_months", label: "6 Months (180 Days) — ₹4,999", days: 180, price: 4999, display: "6 Months (180 Days)" },
-        { value: "12_months", label: "12 Months / 1 Year (365 Days) — ₹8,999 ★ (Best Value)", days: 365, price: 8999, display: "12 Months / 1 Year", isPopular: true },
-      ];
+    if (targetStep === 1) {
+      const name = formData.name.trim();
+      if (!name) {
+        stepErrors.name = "Restaurant name is required";
+      } else if (name.length > LIMITS.name) {
+        stepErrors.name = `Restaurant name cannot exceed ${LIMITS.name} characters`;
+      }
 
-  const currentDurationTier = durationOptions.find(d => d.value === formData.duration) || durationOptions[0];
-  const calculatedEndDate = calculateEndDate(formData.startDate, currentDurationTier?.days || 30);
+      if (formData.description.trim().length > LIMITS.description) {
+        stepErrors.description = `Description cannot exceed ${LIMITS.description} characters`;
+      }
 
-  const handlePackageChange = (val) => {
-    const newPkg = effectivePackages.find(p => (p.name || p.label)?.toLowerCase() === (val || '').toLowerCase());
-    const hasCurrentDuration = newPkg?.pricing?.some(pr => pr.duration === formData.duration);
-    const newDuration = hasCurrentDuration ? formData.duration : (newPkg?.pricing?.[0]?.duration || "1_month");
-    setFormData(prev => ({
-      ...prev,
-      package: val,
-      duration: newDuration
-    }));
+      const cleanRestPhone = clean10Digits(formData.phone);
+      if (formData.phone && cleanRestPhone.length !== LIMITS.phone) {
+        stepErrors.phone = "Restaurant phone must be a 10-digit mobile number";
+      }
+
+      const restEmail = formData.email.trim();
+      if (restEmail) {
+        if (restEmail.length > LIMITS.email) {
+          stepErrors.email = `Email cannot exceed ${LIMITS.email} characters`;
+        } else if (!EMAIL_REGEX.test(restEmail)) {
+          stepErrors.email = "Please enter a valid email address";
+        }
+      }
+
+      const website = formData.website.trim();
+      if (website) {
+        if (website.length > LIMITS.website) {
+          stepErrors.website = `Website URL cannot exceed ${LIMITS.website} characters`;
+        } else if (!WEBSITE_REGEX.test(website)) {
+          stepErrors.website = "Please enter a valid website URL or domain";
+        }
+      }
+    }
+
+    if (targetStep === 2) {
+      if (formData.houseNumber.trim().length > LIMITS.line1) {
+        stepErrors.houseNumber = `Cannot exceed ${LIMITS.line1} characters`;
+      }
+      if (formData.street.trim().length > LIMITS.line2) {
+        stepErrors.street = `Cannot exceed ${LIMITS.line2} characters`;
+      }
+      if (formData.area.trim().length > LIMITS.area) {
+        stepErrors.area = `Cannot exceed ${LIMITS.area} characters`;
+      }
+      if (formData.landmark.trim().length > LIMITS.landmark) {
+        stepErrors.landmark = `Cannot exceed ${LIMITS.landmark} characters`;
+      }
+
+      const city = formData.city.trim();
+      if (!city) {
+        stepErrors.city = "City is required";
+      } else if (city.length > LIMITS.city) {
+        stepErrors.city = `City cannot exceed ${LIMITS.city} characters`;
+      }
+
+      const state = (formData.state || "").trim();
+      if (!state) {
+        stepErrors.state = "State is required";
+      } else if (state.length > LIMITS.state) {
+        stepErrors.state = `State cannot exceed ${LIMITS.state} characters`;
+      }
+
+      const country = (formData.country || "").trim();
+      if (!country) {
+        stepErrors.country = "Country is required";
+      } else if (country.length > LIMITS.country) {
+        stepErrors.country = `Country cannot exceed ${LIMITS.country} characters`;
+      }
+
+      const pincode = formData.pincode.trim();
+      if (!pincode) {
+        stepErrors.pincode = "PIN code is required";
+      } else if (country === "India" && !/^\d{6}$/.test(pincode)) {
+        stepErrors.pincode = "PIN code must be a valid 6-digit number";
+      } else if (pincode.length > LIMITS.pincode) {
+        stepErrors.pincode = `PIN code cannot exceed ${LIMITS.pincode} characters`;
+      }
+    }
+
+    if (targetStep === 3) {
+      const adminName = formData.adminName.trim();
+      if (!adminName) {
+        stepErrors.adminName = "Admin name is required";
+      } else if (adminName.length > LIMITS.adminName) {
+        stepErrors.adminName = `Admin name cannot exceed ${LIMITS.adminName} characters`;
+      }
+
+      const adminEmail = formData.adminEmail.trim();
+      if (!adminEmail) {
+        stepErrors.adminEmail = "Admin email is required";
+      } else if (adminEmail.length > LIMITS.adminEmail) {
+        stepErrors.adminEmail = `Admin email cannot exceed ${LIMITS.adminEmail} characters`;
+      } else if (!EMAIL_REGEX.test(adminEmail)) {
+        stepErrors.adminEmail = "Please enter a valid admin email address";
+      }
+
+      const cleanAdminPhone = clean10Digits(formData.adminPhone);
+      if (!cleanAdminPhone || cleanAdminPhone.length !== LIMITS.adminPhone) {
+        stepErrors.adminPhone = "Admin phone must be a 10-digit mobile number";
+      }
+    }
+
+    setErrors(stepErrors);
+    const firstMsg = Object.values(stepErrors)[0];
+    if (firstMsg) {
+      toast.error(firstMsg);
+      return false;
+    }
+    return true;
+  };
+
+  const handleNext = () => {
+    if (validateStep(step)) {
+      setStep((s) => Math.min(3, s + 1));
+    }
+  };
+
+  const handleStepClick = (target) => {
+    if (target === step) return;
+    if (target < step) {
+      setErrors({});
+      setStep(target);
+      return;
+    }
+    // Validate intermediate steps before jumping ahead
+    for (let s = step; s < target; s++) {
+      if (!validateStep(s)) {
+        setStep(s);
+        return;
+      }
+    }
+    setStep(target);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Restaurant basic validation
-    if (!formData.name.trim()) {
-      toast.error("Restaurant name is required");
-      return;
-    }
-    if (!formData.city.trim()) {
-      toast.error("City is required");
-      return;
-    }
-    if (!formData.state?.trim()) {
-      toast.error("State is required");
-      return;
-    }
-    if (!formData.pincode?.trim()) {
-      toast.error("PIN code is required");
-      return;
-    }
-    if (formData.country === "India" && !/^\d{6}$/.test(formData.pincode.trim())) {
-      toast.error("PIN code must be a valid 6-digit number");
-      return;
-    }
-    if (!formData.country?.trim()) {
-      toast.error("Country is required");
-      return;
-    }
 
-    // Contact Information validation
-    const cleanRestPhone = clean10Digits(formData.phone);
-    if (formData.phone && cleanRestPhone.length !== 10) {
-      toast.error("Restaurant phone must be a valid 10-digit mobile number");
-      return;
-    }
-
-    // Admin Information validation
-    if (!formData.adminName.trim()) {
-      toast.error("Admin name is required");
-      return;
-    }
-    if (!formData.adminEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.adminEmail)) {
-      toast.error("Valid admin email is required");
-      return;
-    }
-    const cleanAdminPhone = clean10Digits(formData.adminPhone);
-    if (!cleanAdminPhone || cleanAdminPhone.length !== 10) {
-      toast.error("Admin phone must be a valid 10-digit mobile number");
-      return;
+    for (const s of [1, 2, 3]) {
+      if (!validateStep(s)) {
+        setStep(s);
+        return;
+      }
     }
 
     setLoading(true);
-    
     try {
-      const submitData = new FormData();
-      submitData.append('name', formData.name.trim());
-      submitData.append('description', formData.description.trim());
-      
-      // Contact Information (Strictly 10 digits, NO country code added in DB)
-      submitData.append('phone', cleanRestPhone);
-      submitData.append('email', formData.email.trim().toLowerCase());
-      submitData.append('website', formData.website.trim());
-      submitData.append('websiteUrl', formData.website.trim());
-      submitData.append('contact', JSON.stringify({
-        primaryPhone: cleanRestPhone,
-        email: formData.email.trim().toLowerCase()
-      }));
+      const cleanRestPhone = clean10Digits(formData.phone);
+      const cleanAdminPhone = clean10Digits(formData.adminPhone);
+      const restEmail = formData.email.trim().toLowerCase();
 
-      submitData.append('status', formData.status);
-      
-      const houseNumber = (formData.houseNumber || '').trim();
-      const street = (formData.street || '').trim();
-      const area = (formData.area || '').trim();
-      const landmark = (formData.landmark || '').trim();
-      const city = (formData.city || '').trim();
-      const state = (formData.state || '').trim();
-      const pincode = (formData.pincode || '').trim();
-      const country = (formData.country || 'India').trim();
+      const submitData = new FormData();
+      submitData.append("name", formData.name.trim());
+      submitData.append("description", formData.description.trim());
+      submitData.append("phone", cleanRestPhone);
+      submitData.append("email", restEmail);
+      submitData.append("website", formData.website.trim());
+      submitData.append("websiteUrl", formData.website.trim());
+      submitData.append(
+        "contact",
+        JSON.stringify({
+          primaryPhone: cleanRestPhone,
+          email: restEmail,
+        })
+      );
+      submitData.append("status", formData.status);
+
+      const houseNumber = formData.houseNumber.trim();
+      const street = formData.street.trim();
+      const area = formData.area.trim();
+      const landmark = formData.landmark.trim();
+      const city = formData.city.trim();
+      const state = (formData.state || "").trim();
+      const pincode = formData.pincode.trim();
+      const country = (formData.country || "India").trim();
 
       const fullAddress = [
         houseNumber,
         street,
         area,
-        landmark ? `Near ${landmark}` : '',
+        landmark ? `Near ${landmark}` : "",
         city,
         state,
         pincode,
-        country
-      ].filter(Boolean).join(', ');
+        country,
+      ]
+        .filter(Boolean)
+        .join(", ");
 
-      submitData.append('detailedAddress', JSON.stringify({
-        line1: houseNumber,
-        line2: street,
-        area,
-        landmark,
-        city,
-        state,
-        pincode,
-        country
-      }));
+      submitData.append(
+        "detailedAddress",
+        JSON.stringify({ line1: houseNumber, line2: street, area, landmark, city, state, pincode, country })
+      );
+      submitData.append(
+        "address",
+        JSON.stringify({
+          city,
+          state,
+          country,
+          pincode,
+          fullAddress: fullAddress || formData.address?.trim() || "",
+        })
+      );
 
-      submitData.append('address', JSON.stringify({
-        city, 
-        state, 
-        country, 
-        pincode, 
-        fullAddress: fullAddress || formData.address?.trim() || ''
-      }));
-      
-      // Admin Information (Strictly 10 digits, NO country code added in DB)
-      submitData.append('admin', JSON.stringify({
-        name: formData.adminName.trim(), 
-        email: formData.adminEmail.trim().toLowerCase(), 
-        phone: cleanAdminPhone,
-        personalAddress: {
-          line1: (formData.adminHouseNumber || '').trim(),
-          line2: (formData.adminStreet || '').trim(),
-          area: (formData.adminArea || '').trim(),
-          landmark: (formData.adminLandmark || '').trim(),
-          city: (formData.adminCity || '').trim(),
-          state: (formData.adminState || 'Rajasthan').trim(),
-          country: (formData.adminCountry || 'India').trim(),
-          pincode: (formData.adminPincode || '').trim()
-        }
-      }));
-      
-      submitData.append('subscription', JSON.stringify({
-        packageId: selectedPkg?._id || null,
-        packageName: selectedPkg?.name || selectedPkg?.label || formData.package,
-        package: selectedPkg?.name || selectedPkg?.label || formData.package, 
-        duration: currentDurationTier?.value || formData.duration,
-        durationDays: currentDurationTier?.days || 30,
-        durationDisplay: currentDurationTier?.display || `${currentDurationTier?.days || 30} Days`,
-        price: currentDurationTier?.price || 0,
-        status: formData.package ? "active" : "pending", 
-        startDate: formData.startDate || null, 
-        endDate: calculatedEndDate || null 
-      }));
-      
+      submitData.append(
+        "admin",
+        JSON.stringify({
+          name: formData.adminName.trim(),
+          email: formData.adminEmail.trim().toLowerCase(),
+          phone: cleanAdminPhone,
+        })
+      );
+
       if (formData.logoFile) {
-        submitData.append('logo', formData.logoFile);
+        submitData.append("logo", formData.logoFile);
       } else if (formData.logo) {
-        submitData.append('logo', formData.logo);
+        submitData.append("logo", formData.logo);
       }
 
       if (isEdit) {
@@ -286,7 +365,7 @@ export default function AddEditRestaurantModal() {
         await addRestaurant(submitData);
         toast.success("Restaurant created successfully");
       }
-    } catch (error) {
+    } catch {
       // Error toast is handled by the store
     } finally {
       setLoading(false);
@@ -295,388 +374,432 @@ export default function AddEditRestaurantModal() {
 
   if (!showAddModal) return null;
 
-  const packageOptions = effectivePackages.map(p => {
-    const name = p.name || p.label;
-    const tables = p.maxTables || 15;
-    return {
-      value: name,
-      label: `${name} Plan (${tables} Tables Max)`
+  const isIndiaRest = (formData.country || "India") === "India";
+
+  const currentStateOption =
+    INDIAN_STATES.find((s) => s.value.toLowerCase() === (formData.state || "").toLowerCase()) ||
+    (formData.state ? { value: formData.state, label: formData.state } : null);
+
+  const currentCountryOption =
+    COUNTRY_OPTIONS.find((c) => c.value.toLowerCase() === (formData.country || "India").toLowerCase()) || {
+      value: formData.country || "India",
+      label: formData.country || "India",
     };
-  });
-
-  const currentStateOption = INDIAN_STATES.find(
-    (s) => s.value.toLowerCase() === (formData.state || "").toLowerCase()
-  ) || (formData.state ? { value: formData.state, label: formData.state } : null);
-
-  const currentCountryOption = COUNTRY_OPTIONS.find(
-    (c) => c.value.toLowerCase() === (formData.country || "India").toLowerCase()
-  ) || { value: formData.country || "India", label: formData.country || "India" };
-
-  const currentAdminStateOption = INDIAN_STATES.find(
-    (s) => s.value.toLowerCase() === (formData.adminState || "").toLowerCase()
-  ) || (formData.adminState ? { value: formData.adminState, label: formData.adminState } : null);
-
-  const currentAdminCountryOption = COUNTRY_OPTIONS.find(
-    (c) => c.value.toLowerCase() === (formData.adminCountry || "India").toLowerCase()
-  ) || { value: formData.adminCountry || "India", label: formData.adminCountry || "India" };
 
   return (
-    <Modal isOpen={showAddModal} onClose={closeAddModal} title={isEdit ? "Edit Restaurant" : "Add Restaurant"} size="lg">
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <FormSection title="Restaurant Information" description="Basic details about the restaurant">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input 
-              label="Restaurant Name" 
-              required 
-              maxLength={100}
-              value={formData.name} 
-              onChange={(e) => handleChange("name", e.target.value)} 
-              placeholder="Enter restaurant name" 
-            />
-            <ImageUploader 
-              label="Restaurant Logo (Max 1MB)" 
-              value={formData.logo ? (formData.logo.startsWith('http') || formData.logo.startsWith('blob:') ? formData.logo : `${getBackendOrigin()}${formData.logo}`) : ''} 
-              onChange={(url, file) => {
-                if (file && file.size > 1024 * 1024) {
-                  toast.error("Logo size must be under 1MB");
-                  return;
-                }
-                handleChange("logo", url);
-                if (file) handleChange("logoFile", file);
-              }} 
-            />
-          </div>
-          <div className="mt-4">
-            <Textarea 
-              label="Description" 
-              value={formData.description} 
-              onChange={(e) => handleChange("description", e.target.value)} 
-              placeholder="Brief description about the restaurant"
-              rows={3}
-            />
-          </div>
-        </FormSection>
-
-        <FormSection title="Restaurant Address Details" description="Structured address fields matching website map and restaurant profile">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <Input
-                label="House / Building / Flat No."
-                value={formData.houseNumber}
-                onChange={(e) => handleChange("houseNumber", e.target.value)}
-                placeholder="e.g. Shop 4 / Flat 12 / Plot 45"
-              />
-            </div>
-
-            <div>
-              <Input
-                label="Street Address / Road"
-                value={formData.street}
-                onChange={(e) => handleChange("street", e.target.value)}
-                placeholder="e.g. Station Road, MG Marg"
-              />
-            </div>
-
-            <div>
-              <Input
-                label="Area / Locality"
-                value={formData.area}
-                onChange={(e) => handleChange("area", e.target.value)}
-                placeholder="e.g. Shastri Nagar, Tilak Nagar"
-              />
-            </div>
-
-            <div>
-              <Input
-                label="Landmark"
-                value={formData.landmark}
-                onChange={(e) => handleChange("landmark", e.target.value)}
-                placeholder="e.g. Opposite City Hospital"
-              />
-            </div>
-
-            <div>
-              <Input
-                label="City"
-                required
-                value={formData.city}
-                onChange={(e) => handleChange("city", e.target.value)}
-                placeholder="e.g. Barmer, Jaipur"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-theme mb-1.5">
-                State <span className="text-red-500">*</span>
-              </label>
-              <SelectReact
-                options={INDIAN_STATES}
-                value={currentStateOption}
-                onChange={(opt) => handleChange("state", opt?.value || "")}
-                placeholder="Select State"
-                styles={selectCustomStyles}
-                isClearable
-              />
-            </div>
-
-            <div>
-              <Input
-                label="PIN Code"
-                required
-                maxLength={6}
-                value={formData.pincode}
-                onChange={(e) => handleChange("pincode", e.target.value.replace(/\D/g, "").slice(0, 6))}
-                placeholder="e.g. 344001 (6 digits)"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-theme mb-1.5">
-                Country <span className="text-red-500">*</span>
-              </label>
-              <SelectReact
-                options={COUNTRY_OPTIONS}
-                value={currentCountryOption}
-                onChange={(opt) => handleChange("country", opt?.value || "India")}
-                styles={selectCustomStyles}
-              />
-            </div>
-          </div>
-        </FormSection>
-
-        <FormSection title="Contact Information" description="Public contact details for the restaurant">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-theme mb-1.5">Restaurant Phone</label>
-              <div className="flex relative">
-                <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-theme bg-primary-light/20 text-theme text-sm select-none">
-                  +91
-                </span>
-                <input
-                  type="tel"
-                  maxLength={10}
-                  pattern="[0-9]{10}"
-                  value={formData.phone}
-                  onChange={(e) => handleChange("phone", e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  className="w-full px-3 py-2 rounded-r-lg border border-theme text-sm text-theme bg-surface focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
-                  placeholder="9876543210"
-                />
+    <Modal
+      isOpen={showAddModal}
+      onClose={closeAddModal}
+      title={isEdit ? "Edit restaurant" : "Add restaurant"}
+      size="lg"
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {/* Stepper Header (flat, separator-based) */}
+        <div className="flex items-center justify-between gap-2 pb-4 border-b border-theme-faded">
+          {STEPS.map((s, idx) => {
+            const isCompleted = step > s.id;
+            const isActive = step === s.id;
+            return (
+              <div key={s.id} className="flex items-center gap-2 flex-1 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => handleStepClick(s.id)}
+                  className="flex items-center gap-2 text-left cursor-pointer group min-w-0"
+                >
+                  <span
+                    className={`w-6 h-6 rounded-full text-xs font-medium font-mono-tabular flex items-center justify-center shrink-0 transition-colors ${
+                      isCompleted
+                        ? "bg-[#16a34a] text-white"
+                        : isActive
+                        ? "bg-primary text-white"
+                        : "bg-surface-raised border border-theme text-secondary group-hover:text-theme"
+                    }`}
+                  >
+                    {isCompleted ? <Check size={13} strokeWidth={2} /> : s.id}
+                  </span>
+                  <span
+                    className={`text-xs font-medium truncate ${
+                      isActive ? "text-theme" : "text-secondary group-hover:text-theme"
+                    }`}
+                  >
+                    {s.title}
+                  </span>
+                </button>
+                {idx < STEPS.length - 1 && (
+                  <div className="h-px bg-[var(--color-border-faded)] flex-1 hidden sm:block" />
+                )}
               </div>
-            </div>
-            <Input 
-              label="Email" 
-              type="email" 
-              value={formData.email} 
-              onChange={(e) => handleChange("email", e.target.value)} 
-              placeholder="restaurant@example.com" 
-            />
-            <Input 
-              label="Website" 
-              value={formData.website} 
-              onChange={(e) => handleChange("website", e.target.value)} 
-              placeholder="https://restaurant.com" 
-            />
-          </div>
-        </FormSection>
+            );
+          })}
+        </div>
 
-        <FormSection title="Restaurant Admin Information" description="Administrator credentials and phone number">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Input 
-              label="Admin Name" 
-              required 
-              value={formData.adminName} 
-              onChange={(e) => handleChange("adminName", e.target.value)} 
-              placeholder="John Doe" 
-            />
-            <Input 
-              label="Admin Email" 
-              type="email" 
-              required 
-              value={formData.adminEmail} 
-              onChange={(e) => handleChange("adminEmail", e.target.value)} 
-              placeholder="admin@restaurant.com" 
-            />
+        {/* STEP 1: Restaurant & Contact Information */}
+        {step === 1 && (
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-theme mb-1.5">
-                Admin Phone <span className="text-red-500">*</span>
-              </label>
-              <div className="flex relative">
-                <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-theme bg-primary-light/20 text-theme text-sm select-none">
-                  +91
-                </span>
-                <input
-                  type="tel"
+              <h3 className="text-sm font-semibold text-theme">Restaurant details</h3>
+              <p className="text-xs text-secondary mt-0.5">Basic identity and profile details for the outlet.</p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <FieldLabel
+                  label="Restaurant name"
                   required
-                  maxLength={10}
-                  pattern="[0-9]{10}"
-                  value={formData.adminPhone}
-                  onChange={(e) => handleChange("adminPhone", e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  className="w-full px-3 py-2 rounded-r-lg border border-theme text-sm text-theme bg-surface focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
-                  placeholder="9876543210"
+                  count={formData.name.length}
+                  max={LIMITS.name}
+                />
+                <Input
+                  required
+                  maxLength={LIMITS.name}
+                  value={formData.name}
+                  onChange={(e) => handleChange("name", e.target.value)}
+                  placeholder="Enter restaurant name"
+                  error={errors.name}
+                />
+              </div>
+
+              <ImageUploader
+                label="Restaurant logo (max 1 MB)"
+                value={
+                  formData.logo
+                    ? formData.logo.startsWith("http") || formData.logo.startsWith("blob:")
+                      ? formData.logo
+                      : `${getBackendOrigin()}${formData.logo}`
+                    : ""
+                }
+                onChange={(url, file) => {
+                  if (file && file.size > 1024 * 1024) {
+                    toast.error("Logo size must be under 1MB");
+                    return;
+                  }
+                  handleChange("logo", url);
+                  if (file) handleChange("logoFile", file);
+                }}
+              />
+
+              <Textarea
+                label="Description"
+                maxLength={LIMITS.description}
+                value={formData.description}
+                onChange={(e) => handleChange("description", e.target.value)}
+                placeholder="Brief description about the restaurant"
+                error={errors.description}
+                rows={3}
+              />
+            </div>
+
+            {/* Separator + Heading */}
+            <div className="pt-5 border-t border-theme-faded space-y-4">
+              <div>
+                <h3 className="text-sm font-semibold text-theme">Contact information</h3>
+                <p className="text-xs text-secondary mt-0.5">Public contact phone, email, and outlet status.</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <FieldLabel label="Restaurant phone" count={formData.phone.length} max={LIMITS.phone} />
+                  <div className="flex relative">
+                    <span className="inline-flex items-center h-9 px-3 rounded-l-lg border border-r-0 border-theme bg-surface-raised text-secondary text-sm select-none font-mono-tabular">
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      maxLength={LIMITS.phone}
+                      value={formData.phone}
+                      onChange={(e) => handleChange("phone", e.target.value.replace(/\D/g, "").slice(0, LIMITS.phone))}
+                      className={`w-full h-9 px-3 rounded-r-lg border text-sm font-mono-tabular text-theme bg-surface focus:outline-none focus:ring-2 ${
+                        errors.phone
+                          ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                          : "border-theme focus:border-[var(--color-primary)] focus:ring-[var(--color-primary-light)]"
+                      }`}
+                      placeholder="9876543210"
+                    />
+                  </div>
+                  {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
+                </div>
+
+                <div>
+                  <FieldLabel label="Public email" count={formData.email.length} max={LIMITS.email} />
+                  <Input
+                    type="email"
+                    maxLength={LIMITS.email}
+                    value={formData.email}
+                    onChange={(e) => handleChange("email", e.target.value)}
+                    placeholder="restaurant@example.com"
+                    error={errors.email}
+                  />
+                </div>
+
+                <div>
+                  <FieldLabel label="Website" count={formData.website.length} max={LIMITS.website} />
+                  <Input
+                    maxLength={LIMITS.website}
+                    value={formData.website}
+                    onChange={(e) => handleChange("website", e.target.value)}
+                    placeholder="https://restaurant.com"
+                    error={errors.website}
+                  />
+                </div>
+
+                <Select
+                  label="Status"
+                  value={formData.status}
+                  onChange={(v) => handleChange("status", v)}
+                  options={[
+                    { value: "active", label: "Active" },
+                    { value: "inactive", label: "Inactive" },
+                  ]}
                 />
               </div>
             </div>
           </div>
+        )}
 
-          <div className="mt-4 pt-4 border-t border-theme">
-            <h4 className="text-xs font-semibold text-secondary uppercase tracking-wider mb-3">Admin Personal Address</h4>
+        {/* STEP 2: Restaurant Address */}
+        {step === 2 && (
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-sm font-semibold text-theme">Restaurant address</h3>
+              <p className="text-xs text-secondary mt-0.5">Structured address details synced with website map and profile.</p>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
+                <FieldLabel
+                  label="House / building / flat no."
+                  count={formData.houseNumber.length}
+                  max={LIMITS.line1}
+                />
                 <Input
-                  label="House / Building / Flat No."
-                  value={formData.adminHouseNumber}
-                  onChange={(e) => handleChange("adminHouseNumber", e.target.value)}
-                  placeholder="e.g. Flat 101 / House 22"
+                  maxLength={LIMITS.line1}
+                  value={formData.houseNumber}
+                  onChange={(e) => handleChange("houseNumber", e.target.value)}
+                  placeholder="e.g. Shop 4 / Plot 45"
+                  error={errors.houseNumber}
                 />
               </div>
 
               <div>
+                <FieldLabel
+                  label="Street / road"
+                  count={formData.street.length}
+                  max={LIMITS.line2}
+                />
                 <Input
-                  label="Street Address / Road"
-                  value={formData.adminStreet}
-                  onChange={(e) => handleChange("adminStreet", e.target.value)}
-                  placeholder="e.g. Civil Lines, Main Road"
+                  maxLength={LIMITS.line2}
+                  value={formData.street}
+                  onChange={(e) => handleChange("street", e.target.value)}
+                  placeholder="e.g. Station Road, MG Marg"
+                  error={errors.street}
                 />
               </div>
 
               <div>
+                <FieldLabel label="Area / locality" count={formData.area.length} max={LIMITS.area} />
                 <Input
-                  label="Area / Locality"
-                  value={formData.adminArea}
-                  onChange={(e) => handleChange("adminArea", e.target.value)}
-                  placeholder="e.g. Tilak Nagar"
+                  maxLength={LIMITS.area}
+                  value={formData.area}
+                  onChange={(e) => handleChange("area", e.target.value)}
+                  placeholder="e.g. Shastri Nagar"
+                  error={errors.area}
                 />
               </div>
 
               <div>
+                <FieldLabel label="Landmark" count={formData.landmark.length} max={LIMITS.landmark} />
                 <Input
-                  label="Landmark"
-                  value={formData.adminLandmark}
-                  onChange={(e) => handleChange("adminLandmark", e.target.value)}
-                  placeholder="e.g. Near Water Tank"
+                  maxLength={LIMITS.landmark}
+                  value={formData.landmark}
+                  onChange={(e) => handleChange("landmark", e.target.value)}
+                  placeholder="e.g. Opposite City Hospital"
+                  error={errors.landmark}
                 />
               </div>
 
               <div>
+                <FieldLabel label="City" required count={formData.city.length} max={LIMITS.city} />
                 <Input
-                  label="City"
-                  value={formData.adminCity}
-                  onChange={(e) => handleChange("adminCity", e.target.value)}
+                  required
+                  maxLength={LIMITS.city}
+                  value={formData.city}
+                  onChange={(e) => handleChange("city", e.target.value)}
                   placeholder="e.g. Barmer, Jaipur"
+                  error={errors.city}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-theme mb-1.5">
-                  State
+                <label className="block text-sm font-medium text-theme mb-1">
+                  State <span className="text-red-500">*</span>
                 </label>
                 <SelectReact
                   options={INDIAN_STATES}
-                  value={currentAdminStateOption}
-                  onChange={(opt) => handleChange("adminState", opt?.value || "")}
+                  value={currentStateOption}
+                  onChange={(opt) => handleChange("state", opt?.value || "")}
                   placeholder="Select State"
                   styles={selectCustomStyles}
                   isClearable
                 />
+                {errors.state && <p className="text-xs text-red-500 mt-1">{errors.state}</p>}
               </div>
 
               <div>
+                <FieldLabel
+                  label="PIN code"
+                  required
+                  count={formData.pincode.length}
+                  max={isIndiaRest ? 6 : LIMITS.pincode}
+                />
                 <Input
-                  label="PIN Code"
-                  maxLength={6}
-                  value={formData.adminPincode}
-                  onChange={(e) => handleChange("adminPincode", e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  placeholder="e.g. 344001 (6 digits)"
+                  required
+                  maxLength={isIndiaRest ? 6 : LIMITS.pincode}
+                  value={formData.pincode}
+                  onChange={(e) => {
+                    const max = isIndiaRest ? 6 : LIMITS.pincode;
+                    const val = isIndiaRest
+                      ? e.target.value.replace(/\D/g, "").slice(0, max)
+                      : e.target.value.slice(0, max);
+                    handleChange("pincode", val);
+                  }}
+                  placeholder={isIndiaRest ? "6-digit PIN code" : "Postal code"}
+                  error={errors.pincode}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-theme mb-1.5">
-                  Country
+                <label className="block text-sm font-medium text-theme mb-1">
+                  Country <span className="text-red-500">*</span>
                 </label>
                 <SelectReact
                   options={COUNTRY_OPTIONS}
-                  value={currentAdminCountryOption}
-                  onChange={(opt) => handleChange("adminCountry", opt?.value || "India")}
+                  value={currentCountryOption}
+                  onChange={(opt) => handleChange("country", opt?.value || "India")}
                   styles={selectCustomStyles}
                 />
+                {errors.country && <p className="text-xs text-red-500 mt-1">{errors.country}</p>}
               </div>
             </div>
           </div>
-        </FormSection>
+        )}
 
-        <FormSection title="Subscription Package" description="Select static package tier and duration">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Select 
-              label="Package Tier" 
-              value={formData.package} 
-              onChange={handlePackageChange} 
-              options={packageOptions}
-              placeholder="Select package"
-            />
-            <Select 
-              label="Subscription Duration" 
-              value={formData.duration} 
-              onChange={(v) => handleChange("duration", v)} 
-              options={durationOptions}
-            />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            <Input 
-              label="Start Date" 
-              type="date" 
-              value={formData.startDate} 
-              onChange={(e) => handleChange("startDate", e.target.value)} 
-            />
-            <Select 
-              label="Restaurant Status" 
-              value={formData.status} 
-              onChange={(v) => handleChange("status", v)} 
-              options={[
-                { value: "active", label: "Active" },
-                { value: "inactive", label: "Inactive" },
-              ]} 
-            />
-          </div>
+        {/* STEP 3: Admin Details */}
+        {step === 3 && (
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-sm font-semibold text-theme">Restaurant administrator</h3>
+              <p className="text-xs text-secondary mt-0.5">Primary account owner credentials and contact number.</p>
+            </div>
 
-          {/* Pricing & Duration Summary Card */}
-          <div className="mt-4 p-4 rounded-xl border border-theme bg-primary-light/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-theme text-base">
-                  {selectedPkg?.name || selectedPkg?.label || formData.package} Plan
-                </span>
-                <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
-                  <Users size={12} />
-                  Up to {selectedPkg?.maxTables || 15} Tables
-                </span>
-                {currentDurationTier?.isPopular && (
-                  <span className="text-[10px] bg-amber-500 text-white font-bold rounded px-1.5 py-0.5 uppercase tracking-wider">
-                    Best Value
+            <div className="space-y-4">
+              <div>
+                <FieldLabel
+                  label="Admin name"
+                  required
+                  count={formData.adminName.length}
+                  max={LIMITS.adminName}
+                />
+                <Input
+                  required
+                  maxLength={LIMITS.adminName}
+                  value={formData.adminName}
+                  onChange={(e) => handleChange("adminName", e.target.value)}
+                  placeholder="John Doe"
+                  error={errors.adminName}
+                />
+              </div>
+
+              <div>
+                <FieldLabel
+                  label="Admin email"
+                  required
+                  count={formData.adminEmail.length}
+                  max={LIMITS.adminEmail}
+                />
+                <Input
+                  type="email"
+                  required
+                  maxLength={LIMITS.adminEmail}
+                  value={formData.adminEmail}
+                  onChange={(e) => handleChange("adminEmail", e.target.value)}
+                  placeholder="admin@restaurant.com"
+                  error={errors.adminEmail}
+                />
+              </div>
+
+              <div>
+                <FieldLabel
+                  label="Admin phone"
+                  required
+                  count={formData.adminPhone.length}
+                  max={LIMITS.adminPhone}
+                />
+                <div className="flex relative">
+                  <span className="inline-flex items-center h-9 px-3 rounded-l-lg border border-r-0 border-theme bg-surface-raised text-secondary text-sm select-none font-mono-tabular">
+                    +91
                   </span>
-                )}
+                  <input
+                    type="tel"
+                    required
+                    maxLength={LIMITS.adminPhone}
+                    value={formData.adminPhone}
+                    onChange={(e) =>
+                      handleChange("adminPhone", e.target.value.replace(/\D/g, "").slice(0, LIMITS.adminPhone))
+                    }
+                    className={`w-full h-9 px-3 rounded-r-lg border text-sm font-mono-tabular text-theme bg-surface focus:outline-none focus:ring-2 ${
+                      errors.adminPhone
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                        : "border-theme focus:border-[var(--color-primary)] focus:ring-[var(--color-primary-light)]"
+                    }`}
+                    placeholder="9876543210"
+                  />
+                </div>
+                {errors.adminPhone && <p className="text-xs text-red-500 mt-1">{errors.adminPhone}</p>}
               </div>
-              <p className="text-xs text-secondary flex items-center gap-1.5">
-                <Calendar size={13} className="text-primary" />
-                Duration: <span className="font-medium text-theme">{currentDurationTier?.display}</span> ({currentDurationTier?.days} Days)
-              </p>
-            </div>
-            <div className="sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-theme">
-              <div className="text-xl font-extrabold text-theme">
-                ₹{currentDurationTier?.price ? currentDurationTier.price.toLocaleString() : '0'}
-              </div>
-              <p className="text-xs text-secondary">
-                Valid until: <span className="font-semibold text-theme">{calculatedEndDate || 'N/A'}</span>
-              </p>
             </div>
           </div>
-        </FormSection>
+        )}
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-theme">
-          <Button type="button" variant="secondary" onClick={closeAddModal}>Cancel</Button>
-          <Button type="submit" loading={loading}>
-            {isEdit ? "Update Restaurant" : "Create Restaurant"}
-          </Button>
+        {/* Footer Controls */}
+        <div className="flex items-center justify-between gap-3 pt-4 border-t border-theme-faded">
+          <div>
+            {step > 1 ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setErrors({});
+                  setStep((s) => Math.max(1, s - 1));
+                }}
+              >
+                <ChevronLeft size={15} strokeWidth={1.5} />
+                Previous
+              </Button>
+            ) : (
+              <Button type="button" variant="secondary" onClick={closeAddModal}>
+                Cancel
+              </Button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {step > 1 && (
+              <Button type="button" variant="ghost" onClick={closeAddModal}>
+                Cancel
+              </Button>
+            )}
+
+            {step < 3 ? (
+              <Button type="button" onClick={handleNext}>
+                Next
+                <ChevronRight size={15} strokeWidth={1.5} />
+              </Button>
+            ) : (
+              <Button type="submit" loading={loading}>
+                {isEdit ? "Update restaurant" : "Create restaurant"}
+              </Button>
+            )}
+          </div>
         </div>
       </form>
     </Modal>

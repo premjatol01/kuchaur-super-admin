@@ -1,4 +1,5 @@
 import { X, Edit2, ArrowRight, Phone, Mail, Building2, MapPin, User } from "lucide-react";
+import { toast } from "sonner";
 import { useLeadsStore } from "../../../store/leadsStore";
 import { leadStages, stageOrder } from "../data/leadData";
 import Button from "../../../components/ui/Button";
@@ -44,25 +45,25 @@ export default function LeadDetailsDrawer() {
   return (
     <div className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-black/50" onClick={closeDetails} />
-      <div className="absolute right-0 top-0 h-full w-full max-w-lg bg-surface border-l border-theme flex flex-col">
+      <div className="absolute right-0 top-0 h-full w-full max-w-lg bg-surface border-l border-theme-faded flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-theme">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-theme-faded">
           <div>
             <h2 className="text-lg font-semibold text-theme">Lead Details</h2>
             <p className="text-sm text-secondary">{selectedLead.id}</p>
           </div>
-          <button onClick={closeDetails} className="p-1 text-secondary hover:text-theme rounded">
-            <X size={20} />
+          <button onClick={closeDetails} className="h-9 w-9 inline-flex items-center justify-center text-secondary hover:text-theme hover:bg-theme rounded-lg transition-colors cursor-pointer">
+            <X size={18} />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {/* Restaurant Info */}
-          <div className="bg-primary-light/10 rounded-xl p-4">
+          <div className="pb-5 border-b border-theme-faded">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-12 h-12 rounded-lg bg-primary flex items-center justify-center text-white font-medium">
-                {selectedLead.restaurantName[0]}
+              <div className="w-11 h-11 rounded-lg bg-primary flex items-center justify-center text-white font-semibold">
+                {selectedLead.restaurantName?.[0] || "L"}
               </div>
               <div>
                 <h3 className="font-semibold text-theme">{selectedLead.restaurantName}</h3>
@@ -95,9 +96,9 @@ export default function LeadDetailsDrawer() {
           </div>
 
           {/* Contact Info */}
-          <div>
+          <div className="pb-5 border-b border-theme-faded">
             <h4 className="text-sm font-semibold text-theme mb-3">Contact Information</h4>
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div className="flex items-center gap-3">
                 <User size={16} className="text-secondary" />
                 <span className="text-sm text-theme">{selectedLead.contactPerson}</span>
@@ -120,7 +121,7 @@ export default function LeadDetailsDrawer() {
           </div>
 
           {/* Stage & Status */}
-          <div>
+          <div className="pb-5 border-b border-theme-faded">
             <h4 className="text-sm font-semibold text-theme mb-3">Lead Status</h4>
             <div className="flex items-center gap-4 mb-4">
               <div>
@@ -134,19 +135,21 @@ export default function LeadDetailsDrawer() {
             </div>
             
             {selectedLead.stage !== "converted" && selectedLead.stage !== "lost" && (
-              <div className="flex gap-2">
-                <Select 
-                  value={selectedLead.stage}
-                  onChange={handleStageChange}
-                  options={stageFlow.map(s => ({ 
-                    value: s, 
-                    label: leadStages.find(ls => ls.value === s)?.label || s 
-                  }))}
-                  placeholder="Change Stage"
-                />
+              <div className="flex items-center gap-2">
+                <div className="flex-1">
+                  <Select 
+                    value={selectedLead.stage}
+                    onChange={handleStageChange}
+                    options={stageFlow.map(s => ({ 
+                      value: s, 
+                      label: leadStages.find(ls => ls.value === s)?.label || s 
+                    }))}
+                    placeholder="Change Stage"
+                  />
+                </div>
                 <Button 
                   variant={selectedLead.status === "active" ? "secondary" : "primary"}
-                  size="sm"
+                  size="md"
                   onClick={handleStatusToggle}
                 >
                   {selectedLead.status === "active" ? "Deactivate" : "Activate"}
@@ -157,7 +160,7 @@ export default function LeadDetailsDrawer() {
 
           {/* Lead Tracking */}
           {selectedLead.stage !== "converted" && selectedLead.stage !== "lost" && (
-            <div>
+            <div className="pb-5 border-b border-theme-faded">
               <h4 className="text-sm font-semibold text-theme mb-3">Lead Progress</h4>
               <div className="flex items-center gap-1 overflow-x-auto pb-2">
                 {stageFlow.map((stage, index) => {
@@ -169,7 +172,7 @@ export default function LeadDetailsDrawer() {
                     <div key={stage} className="flex items-center">
                       <div className={`flex flex-col items-center min-w-[60px]`}>
                         <div className={`w-3 h-3 rounded-full mb-1 ${
-                          isCompleted ? "bg-green-500" : isCurrent ? "bg-primary" : "bg-gray-300"
+                          isCompleted ? "bg-green-500" : isCurrent ? "bg-primary" : "bg-[var(--border)]"
                         }`}>
                           {isCompleted && (
                             <svg className="w-3 h-3 text-white" viewBox="0 0 12 12" fill="currentColor">
@@ -182,7 +185,7 @@ export default function LeadDetailsDrawer() {
                         </span>
                       </div>
                       {index < stageFlow.length - 1 && (
-                        <div className={`w-6 h-0.5 ${index < currentStageIndex ? "bg-green-500" : "bg-gray-300"}`} />
+                        <div className={`w-6 h-0.5 ${index < currentStageIndex ? "bg-green-500" : "bg-[var(--border)]"}`} />
                       )}
                     </div>
                   );
@@ -193,9 +196,9 @@ export default function LeadDetailsDrawer() {
 
           {/* Notes */}
           {selectedLead.notes && (
-            <div>
-              <h4 className="text-sm font-semibold text-theme mb-3">Notes</h4>
-              <p className="text-sm text-secondary bg-primary-light/10 rounded-lg p-3">
+            <div className="pb-5 border-b border-theme-faded">
+              <h4 className="text-sm font-semibold text-theme mb-2">Notes</h4>
+              <p className="text-sm text-secondary leading-relaxed">
                 {selectedLead.notes}
               </p>
             </div>
@@ -219,7 +222,7 @@ export default function LeadDetailsDrawer() {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-theme flex gap-3">
+        <div className="px-6 py-4 border-t border-theme-faded flex gap-3">
           <Button variant="secondary" onClick={() => openEditModal(selectedLead)}>
             <Edit2 size={14} /> Edit Lead
           </Button>

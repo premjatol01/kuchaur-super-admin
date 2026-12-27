@@ -15,7 +15,7 @@ export default function Pagination({
   const endItem = Math.min(page * limit, totalItems);
 
   return (
-    <div className="flex-none flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-theme bg-surface">
+    <div className="flex-none flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-theme-faded">
       <p className="text-xs text-secondary font-mono-tabular">
         Showing <span className="font-medium text-theme">{startItem}</span>–<span className="font-medium text-theme">{endItem}</span> of <span className="font-medium text-theme">{totalItems}</span> {itemName}
       </p>
@@ -35,13 +35,13 @@ export default function Pagination({
         <div className="flex items-center gap-1">
           <Button 
             variant="secondary" 
-            size="sm" 
+            size="icon" 
             disabled={page <= 1}
             onClick={() => onPageChange?.(page - 1)}
-            className="px-2"
+            aria-label="Previous page"
             title="Previous page"
           >
-            <ChevronLeft size={16} strokeWidth={1.5} />
+            <ChevronLeft size={16} strokeWidth={1.75} className="shrink-0" />
           </Button>
           
           <span className="px-2.5 py-1 text-xs font-mono-tabular text-secondary whitespace-nowrap">
@@ -50,13 +50,13 @@ export default function Pagination({
           
           <Button 
             variant="secondary" 
-            size="sm" 
+            size="icon" 
             disabled={page >= totalPages}
             onClick={() => onPageChange?.(page + 1)}
-            className="px-2"
+            aria-label="Next page"
             title="Next page"
           >
-            <ChevronRight size={16} strokeWidth={1.5} />
+            <ChevronRight size={16} strokeWidth={1.75} className="shrink-0" />
           </Button>
         </div>
       </div>

@@ -42,8 +42,8 @@ export default function Select({
   const defaultStyles = {
     control: (base, state) => ({
       ...base,
-      minHeight: "38px",
-      height: "38px",
+      minHeight: "36px",
+      height: "36px",
       borderColor: error
         ? "#f87171"
         : state.isFocused
@@ -66,7 +66,7 @@ export default function Select({
     valueContainer: (base) => ({
       ...base,
       padding: "0 8px",
-      height: "36px",
+      height: "34px",
     }),
     input: (base) => ({
       ...base,

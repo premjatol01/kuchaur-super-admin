@@ -45,7 +45,7 @@ export default function ImageUploader({
 
       <div className="mt-1 flex items-center gap-4">
         <div
-          className={`flex items-center justify-center border border-theme bg-gray-50 overflow-hidden ${
+          className={`flex items-center justify-center border border-theme-faded bg-theme overflow-hidden ${
             shape === 'square' ? 'h-14 w-14 rounded-lg' : 'h-14 w-28 rounded-lg'
           }`}
         >
@@ -64,7 +64,7 @@ export default function ImageUploader({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={isUploading}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-theme px-3 py-1.5 text-xs font-medium text-theme hover:bg-gray-50 transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-theme px-3 h-9 text-xs font-medium text-theme hover:bg-surface-raised transition-colors disabled:opacity-60 cursor-pointer"
             >
               <UploadCloud size={14} />
               {value ? 'Replace' : 'Upload'}
@@ -73,7 +73,7 @@ export default function ImageUploader({
               <button
                 type="button"
                 onClick={() => onChange('')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-theme px-3 py-1.5 text-xs font-medium text-secondary hover:bg-gray-50 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-theme px-3 h-9 text-xs font-medium text-secondary hover:bg-surface-raised transition-colors cursor-pointer"
               >
                 <X size={14} />
                 Remove

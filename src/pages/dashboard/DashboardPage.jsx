@@ -151,51 +151,57 @@ export default function DashboardPage() {
       )}
 
       {/* ─── 1. TOP PRIMARY KPI CARDS ─────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
         {/* KPI 1: Total Subscription Revenue */}
-        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
-          <span className="text-xs font-medium text-secondary">
-            Subscription revenue
-          </span>
-          <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
-            ₹{kpi.totalRevenue.toLocaleString()}
-          </p>
-          <div className="flex items-center justify-between pt-3 border-t border-theme-faded text-xs">
-            <span className="text-muted">Monthly run-rate</span>
-            <span className="font-medium font-mono-tabular text-[#16a34a]">
+        <div className="h-full bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="h-5 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-secondary truncate">
+                Subscription revenue
+              </span>
+            </div>
+            <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
+              ₹{kpi.totalRevenue.toLocaleString()}
+            </p>
+          </div>
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-theme-faded text-xs min-h-[29px]">
+            <span className="text-muted truncate">Monthly run-rate</span>
+            <span className="font-medium font-mono-tabular text-[#16a34a] shrink-0 whitespace-nowrap">
               ₹{kpi.mrr.toLocaleString()} / mo
             </span>
           </div>
         </div>
 
         {/* KPI 2: Onboarded Restaurants */}
-        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-secondary">
-              Onboarded restaurants
-            </span>
-            <Link
-              to="/restaurants"
-              className="text-xs text-primary font-medium hover:underline inline-flex items-center gap-0.5"
-            >
-              <span>Manage</span>
-              <ChevronRight size={14} strokeWidth={1.5} />
-            </Link>
+        <div className="h-full bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="h-5 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-secondary truncate">
+                Onboarded restaurants
+              </span>
+              <Link
+                to="/restaurants"
+                className="text-xs text-primary font-medium hover:underline inline-flex items-center gap-0.5 shrink-0 whitespace-nowrap"
+              >
+                <span>Manage</span>
+                <ChevronRight size={14} strokeWidth={1.5} />
+              </Link>
+            </div>
+            <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
+              {kpi.totalRestaurants.toLocaleString()}
+            </p>
           </div>
-          <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
-            {kpi.totalRestaurants.toLocaleString()}
-          </p>
-          <div className="flex items-center justify-between pt-3 border-t border-theme-faded text-xs gap-2">
-            <span className="text-secondary font-mono-tabular">
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-theme-faded text-xs min-h-[29px]">
+            <span className="text-muted font-mono-tabular truncate">
               {kpi.activeRestaurants} active · {kpi.trialRestaurants} trial
             </span>
             {kpi.inactiveRestaurants > 0 ? (
-              <span className="inline-flex items-center gap-1.5 text-amber-700 font-medium font-mono-tabular">
+              <span className="inline-flex items-center gap-1.5 text-amber-700 font-medium font-mono-tabular shrink-0 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                 {kpi.inactiveRestaurants} inactive
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-[#16a34a] font-medium">
+              <span className="inline-flex items-center gap-1.5 text-[#16a34a] font-medium shrink-0 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
                 All active
               </span>
@@ -204,92 +210,55 @@ export default function DashboardPage() {
         </div>
 
         {/* KPI 3: Diner Orders & GMV */}
-        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-secondary">
-              Diner orders
-            </span>
-            <span className="text-xs font-medium font-mono-tabular text-secondary">
-              ₹{kpi.totalGmv.toLocaleString()} GMV
-            </span>
+        <div className="h-full bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="h-5 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-secondary truncate">
+                Diner orders
+              </span>
+              <span className="text-xs font-medium font-mono-tabular text-secondary shrink-0 whitespace-nowrap">
+                ₹{kpi.totalGmv.toLocaleString()} GMV
+              </span>
+            </div>
+            <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
+              {kpi.totalOrders.toLocaleString()}
+            </p>
           </div>
-          <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
-            {kpi.totalOrders.toLocaleString()}
-          </p>
-          <div className="flex items-center justify-between pt-3 border-t border-theme-faded text-xs">
-            <span className="text-muted">Average ticket size</span>
-            <span className="font-medium font-mono-tabular text-theme">
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-theme-faded text-xs min-h-[29px]">
+            <span className="text-muted truncate">Average ticket size</span>
+            <span className="font-medium font-mono-tabular text-theme shrink-0 whitespace-nowrap">
               ₹{kpi.avgOrderValue.toLocaleString()}
             </span>
           </div>
         </div>
 
         {/* KPI 4: B2B Lead Pipeline */}
-        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-secondary">
-              Lead pipeline
-            </span>
-            <Link
-              to="/leads"
-              className="text-xs text-primary font-medium hover:underline inline-flex items-center gap-0.5"
-            >
-              <span>Pipeline</span>
-              <ChevronRight size={14} strokeWidth={1.5} />
-            </Link>
+        <div className="h-full bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="h-5 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-secondary truncate">
+                Lead pipeline
+              </span>
+              <Link
+                to="/leads"
+                className="text-xs text-primary font-medium hover:underline inline-flex items-center gap-0.5 shrink-0 whitespace-nowrap"
+              >
+                <span>Pipeline</span>
+                <ChevronRight size={14} strokeWidth={1.5} />
+              </Link>
+            </div>
+            <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
+              {kpi.totalLeads.toLocaleString()}
+            </p>
           </div>
-          <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
-            {kpi.totalLeads.toLocaleString()}
-          </p>
-          <div className="flex items-center justify-between pt-3 border-t border-theme-faded text-xs gap-2">
-            <span className="text-secondary font-mono-tabular">
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-theme-faded text-xs min-h-[29px]">
+            <span className="text-muted font-mono-tabular truncate">
               {kpi.convertedLeads} of {kpi.totalLeads} converted
             </span>
-            <span className="font-medium font-mono-tabular text-primary">
+            <span className="font-medium font-mono-tabular text-primary shrink-0 whitespace-nowrap">
               {kpi.conversionRate}% rate
             </span>
           </div>
-        </div>
-      </div>
-
-      {/* ─── 2. QUIET PLATFORM LEDGER STRIP ───────────────────────────── */}
-      <div className="bg-surface rounded-2xl border border-theme grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-theme-faded">
-        <div className="px-5 py-3.5">
-          <p className="text-xs text-muted">Tables configured</p>
-          <p className="text-base font-medium font-mono-tabular text-theme mt-1">
-            {kpi.totalTables.toLocaleString()}
-          </p>
-        </div>
-
-        <div className="px-5 py-3.5">
-          <p className="text-xs text-muted">Dishes catalog</p>
-          <p className="text-base font-medium font-mono-tabular text-theme mt-1">
-            {kpi.totalDishes.toLocaleString()}
-          </p>
-        </div>
-
-        <div className="px-5 py-3.5">
-          <p className="text-xs text-muted">Registered diners</p>
-          <p className="text-base font-medium font-mono-tabular text-theme mt-1">
-            {kpi.totalDiners.toLocaleString()}
-          </p>
-        </div>
-
-        <div className="px-5 py-3.5">
-          <p className="text-xs text-muted">Average rating</p>
-          <p className="text-base font-medium font-mono-tabular text-theme mt-1">
-            {kpi.averageRating} / 5 ({kpi.totalReviews.toLocaleString()})
-          </p>
-        </div>
-
-        <div className="px-5 py-3.5 col-span-2 sm:col-span-1">
-          <p className="text-xs text-muted">Pending verifications</p>
-          <p className="text-base font-medium font-mono-tabular text-theme mt-1 flex items-center gap-2">
-            <span>{kpi.pendingVerifications.toLocaleString()}</span>
-            {kpi.pendingVerifications > 0 && (
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-            )}
-          </p>
         </div>
       </div>
 
@@ -563,7 +532,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Table 1: Top Performing Restaurants */}
         <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-          <div className="px-5 py-4 border-b border-theme flex items-center justify-between gap-2">
+          <div className="px-5 py-4 border-b border-theme-faded flex items-center justify-between gap-2">
             <div>
               <h3 className="font-medium text-sm text-theme">
                 Top performing restaurants
@@ -628,7 +597,7 @@ export default function DashboardPage() {
 
         {/* Table 2: Recent Prospective Leads */}
         <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-          <div className="px-5 py-4 border-b border-theme flex items-center justify-between gap-2">
+          <div className="px-5 py-4 border-b border-theme-faded flex items-center justify-between gap-2">
             <div>
               <h3 className="font-medium text-sm text-theme">
                 Recent prospective leads
@@ -692,7 +661,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Table 3: Expiring Soon */}
         <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col">
-          <div className="px-5 py-4 border-b border-theme flex items-center justify-between gap-2">
+          <div className="px-5 py-4 border-b border-theme-faded flex items-center justify-between gap-2">
             <div>
               <h3 className="font-medium text-sm text-theme">
                 Expiring in 30 days
@@ -754,7 +723,7 @@ export default function DashboardPage() {
 
         {/* Table 4: Recent Subscription Transactions & Payments */}
         <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col">
-          <div className="px-5 py-4 border-b border-theme flex items-center justify-between gap-2">
+          <div className="px-5 py-4 border-b border-theme-faded flex items-center justify-between gap-2">
             <div>
               <h3 className="font-medium text-sm text-theme">
                 Recent invoices and renewals

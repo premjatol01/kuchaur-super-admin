@@ -92,7 +92,7 @@ export default function RestaurantTable({
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-surface border-b border-theme sticky top-0 z-10">
+            <thead className="border-b border-theme-faded sticky top-0 z-10 bg-theme">
               <tr>
                 <th className="w-12 min-w-[48px] max-w-[48px] px-3 py-3 text-center">
                   <input type="checkbox" checked={false} onChange={() => {}} className="rounded border-theme opacity-50 cursor-not-allowed" disabled />
@@ -126,7 +126,7 @@ export default function RestaurantTable({
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-surface border-b border-theme sticky top-0 z-10">
+          <thead className="border-b border-theme-faded sticky top-0 z-10 bg-theme">
             <tr>
               <th className="w-12 min-w-[48px] max-w-[48px] px-3 py-3 text-center">
                 <input 

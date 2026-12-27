@@ -13,7 +13,6 @@ import {
   Settings,
   LogOut,
   Utensils,
-  TrendingUp,
   X,
 } from "lucide-react";
 import useAuthStore from "../store/authStore";
@@ -39,7 +38,6 @@ const NAV_GROUPS = [
     label: "Configuration",
     items: [
       { label: "QR Config", icon: QrCode, path: "/qr-config" },
-      { label: "Biz Growth", icon: TrendingUp, path: "/biz-growth" },
     ],
   },
 ];

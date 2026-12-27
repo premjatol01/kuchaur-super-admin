@@ -3,7 +3,6 @@ import { toast } from "sonner";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
-import FormSection from "../../../components/ui/FormSection";
 import Select from "../../../components/ui/Select";
 
 const renewDurationOptions = [
@@ -64,37 +63,36 @@ export default function RenewSubscriptionModal() {
 
   if (showConfirm) {
     return (
-      <Modal isOpen={showRenewModal} onClose={closeRenewModal} title="Confirm Renewal" size="md">
+      <Modal isOpen={showRenewModal} onClose={closeRenewModal} title="Confirm renewal" size="md">
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-theme">Confirm Subscription Renewal</h3>
-          <div className="bg-primary-light/20 rounded-xl p-4 space-y-2.5 border border-theme">
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">Restaurant:</span>
+          <div className="divide-y divide-theme-faded text-sm">
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">Restaurant</span>
               <span className="text-theme font-medium">{selectedSubscription.restaurantName}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">Package:</span>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">Package</span>
               <span className="text-theme font-medium">{selectedSubscription.packageName}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">Current Expiry:</span>
-              <span className="text-theme font-medium">{formatDate(selectedSubscription.endDate)}</span>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">Current expiry</span>
+              <span className="text-theme font-mono-tabular">{formatDate(selectedSubscription.endDate)}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">Added Duration:</span>
-              <span className="text-theme font-semibold">{duration} Days</span>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">Added duration</span>
+              <span className="text-theme font-mono-tabular font-medium">{duration} days</span>
             </div>
-            <div className="flex justify-between text-sm pt-2 border-t border-theme">
-              <span className="text-secondary">New Expiry Date:</span>
-              <span className="text-primary font-bold">{formatDate(newEndDate)}</span>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">New expiry date</span>
+              <span className="text-primary font-mono-tabular font-medium">{formatDate(newEndDate)}</span>
             </div>
           </div>
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-4 border-t border-theme-faded">
             <Button variant="secondary" className="flex-1" onClick={() => setShowConfirm(false)}>
               Back
             </Button>
             <Button className="flex-1" loading={loading} onClick={handleSubmit}>
-              Confirm & Renew
+              Confirm &amp; renew
             </Button>
           </div>
         </div>
@@ -103,37 +101,41 @@ export default function RenewSubscriptionModal() {
   }
 
   return (
-    <Modal isOpen={showRenewModal} onClose={closeRenewModal} title="Renew Subscription" size="md">
-      <div className="space-y-6">
-        <div className="bg-primary-light/20 rounded-xl p-4 border border-theme">
-          <div className="flex justify-between mb-2 text-sm">
-            <span className="text-secondary">Restaurant:</span>
-            <span className="text-theme font-semibold">{selectedSubscription.restaurantName}</span>
+    <Modal isOpen={showRenewModal} onClose={closeRenewModal} title="Renew subscription" size="md">
+      <div className="space-y-5">
+        <div className="divide-y divide-theme-faded text-sm">
+          <div className="py-2 flex justify-between">
+            <span className="text-secondary">Restaurant</span>
+            <span className="text-theme font-medium">{selectedSubscription.restaurantName}</span>
           </div>
-          <div className="flex justify-between mb-2 text-sm">
-            <span className="text-secondary">Current Package:</span>
+          <div className="py-2 flex justify-between">
+            <span className="text-secondary">Current package</span>
             <span className="text-theme font-medium">{selectedSubscription.packageName}</span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-secondary">Current Expiry:</span>
-            <span className="text-theme font-medium">{formatDate(selectedSubscription.endDate)}</span>
+          <div className="py-2 flex justify-between">
+            <span className="text-secondary">Current expiry</span>
+            <span className="text-theme font-mono-tabular">{formatDate(selectedSubscription.endDate)}</span>
           </div>
         </div>
 
-        <FormSection title="Renewal Duration" description="Choose how many days to extend this subscription">
-          <Select 
-            label="Extension Duration" 
-            value={String(duration)} 
+        <div className="pt-4 border-t border-theme-faded space-y-3">
+          <div>
+            <h3 className="text-sm font-semibold text-theme">Renewal duration</h3>
+            <p className="text-xs text-secondary mt-0.5">Choose how many days to extend this subscription</p>
+          </div>
+          <Select
+            label="Extension duration"
+            value={String(duration)}
             onChange={(v) => setDuration(parseInt(v))}
             options={renewDurationOptions}
           />
-          <div className="mt-3 p-3 bg-surface border border-theme rounded-lg text-sm flex justify-between items-center">
-            <span className="text-secondary">Projected Expiry Date:</span>
-            <span className="text-primary font-bold">{formatDate(newEndDate)}</span>
+          <div className="pt-2 text-sm flex justify-between items-center">
+            <span className="text-secondary">Projected expiry date</span>
+            <span className="text-primary font-mono-tabular font-medium">{formatDate(newEndDate)}</span>
           </div>
-        </FormSection>
+        </div>
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-theme">
+        <div className="flex justify-end gap-3 pt-4 border-t border-theme-faded">
           <Button variant="secondary" onClick={closeRenewModal}>Cancel</Button>
           <Button onClick={() => setShowConfirm(true)}>
             Continue

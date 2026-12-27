@@ -9,10 +9,10 @@ export default function AdminLayout() {
   return (
     <div className="flex h-screen overflow-hidden bg-theme text-theme">
       <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
-      <div className="flex flex-col flex-1 min-w-0">
+      <div className="flex flex-col flex-1 min-w-0 min-h-0">
         <Header onOpenMobileMenu={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="max-w-[1480px] mx-auto w-full">
+        <main className="flex-1 min-h-0 overflow-y-auto pt-3 px-3 sm:pt-4 sm:px-4 lg:pt-5 lg:px-5 pb-[15px] flex flex-col">
+          <div className="max-w-[1600px] mx-auto w-full flex-1 min-h-0 flex flex-col">
             <Outlet />
           </div>
         </main>

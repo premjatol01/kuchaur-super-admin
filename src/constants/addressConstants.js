@@ -45,30 +45,31 @@ export const COUNTRY_OPTIONS = [
 export const selectCustomStyles = {
   control: (base, state) => ({
     ...base,
-    backgroundColor: "transparent",
-    borderColor: state.isFocused ? "var(--color-primary, #f29191)" : "var(--color-border, #e2e8f0)",
+    backgroundColor: "var(--color-surface)",
+    borderColor: state.isFocused ? "var(--color-primary)" : "var(--color-border)",
     borderRadius: "0.5rem",
-    minHeight: "38px",
-    boxShadow: state.isFocused ? "0 0 0 1px var(--color-primary, #f29191)" : "none",
+    minHeight: "36px",
+    height: "36px",
+    boxShadow: state.isFocused ? "0 0 0 1px var(--color-primary)" : "none",
     "&:hover": {
-      borderColor: "var(--color-primary, #f29191)",
+      borderColor: "var(--color-primary)",
     },
   }),
   menu: (base) => ({
     ...base,
-    backgroundColor: "#ffffff",
-    border: "1px solid #e2e8f0",
+    backgroundColor: "var(--color-surface)",
+    border: "1px solid var(--color-border)",
     borderRadius: "0.5rem",
     zIndex: 9999,
   }),
   option: (base, state) => ({
     ...base,
     backgroundColor: state.isSelected
-      ? "#f29191"
+      ? "var(--color-primary)"
       : state.isFocused
-      ? "rgba(242, 145, 145, 0.15)"
+      ? "var(--color-primary-light)"
       : "transparent",
-    color: state.isSelected ? "#ffffff" : "#1f2937",
+    color: state.isSelected ? "#ffffff" : "var(--color-text)",
     cursor: "pointer",
     fontSize: "0.875rem",
   }),

@@ -6,10 +6,9 @@ import { packagesAPI } from "../../../api/packages";
 import { getFeaturesByIds } from "../data/featureHelper";
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
-import FormSection from "../../../components/ui/FormSection";
 import Input from "../../../components/ui/Input";
 import Select from "../../../components/ui/Select";
-import { CheckCircle, Calendar, Users } from "lucide-react";
+import { CheckCircle } from "lucide-react";
 
 const getInitialFormData = () => ({
   restaurantId: "",
@@ -165,43 +164,43 @@ export default function AssignSubscriptionModal() {
 
   if (showConfirm) {
     return (
-      <Modal isOpen={showAssignModal} onClose={closeAssignModal} title="Confirm Subscription Assignment" size="lg">
-        <div className="space-y-4">
+      <Modal isOpen={showAssignModal} onClose={closeAssignModal} title="Confirm subscription assignment" size="lg">
+        <div className="space-y-5">
           <p className="text-sm text-secondary">
-            You are assigning the <strong className="text-theme font-semibold">{formData.packageName}</strong> package to <strong className="text-theme font-semibold">{formData.restaurantName}</strong>.
+            You are assigning the <strong className="text-theme font-medium">{formData.packageName}</strong> package to <strong className="text-theme font-medium">{formData.restaurantName}</strong>.
           </p>
-          <div className="bg-primary-light/20 rounded-xl p-4 space-y-2.5 border border-theme">
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">Restaurant:</span>
+          <div className="divide-y divide-theme-faded border-t border-theme-faded text-sm">
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">Restaurant</span>
               <span className="text-theme font-medium">{formData.restaurantName}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">Package Tier:</span>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">Package tier</span>
               <span className="text-theme font-medium">{formData.packageName}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">Duration:</span>
-              <span className="text-theme font-medium">{formData.durationDisplay} ({formData.duration} Days)</span>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">Duration</span>
+              <span className="text-theme font-mono-tabular">{formData.durationDisplay} ({formData.duration} days)</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">Price:</span>
-              <span className="text-theme font-bold">₹{formData.price?.toLocaleString()}</span>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">Price</span>
+              <span className="text-theme font-medium font-mono-tabular">₹{formData.price?.toLocaleString()}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">Start Date:</span>
-              <span className="text-theme font-medium">{formatDate(formData.startDate)}</span>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">Start date</span>
+              <span className="text-theme font-mono-tabular">{formatDate(formData.startDate)}</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-secondary">End Date:</span>
-              <span className="text-theme font-semibold text-primary">{formatDate(calculatedEndDate)}</span>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-secondary">End date</span>
+              <span className="text-primary font-medium font-mono-tabular">{formatDate(calculatedEndDate)}</span>
             </div>
           </div>
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-4 border-t border-theme-faded">
             <Button variant="secondary" className="flex-1" onClick={() => setShowConfirm(false)}>
               Back
             </Button>
             <Button className="flex-1" loading={loading} onClick={handleSubmit}>
-              Confirm Assignment
+              Confirm assignment
             </Button>
           </div>
         </div>
@@ -210,86 +209,92 @@ export default function AssignSubscriptionModal() {
   }
 
   return (
-    <Modal isOpen={showAssignModal} onClose={closeAssignModal} title="Assign Subscription" size="lg">
+    <Modal isOpen={showAssignModal} onClose={closeAssignModal} title="Assign subscription" size="lg">
       <form onSubmit={(e) => { e.preventDefault(); setShowConfirm(true); }} className="space-y-6">
-        <FormSection title="Restaurant Information" description="Select the restaurant to assign subscription">
-          <Select 
-            label="Restaurant *" 
-            value={formData.restaurantId} 
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-sm font-semibold text-theme">Restaurant</h3>
+            <p className="text-xs text-secondary mt-0.5">Select the restaurant to assign subscription</p>
+          </div>
+          <Select
+            label="Restaurant *"
+            value={formData.restaurantId}
             onChange={handleRestaurantChange}
-            options={restaurants.map(r => ({ 
-              value: r._id || r.id, 
-              label: `${r.name} (Admin: ${r.admin?.name || '-'})` 
+            options={restaurants.map(r => ({
+              value: r._id || r.id,
+              label: `${r.name} (Admin: ${r.admin?.name || '-'})`
             }))}
-            placeholder="Select Restaurant"
+            placeholder="Select restaurant"
           />
-        </FormSection>
+        </div>
 
-        <FormSection title="Subscription Package" description="Select the package and duration">
+        <div className="pt-5 border-t border-theme-faded space-y-4">
+          <div>
+            <h3 className="text-sm font-semibold text-theme">Subscription package</h3>
+            <p className="text-xs text-secondary mt-0.5">Select package tier and duration</p>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Select 
-              label="Package Tier *" 
-              value={formData.packageName} 
+            <Select
+              label="Package tier *"
+              value={formData.packageName}
               onChange={handlePackageChange}
               options={packages.map(p => ({ value: p.name, label: `${p.name} (${p.maxTables || 15} Tables limit)` }))}
-              placeholder="Select Package"
+              placeholder="Select package"
             />
-            <Select 
-              label="Duration Option *" 
-              value={String(formData.duration)} 
+            <Select
+              label="Duration option *"
+              value={String(formData.duration)}
               onChange={handleDurationChange}
               options={durationSelectOptions}
             />
           </div>
 
           {selectedPackage && (
-            <div className="mt-4 p-4 border border-theme rounded-xl bg-primary-light/10 space-y-3">
+            <div className="pt-3 border-t border-theme-faded space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="font-bold text-theme text-base">{selectedPackage.name} Package</h4>
+                  <h4 className="font-medium text-theme text-sm">{selectedPackage.name} package</h4>
                   <p className="text-xs text-secondary mt-0.5">{selectedPackage.description}</p>
                 </div>
-                <div className="text-right">
-                  <span className="text-lg font-extrabold text-theme">₹{formData.price?.toLocaleString()}</span>
-                  <p className="text-[11px] text-secondary">{formData.durationDisplay}</p>
+                <div className="text-right font-mono-tabular">
+                  <span className="text-base font-medium text-theme">₹{formData.price?.toLocaleString()}</span>
+                  <p className="text-xs text-secondary">{formData.durationDisplay}</p>
                 </div>
               </div>
-              <div className="pt-2 border-t border-theme/60">
-                <p className="text-xs font-semibold text-secondary mb-2">Included Modules & Features:</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  {features.map(f => (
-                    <div key={f.id} className="flex items-center gap-2 text-xs text-theme">
-                      <CheckCircle size={13} className="text-green-600 flex-shrink-0" />
-                      <span>{f.name}</span>
-                    </div>
-                  ))}
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {features.map(f => (
+                  <div key={f.id} className="flex items-center gap-2 text-xs text-theme">
+                    <CheckCircle size={13} strokeWidth={1.5} className="text-[#16a34a] shrink-0" />
+                    <span>{f.name}</span>
+                  </div>
+                ))}
               </div>
             </div>
           )}
-        </FormSection>
+        </div>
 
-        <FormSection title="Subscription Timeline">
+        <div className="pt-5 border-t border-theme-faded space-y-4">
+          <h3 className="text-sm font-semibold text-theme">Subscription timeline</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input 
-              label="Start Date *" 
-              type="date" 
-              value={formData.startDate} 
-              onChange={(e) => handleChange("startDate", e.target.value)} 
+            <Input
+              label="Start date *"
+              type="date"
+              value={formData.startDate}
+              onChange={(e) => handleChange("startDate", e.target.value)}
             />
             <div>
-              <label className="block text-sm font-medium text-theme mb-1.5">Calculated End Date</label>
-              <div className="px-3.5 py-2.5 rounded-lg border border-theme bg-surface text-sm font-semibold text-theme">
+              <label className="block text-sm font-medium text-theme mb-1">Calculated end date</label>
+              <div className="h-9 px-3 rounded-lg border border-theme bg-surface-raised flex items-center text-sm font-mono-tabular font-medium text-theme">
                 {calculatedEndDate ? formatDate(calculatedEndDate) : "N/A"}
               </div>
             </div>
           </div>
-        </FormSection>
+        </div>
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-theme">
+        <div className="flex justify-end gap-3 pt-4 border-t border-theme-faded">
           <Button type="button" variant="secondary" onClick={closeAssignModal}>Cancel</Button>
           <Button type="submit">
-            Continue to Confirm
+            Continue to confirm
           </Button>
         </div>
       </form>

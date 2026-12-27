@@ -10,7 +10,6 @@ import QRConfigPage from "./pages/qr-config/QRConfigPage";
 import SettingsPage from "./pages/settings/SettingsPage";
 import LoginPage from "./pages/auth/LoginPage";
 import MasterMenuPage from "./pages/master-menu/MasterMenuPage";
-import BizGrowthPage from "./pages/biz-growth/BizGrowthPage";
 import ProfilePage from "./pages/profile/ProfilePage";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import PublicRoute from "./components/auth/PublicRoute";
@@ -30,7 +29,7 @@ export default function App() {
             <Route index element={<DashboardPage />} />
             <Route path="/master-menu" element={<MasterMenuPage />} />
             <Route path="/restaurants" element={<RestaurantsPage />} />
-            <Route path="/biz-growth" element={<BizGrowthPage />} />
+            <Route path="/biz-growth" element={<Navigate to="/" replace />} />
             <Route path="/leads" element={<LeadsPage />} />
             <Route path="/packages" element={<PackagesPage />} />
             <Route path="/packages/new" element={<PlaceholderPage title="Create New Package" />} />

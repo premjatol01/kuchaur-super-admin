@@ -184,7 +184,7 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Resource Type Selector */}
         <div>
-          <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-2">
+          <label className="block text-sm font-medium text-theme mb-2">
             Resource Type
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -196,13 +196,13 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
                   key={t.id}
                   type="button"
                   onClick={() => handleTypeChange(t.id)}
-                  className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex items-center justify-center gap-2 h-9 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
                     active
                       ? "border-primary bg-primary text-white shadow-xs"
                       : "border-theme-faded bg-surface hover:bg-primary-light/10 text-theme"
                   }`}
                 >
-                  <Icon size={16} className={active ? "text-white" : t.color} />
+                  <Icon size={15} className={active ? "text-white" : t.color} />
                   <span>{t.label}</span>
                 </button>
               );
@@ -213,6 +213,7 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
         {/* Title */}
         <Input
           label="Resource Title"
+          maxLength={150}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="e.g. 10 Proven Marketing Strategies to Fill Restaurant Tables"
@@ -220,31 +221,30 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
         />
 
         {/* Target URL */}
-        <div className="space-y-1">
-          <Input
-            label={
-              type === "youtube"
-                ? "YouTube Video URL"
-                : type === "social"
-                ? "Social Media Post or Profile Link"
-                : type === "news"
-                ? "News Article Link"
-                : "Blog / Article URL"
-            }
-            value={url}
-            onChange={handleUrlChange}
-            placeholder={
-              type === "youtube"
-                ? "https://www.youtube.com/watch?v=..."
-                : type === "social"
-                ? "https://instagram.com/p/..."
-                : "https://example.com/article"
-            }
-          />
-        </div>
+        <Input
+          label={
+            type === "youtube"
+              ? "YouTube Video URL"
+              : type === "social"
+              ? "Social Media Post or Profile Link"
+              : type === "news"
+              ? "News Article Link"
+              : "Blog / Article URL"
+          }
+          maxLength={500}
+          value={url}
+          onChange={handleUrlChange}
+          placeholder={
+            type === "youtube"
+              ? "https://www.youtube.com/watch?v=..."
+              : type === "social"
+              ? "https://instagram.com/p/..."
+              : "https://example.com/article"
+          }
+        />
 
         {/* Category & Platform / Read Time */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="space-y-4 pt-4 border-t border-theme-faded">
           <Select
             label="Category"
             value={category}
@@ -262,6 +262,7 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
           ) : (
             <Input
               label="Duration / Read Time"
+              maxLength={50}
               value={readTime}
               onChange={(e) => setReadTime(e.target.value)}
               placeholder="e.g. 5 min read / 12 min video"
@@ -270,6 +271,7 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
 
           <Input
             label="Source / Channel Name"
+            maxLength={100}
             value={sourceName}
             onChange={(e) => setSourceName(e.target.value)}
             placeholder="e.g. KuchAur Insights, Forbes"
@@ -277,13 +279,14 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
         </div>
 
         {/* Thumbnail: URL or File Upload */}
-        <div className="space-y-2">
+        <div className="space-y-2 pt-4 border-t border-theme-faded">
           <label className="block text-sm font-medium text-theme">
             Thumbnail Image
           </label>
           <div className="flex flex-col sm:flex-row gap-3 items-start">
             <div className="flex-1 w-full space-y-2">
               <Input
+                maxLength={500}
                 value={thumbnailUrl}
                 onChange={(e) => {
                   setThumbnailUrl(e.target.value);
@@ -293,7 +296,7 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
                 placeholder="Paste image URL (or upload below)"
               />
               <div className="flex items-center gap-2">
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-theme-faded text-xs font-semibold text-secondary hover:text-theme bg-surface hover:bg-primary-light/10 cursor-pointer transition-colors">
+                <label className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-theme-faded text-xs font-semibold text-secondary hover:text-theme bg-surface hover:bg-primary-light/10 cursor-pointer transition-colors">
                   <Upload size={14} />
                   <span>Upload Image File</span>
                   <input
@@ -312,7 +315,7 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
             </div>
 
             {thumbnailPreview ? (
-              <div className="w-28 h-20 rounded-xl overflow-hidden border border-theme-faded bg-slate-50 shrink-0 relative">
+              <div className="w-28 h-20 rounded-xl overflow-hidden border border-theme-faded bg-theme shrink-0 relative">
                 <img
                   src={thumbnailPreview}
                   alt="Thumbnail Preview"
@@ -320,7 +323,7 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
                 />
               </div>
             ) : (
-              <div className="w-28 h-20 rounded-xl border border-dashed border-theme-faded flex items-center justify-center text-secondary/40 text-xs shrink-0">
+              <div className="w-28 h-20 rounded-xl border border-dashed border-theme-faded flex items-center justify-center text-secondary/50 text-xs shrink-0">
                 No preview
               </div>
             )}
@@ -328,16 +331,19 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
         </div>
 
         {/* Short Summary */}
-        <Textarea
-          label="Short Summary / Key Takeaway"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Give restaurant owners a clear idea of what they will learn from this resource..."
-          rows={3}
-        />
+        <div className="pt-4 border-t border-theme-faded">
+          <Textarea
+            label="Short Summary / Key Takeaway"
+            maxLength={500}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Give restaurant owners a clear idea of what they will learn from this resource..."
+            rows={3}
+          />
+        </div>
 
         {/* Featured & Status Checkboxes */}
-        <div className="pt-2 border-t border-theme-faded flex flex-wrap items-center justify-between gap-4">
+        <div className="pt-4 border-t border-theme-faded flex flex-wrap items-center justify-between gap-4">
           <label className="flex items-center gap-2 text-sm text-theme cursor-pointer select-none">
             <input
               type="checkbox"
@@ -356,7 +362,7 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="bg-surface border border-theme-faded rounded-lg px-2.5 py-1 text-xs text-theme focus:outline-none"
+              className="h-9 bg-surface border border-theme rounded-lg px-3 text-xs text-theme focus:outline-none focus:border-primary"
             >
               <option value="active">Active (Visible)</option>
               <option value="inactive">Inactive (Hidden)</option>

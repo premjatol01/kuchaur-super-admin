@@ -56,17 +56,17 @@ export default function SubscriptionTicketsView() {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-xl overflow-hidden shadow-sm">
+    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       {/* Filters Bar */}
-      <div className="p-4 border-b border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface">
+      <div className="py-3 border-b border-theme-faded flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
+          <Search size={15} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
           <input
             type="text"
             placeholder="Search by restaurant, ticket ID, or keyword..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full text-xs rounded-lg border border-theme bg-surface pl-9 pr-3 py-2 text-theme placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40"
+            className="w-full h-9 text-sm rounded-lg border border-theme bg-surface pl-9 pr-3 text-theme placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)] focus:border-[var(--color-primary)]"
           />
         </div>
 
@@ -82,10 +82,10 @@ export default function SubscriptionTicketsView() {
               key={item.key}
               type="button"
               onClick={() => setTicketFilter(item.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`h-9 px-3.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 ticketFilter === item.key
                   ? "bg-primary text-white"
-                  : "text-secondary hover:text-theme hover:bg-primary-light/40"
+                  : "bg-surface border border-theme text-secondary hover:text-theme"
               }`}
             >
               {item.label}
@@ -95,7 +95,7 @@ export default function SubscriptionTicketsView() {
       </div>
 
       {/* Tickets List */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div className="flex-1 overflow-y-auto pt-4 divide-y divide-theme-faded">
         {ticketsLoading ? (
           <div className="text-center py-16 text-secondary text-sm">
             <div className="inline-block w-7 h-7 border-3 border-primary border-t-transparent rounded-full animate-spin mb-2" />

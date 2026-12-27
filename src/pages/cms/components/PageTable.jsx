@@ -10,7 +10,7 @@ export default function PageTable({ pages, onEdit, onPreview, onTogglePublish, o
   return (
     <div className="hidden overflow-x-auto rounded-xl border border-theme sm:block">
       <table className="w-full text-left text-sm">
-        <thead className="bg-black/[0.02] text-xs uppercase tracking-wide text-secondary">
+        <thead className="bg-black/[0.02] border-b border-theme-faded text-xs uppercase tracking-wide text-secondary">
           <tr>
             <th className="px-4 py-3 font-medium">Page name</th>
             <th className="px-4 py-3 font-medium">Slug</th>
@@ -19,7 +19,7 @@ export default function PageTable({ pages, onEdit, onPreview, onTogglePublish, o
             <th className="px-4 py-3 text-right font-medium">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-theme">
+        <tbody className="divide-y divide-theme-faded">
           {pages.map((page) => (
             <tr key={page.id} className="hover:bg-black/[0.015]">
               <td className="px-4 py-3 font-medium text-theme">{page.name}</td>

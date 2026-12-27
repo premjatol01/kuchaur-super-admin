@@ -97,9 +97,9 @@ export default function RestaurantsPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-8rem)] lg:h-[calc(100vh-8rem)]">
+    <div className="flex-1 min-h-0 flex flex-col">
       {/* Search & Filters */}
-      <div className="flex-none mb-4">
+      <div className="flex-none mb-3">
         <SearchFilters
           filters={filters}
           onFilterChange={handleFilterChange}
@@ -110,8 +110,8 @@ export default function RestaurantsPage() {
         />
       </div>
 
-      {/* Table & Bottom Pinned Pagination Card */}
-      <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      {/* Table & Bottom Pinned Pagination */}
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <RestaurantTable
           restaurants={restaurants}
           loading={loading}

@@ -83,7 +83,7 @@ export default function LeadFilters({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row gap-3">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
       <div className="flex-1">
         <div className="relative">
           <input
@@ -91,7 +91,7 @@ export default function LeadFilters({
             value={filters.search}
             onChange={(e) => onFilterChange("search", e.target.value)}
             placeholder="Search restaurant, contact person, phone or email..."
-            className="w-full px-4 py-2.5 rounded-lg border border-theme text-sm text-theme bg-surface focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
+            className="w-full h-9 pl-3.5 pr-9 rounded-lg border border-theme text-sm text-theme bg-surface focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
           />
           {filters.search && (
             <button
@@ -107,7 +107,7 @@ export default function LeadFilters({
       <div className="flex items-center gap-2 relative" ref={drawerRef}>
         <Button 
           variant="secondary" 
-          size="sm" 
+          size="md" 
           onClick={() => setShowFilterDrawer(!showFilterDrawer)}
           className="relative"
         >
@@ -119,13 +119,13 @@ export default function LeadFilters({
         </Button>
         
         {hasActiveFilters && (
-          <Button variant="ghost" size="sm" onClick={onResetFilters}>
+          <Button variant="ghost" size="md" onClick={onResetFilters}>
             <X size={14} /> Clear
           </Button>
         )}
 
         {onAdd && (
-          <Button size="sm" onClick={onAdd}>
+          <Button size="md" onClick={onAdd}>
             <Plus size={14} /> Add Lead
           </Button>
         )}

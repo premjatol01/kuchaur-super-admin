@@ -53,7 +53,7 @@ export default function QrCodeList({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search QR codes"
-            className="w-full rounded-lg border border-theme bg-surface py-2 pl-9 pr-3 text-sm text-theme outline-none focus:border-primary"
+            className="w-full h-9 rounded-lg border border-theme bg-surface pl-9 pr-3 text-sm text-theme outline-none focus:border-primary"
           />
         </div>
 

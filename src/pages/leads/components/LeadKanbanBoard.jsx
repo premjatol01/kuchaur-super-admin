@@ -87,12 +87,12 @@ export default function LeadKanbanBoard({
         return (
           <div 
             key={stageKey}
-            className="flex-none w-72 sm:w-80 h-full min-h-0 bg-theme/60 border border-theme rounded-xl flex flex-col overflow-hidden"
+            className="flex-none w-72 sm:w-80 h-full min-h-0 bg-surface/60 border border-theme-faded rounded-xl flex flex-col overflow-hidden"
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, stageKey)}
           >
             {/* Column Header */}
-            <div className="flex-none px-3.5 py-3 border-b border-theme flex items-center justify-between bg-surface">
+            <div className="flex-none px-3.5 py-3 border-b border-theme-faded flex items-center justify-between bg-surface">
               <h3 className="font-medium text-theme text-sm flex items-center gap-2">
                 <span 
                   className="w-2 h-2 rounded-full" 

@@ -16,7 +16,6 @@ import { toast } from "sonner";
 import { profileAPI } from "../../api/profile.api";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
-import FormSection from "../../components/ui/FormSection";
 import {
   INDIAN_STATES,
   COUNTRY_OPTIONS,
@@ -275,10 +274,10 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto space-y-6 pb-12 pt-2">
-        <div className="h-36 bg-surface rounded-2xl border border-theme p-6 opacity-60" />
-        <div className="h-10 bg-surface rounded-xl border border-theme w-64 opacity-60" />
-        <div className="h-80 bg-surface rounded-2xl border border-theme opacity-60" />
+      <div className="max-w-4xl mx-auto space-y-5">
+        <div className="h-32 bg-surface rounded-xl border border-theme-faded p-6 opacity-60" />
+        <div className="h-9 bg-surface rounded-xl border border-theme-faded w-64 opacity-60" />
+        <div className="h-80 bg-surface rounded-xl border border-theme-faded opacity-60" />
       </div>
     );
   }
@@ -291,9 +290,9 @@ export default function ProfilePage() {
     .toUpperCase();
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-12 pt-2">
-      {/* Overview Card (Clean hairline surface, zero orbs/gradients) */}
-      <div className="bg-surface rounded-2xl border border-theme p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Overview Header */}
+      <div className="pb-5 border-b border-theme-faded">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-xl bg-[#171614] text-[#efe9de] font-medium text-lg flex items-center justify-center shrink-0">
@@ -304,7 +303,7 @@ export default function ProfilePage() {
                 <h2 className="text-lg font-medium text-theme">
                   {accountData?.name || "Super Admin"}
                 </h2>
-                <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-secondary font-medium">
+                <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme-faded text-secondary font-medium">
                   <ShieldCheck size={12} strokeWidth={1.5} className="text-primary" />
                   Super administrator
                 </span>
@@ -333,7 +332,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="flex sm:flex-col items-start sm:items-end justify-between border-t sm:border-t-0 pt-3 sm:pt-0 border-theme">
+          <div className="flex sm:flex-col items-start sm:items-end justify-between border-t sm:border-t-0 pt-3 sm:pt-0 border-theme-faded">
             <span className="text-xs text-muted">Access level</span>
             <span className="text-xs font-medium text-theme mt-0.5">
               Global platform oversight
@@ -343,11 +342,11 @@ export default function ProfilePage() {
       </div>
 
       {/* Tabs Switcher */}
-      <div className="inline-flex items-center gap-1 bg-surface-raised p-1 rounded-xl border border-theme">
+      <div className="inline-flex items-center gap-1 bg-surface-raised p-1 rounded-xl border border-theme-faded">
         <button
           type="button"
           onClick={() => setActiveTab("details")}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+          className={`flex items-center gap-2 px-3.5 h-8 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
             activeTab === "details"
               ? "bg-surface text-theme shadow-xs"
               : "text-secondary hover:text-theme"
@@ -359,7 +358,7 @@ export default function ProfilePage() {
         <button
           type="button"
           onClick={() => setActiveTab("security")}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+          className={`flex items-center gap-2 px-3.5 h-8 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
             activeTab === "security"
               ? "bg-surface text-theme shadow-xs"
               : "text-secondary hover:text-theme"
@@ -374,28 +373,28 @@ export default function ProfilePage() {
       {activeTab === "details" && (
         <form onSubmit={handleSaveDetails} className="space-y-6">
           {/* Super Admin Info Section */}
-          <FormSection
-            title="Administrator Information"
-            description="Super Administrator credentials and contact phone number."
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              <div>
-                <Input
-                  label="Super Admin Name"
-                  required
-                  placeholder="e.g. Master Admin"
-                  value={formData.name}
-                  onChange={(e) => handleFieldChange("name", e.target.value)}
-                  error={formErrors.name}
-                />
-              </div>
+          <section className="space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-theme">Administrator Information</h3>
+              <p className="text-xs text-secondary mt-0.5">Super Administrator credentials and contact phone number.</p>
+            </div>
+            <div className="space-y-4 max-w-xl">
+              <Input
+                label="Super Admin Name"
+                required
+                maxLength={50}
+                placeholder="e.g. Master Admin"
+                value={formData.name}
+                onChange={(e) => handleFieldChange("name", e.target.value)}
+                error={formErrors.name}
+              />
 
               <div>
-                <label className="block text-sm font-medium text-theme mb-1">
+                <label className="block text-sm font-medium text-theme mb-1.5">
                   Mobile Number <span className="text-red-500">*</span>
                 </label>
-                <div className="flex relative">
-                  <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-theme bg-primary-light/20 text-theme text-sm select-none">
+                <div className="flex items-center">
+                  <span className="inline-flex items-center h-9 px-3 rounded-l-lg border border-r-0 border-theme bg-theme text-secondary text-sm select-none">
                     +91
                   </span>
                   <input
@@ -406,10 +405,10 @@ export default function ProfilePage() {
                       handleFieldChange("mobile", e.target.value.replace(/\D/g, "").slice(0, 10))
                     }
                     placeholder="9876543210"
-                    className={`w-full px-3 py-2 rounded-r-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${
+                    className={`w-full h-9 px-3 rounded-r-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${
                       formErrors.mobile
                         ? "border-red-400 focus:border-red-500 ring-1 ring-red-200"
-                        : "border-theme focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
+                        : "border-theme focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
                     }`}
                   />
                 </div>
@@ -420,74 +419,68 @@ export default function ProfilePage() {
                 )}
               </div>
 
-              <div>
-                <Input
-                  label="Email Address"
-                  type="email"
-                  value={formData.email}
-                  disabled
-                  hint="Platform root login email (read-only)"
-                  className="bg-gray-50 dark:bg-gray-800/50 cursor-not-allowed"
-                />
-              </div>
+              <Input
+                label="Email Address"
+                type="email"
+                value={formData.email}
+                disabled
+                hint="Platform root login email (read-only)"
+                className="bg-theme cursor-not-allowed"
+              />
             </div>
-          </FormSection>
+          </section>
 
           {/* Personal Address Details */}
-          <FormSection
-            title="Personal Address Details"
-            description="Super Administrator residential or communication address."
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <Input
-                  label="House / Building / Flat No."
-                  placeholder="e.g. Flat 101 / Suite 402 / Plot 15"
-                  value={formData.line1}
-                  onChange={(e) => handleFieldChange("line1", e.target.value)}
-                />
-              </div>
+          <section className="space-y-4 pt-6 border-t border-theme-faded">
+            <div>
+              <h3 className="text-sm font-semibold text-theme">Personal Address Details</h3>
+              <p className="text-xs text-secondary mt-0.5">Super Administrator residential or communication address.</p>
+            </div>
+            <div className="space-y-4 max-w-xl">
+              <Input
+                label="House / Building / Flat No."
+                maxLength={120}
+                placeholder="e.g. Flat 101 / Suite 402 / Plot 15"
+                value={formData.line1}
+                onChange={(e) => handleFieldChange("line1", e.target.value)}
+              />
+
+              <Input
+                label="Street Address / Road"
+                maxLength={120}
+                placeholder="e.g. Civil Lines, Main Highway Road"
+                value={formData.line2}
+                onChange={(e) => handleFieldChange("line2", e.target.value)}
+              />
+
+              <Input
+                label="Area / Locality"
+                maxLength={80}
+                placeholder="e.g. Malviya Nagar, C-Scheme"
+                value={formData.area}
+                onChange={(e) => handleFieldChange("area", e.target.value)}
+              />
+
+              <Input
+                label="Landmark"
+                maxLength={80}
+                placeholder="e.g. Near Central Plaza"
+                value={formData.landmark}
+                onChange={(e) => handleFieldChange("landmark", e.target.value)}
+              />
+
+              <Input
+                label="City"
+                required
+                maxLength={50}
+                placeholder="e.g. Jaipur, Delhi, Mumbai"
+                value={formData.city}
+                onChange={(e) => handleFieldChange("city", e.target.value)}
+                error={formErrors.city}
+              />
 
               <div>
-                <Input
-                  label="Street Address / Road"
-                  placeholder="e.g. Civil Lines, Main Highway Road"
-                  value={formData.line2}
-                  onChange={(e) => handleFieldChange("line2", e.target.value)}
-                />
-              </div>
-
-              <div>
-                <Input
-                  label="Area / Locality"
-                  placeholder="e.g. Malviya Nagar, C-Scheme"
-                  value={formData.area}
-                  onChange={(e) => handleFieldChange("area", e.target.value)}
-                />
-              </div>
-
-              <div>
-                <Input
-                  label="Landmark"
-                  placeholder="e.g. Near Central Plaza"
-                  value={formData.landmark}
-                  onChange={(e) => handleFieldChange("landmark", e.target.value)}
-                />
-              </div>
-
-              <div>
-                <Input
-                  label="City"
-                  required
-                  placeholder="e.g. Jaipur, Delhi, Mumbai"
-                  value={formData.city}
-                  onChange={(e) => handleFieldChange("city", e.target.value)}
-                  error={formErrors.city}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-theme mb-1">
+                <label className="block text-sm font-medium text-theme mb-1.5">
                   State <span className="text-red-500">*</span>
                 </label>
                 <SelectReact
@@ -503,22 +496,20 @@ export default function ProfilePage() {
                 )}
               </div>
 
-              <div>
-                <Input
-                  label="PIN Code"
-                  required
-                  maxLength={6}
-                  placeholder="e.g. 302017 (6 digits)"
-                  value={formData.pincode}
-                  onChange={(e) =>
-                    handleFieldChange("pincode", e.target.value.replace(/\D/g, "").slice(0, 6))
-                  }
-                  error={formErrors.pincode}
-                />
-              </div>
+              <Input
+                label="PIN Code"
+                required
+                maxLength={6}
+                placeholder="e.g. 302017 (6 digits)"
+                value={formData.pincode}
+                onChange={(e) =>
+                  handleFieldChange("pincode", e.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+                error={formErrors.pincode}
+              />
 
               <div>
-                <label className="block text-sm font-medium text-theme mb-1">
+                <label className="block text-sm font-medium text-theme mb-1.5">
                   Country <span className="text-red-500">*</span>
                 </label>
                 <SelectReact
@@ -531,28 +522,26 @@ export default function ProfilePage() {
                   <p className="text-xs text-red-500 mt-1">{formErrors.country}</p>
                 )}
               </div>
-            </div>
 
-            <div className="mt-4 p-3 rounded-lg bg-primary-light/10 border border-theme text-xs text-secondary flex items-start gap-2">
-              <Sparkles size={16} className="text-primary mt-0.5 flex-shrink-0" />
-              <span>
-                City, State, PIN Code, and Country are compulsory fields. Other address fields are optional.
-              </span>
+              <p className="text-xs text-secondary">
+                City, State, PIN Code, and Country are required fields. Other address fields are optional.
+              </p>
             </div>
-          </FormSection>
+          </section>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-theme-faded">
             <Button
               type="button"
               variant="secondary"
+              size="md"
               onClick={handleResetForm}
               disabled={saving}
             >
               <RotateCcw size={15} />
               Reset
             </Button>
-            <Button type="submit" variant="primary" loading={saving}>
+            <Button type="submit" variant="primary" size="md" loading={saving}>
               <Save size={15} />
               Save Profile Details
             </Button>
@@ -563,18 +552,20 @@ export default function ProfilePage() {
       {/* TAB 2: Security & Password */}
       {activeTab === "security" && (
         <form onSubmit={handleChangePassword} className="space-y-6">
-          <FormSection
-            title="Change Super Admin Password"
-            description="Update the master credentials used to access the Super Admin control panel."
-          >
+          <section className="space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-theme">Change Super Admin Password</h3>
+              <p className="text-xs text-secondary mt-0.5">Update the master credentials used to access the Super Admin control panel.</p>
+            </div>
             <div className="max-w-xl space-y-4">
               <div>
-                <label className="block text-sm font-medium text-theme mb-1">
+                <label className="block text-sm font-medium text-theme mb-1.5">
                   Current Password <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <input
                     type={showCurrentPassword ? "text" : "password"}
+                    maxLength={64}
                     value={passwordData.currentPassword}
                     onChange={(e) => {
                       setPasswordData((prev) => ({ ...prev, currentPassword: e.target.value }));
@@ -583,10 +574,10 @@ export default function ProfilePage() {
                       }
                     }}
                     placeholder="Enter current password"
-                    className={`w-full px-3 py-2 pr-10 rounded-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${
+                    className={`w-full h-9 px-3 pr-10 rounded-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${
                       passwordErrors.currentPassword
                         ? "border-red-400 focus:border-red-500 ring-1 ring-red-200"
-                        : "border-theme focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
+                        : "border-theme focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
                     }`}
                   />
                   <button
@@ -603,12 +594,13 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-theme mb-1">
+                <label className="block text-sm font-medium text-theme mb-1.5">
                   New Password <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <input
                     type={showNewPassword ? "text" : "password"}
+                    maxLength={64}
                     value={passwordData.newPassword}
                     onChange={(e) => {
                       setPasswordData((prev) => ({ ...prev, newPassword: e.target.value }));
@@ -617,10 +609,10 @@ export default function ProfilePage() {
                       }
                     }}
                     placeholder="Enter new password (min. 6 characters)"
-                    className={`w-full px-3 py-2 pr-10 rounded-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${
+                    className={`w-full h-9 px-3 pr-10 rounded-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${
                       passwordErrors.newPassword
                         ? "border-red-400 focus:border-red-500 ring-1 ring-red-200"
-                        : "border-theme focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
+                        : "border-theme focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
                     }`}
                   />
                   <button
@@ -637,12 +629,13 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-theme mb-1">
+                <label className="block text-sm font-medium text-theme mb-1.5">
                   Confirm New Password <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <input
                     type={showConfirmPassword ? "text" : "password"}
+                    maxLength={64}
                     value={passwordData.confirmPassword}
                     onChange={(e) => {
                       setPasswordData((prev) => ({ ...prev, confirmPassword: e.target.value }));
@@ -651,10 +644,10 @@ export default function ProfilePage() {
                       }
                     }}
                     placeholder="Re-enter new password"
-                    className={`w-full px-3 py-2 pr-10 rounded-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${
+                    className={`w-full h-9 px-3 pr-10 rounded-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${
                       passwordErrors.confirmPassword
                         ? "border-red-400 focus:border-red-500 ring-1 ring-red-200"
-                        : "border-theme focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
+                        : "border-theme focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
                     }`}
                   />
                   <button
@@ -669,28 +662,19 @@ export default function ProfilePage() {
                   <p className="text-xs text-red-500 mt-1">{passwordErrors.confirmPassword}</p>
                 )}
               </div>
+
+              <p className="text-xs text-secondary pt-1">
+                Password must be at least 6 characters. Using uppercase/lowercase letters, numbers, and symbols is recommended.
+              </p>
             </div>
 
-            {/* Password security tips */}
-            <div className="mt-6 p-4 rounded-xl bg-primary-light/10 border border-theme max-w-xl">
-              <h4 className="text-xs font-semibold text-theme flex items-center gap-1.5 mb-2">
-                <CheckCircle2 size={14} className="text-primary" />
-                Security Standards
-              </h4>
-              <ul className="text-xs text-secondary space-y-1 list-disc pl-5">
-                <li>Minimum of 6 characters in length.</li>
-                <li>Recommended combination of upper/lower case letters, numbers, and symbols.</li>
-                <li>As a Super Administrator, protect master credentials with care.</li>
-              </ul>
-            </div>
-
-            <div className="pt-4">
-              <Button type="submit" variant="primary" loading={updatingPassword}>
+            <div className="pt-4 border-t border-theme-faded">
+              <Button type="submit" variant="primary" size="md" loading={updatingPassword}>
                 <KeyRound size={15} />
                 Update Master Password
               </Button>
             </div>
-          </FormSection>
+          </section>
         </form>
       )}
     </div>

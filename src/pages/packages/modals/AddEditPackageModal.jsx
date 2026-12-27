@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { usePackagesStore } from "../../../store/packagesStore";
-import { packageFeatureGroups, getAllFeatures } from "../data/featureData";
+import { packageFeatureGroups } from "../data/featureData";
 import { durationOptions } from "../data/packageData";
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
-import FormSection from "../../../components/ui/FormSection";
 import Input from "../../../components/ui/Input";
 import Textarea from "../../../components/ui/Textarea";
 import Select from "../../../components/ui/Select";
@@ -82,57 +81,70 @@ export default function AddEditPackageModal() {
   if (!showAddModal) return null;
 
   return (
-    <Modal isOpen={showAddModal} onClose={closeAddModal} title={isEdit ? "Edit Package" : "Add Package"} size="lg">
+    <Modal isOpen={showAddModal} onClose={closeAddModal} title={isEdit ? "Edit package" : "Add package"} size="lg">
       <form onSubmit={handleSubmit} className="space-y-6">
-        <FormSection title="Package Information" description="Basic details about the subscription package">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input 
-              label="Package Name" 
-              required 
-              value={formData.name} 
-              onChange={(e) => handleChange("name", e.target.value)} 
-              placeholder="e.g., Basic, Standard, Premium" 
-            />
-            <Select 
-              label="Duration" 
-              required 
-              value={formData.duration} 
-              onChange={(v) => handleChange("duration", v)} 
-              options={durationOptions.map(d => ({ value: d.value, label: d.label }))}
-            />
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-sm font-semibold text-theme">Package information</h3>
+            <p className="text-xs text-secondary mt-0.5">Basic details about the subscription package</p>
           </div>
-          <div className="mt-4">
-            <Textarea 
-              label="Description" 
-              required 
-              value={formData.description} 
-              onChange={(e) => handleChange("description", e.target.value)} 
-              placeholder="Describe what this package includes" 
-              rows={3} 
-            />
-          </div>
-        </FormSection>
+          <Input
+            label="Package name"
+            required
+            maxLength={100}
+            value={formData.name}
+            onChange={(e) => handleChange("name", e.target.value)}
+            placeholder="e.g., Basic, Standard, Premium"
+          />
+          <Select
+            label="Duration"
+            required
+            value={formData.duration}
+            onChange={(v) => handleChange("duration", v)}
+            options={durationOptions.map(d => ({ value: d.value, label: d.label }))}
+          />
+          <Textarea
+            label="Description"
+            required
+            maxLength={500}
+            value={formData.description}
+            onChange={(e) => handleChange("description", e.target.value)}
+            placeholder="Describe what this package includes"
+            rows={3}
+          />
+          <Select
+            label="Package status"
+            value={formData.status}
+            onChange={(v) => handleChange("status", v)}
+            options={[
+              { value: "active", label: "Active" },
+              { value: "inactive", label: "Inactive" },
+            ]}
+          />
+        </div>
 
-        <FormSection title="Features" description="Select the features included in this package">
-          <div className="space-y-4">
+        <div className="pt-5 border-t border-theme-faded space-y-4">
+          <div>
+            <h3 className="text-sm font-semibold text-theme">Features</h3>
+            <p className="text-xs text-secondary mt-0.5">
+              Select modules included in this package ({formData.features.length} selected)
+            </p>
+          </div>
+          <div className="space-y-5">
             {packageFeatureGroups.map((group) => (
-              <div key={group.group} className="border border-theme rounded-lg p-4">
-                <h4 className="font-medium text-theme mb-3">{group.group}</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div key={group.group} className="space-y-2.5">
+                <h4 className="text-xs font-medium text-secondary">{group.group}</h4>
+                <div className="divide-y divide-theme-faded">
                   {group.features.map((feature) => (
                     <label
                       key={feature.id}
-                      className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                        formData.features.includes(feature.id)
-                          ? "border-primary bg-primary-light/20"
-                          : "border-theme hover:bg-primary-light/10"
-                      }`}
+                      className="flex items-start gap-3 py-2.5 cursor-pointer hover:bg-surface-raised/40 transition-colors"
                     >
                       <input
                         type="checkbox"
                         checked={formData.features.includes(feature.id)}
                         onChange={() => handleFeatureToggle(feature.id)}
-                        className="mt-0.5 rounded border-theme text-primary focus:ring-primary"
+                        className="mt-0.5 rounded border-theme text-primary accent-[var(--color-primary)]"
                       />
                       <div>
                         <p className="font-medium text-theme text-sm">{feature.name}</p>
@@ -144,27 +156,12 @@ export default function AddEditPackageModal() {
               </div>
             ))}
           </div>
-          <p className="text-sm text-secondary mt-2">
-            {formData.features.length} feature(s) selected
-          </p>
-        </FormSection>
+        </div>
 
-        <FormSection title="Status">
-          <Select 
-            label="Package Status" 
-            value={formData.status} 
-            onChange={(v) => handleChange("status", v)} 
-            options={[
-              { value: "active", label: "Active" },
-              { value: "inactive", label: "Inactive" },
-            ]}
-          />
-        </FormSection>
-
-        <div className="flex justify-end gap-3 pt-4 border-t border-theme">
+        <div className="flex justify-end gap-3 pt-4 border-t border-theme-faded">
           <Button type="button" variant="secondary" onClick={closeAddModal}>Cancel</Button>
           <Button type="submit" loading={loading}>
-            {isEdit ? "Update Package" : "Create Package"}
+            {isEdit ? "Update package" : "Create package"}
           </Button>
         </div>
       </form>

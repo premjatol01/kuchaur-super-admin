@@ -86,19 +86,19 @@ export default function PaymentSettingsView() {
   }
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-xl overflow-hidden shadow-sm p-6">
-      <div className="max-w-2xl mx-auto w-full space-y-6">
+    <div className="flex-1 min-h-0 overflow-y-auto py-4">
+      <div className="max-w-2xl space-y-6">
         <div>
-          <h3 className="text-base font-bold text-theme">Manual Payment & QR Configuration</h3>
+          <h3 className="text-base font-semibold text-theme">Manual payment &amp; QR configuration</h3>
           <p className="text-xs text-secondary mt-0.5">
             This Payment QR Code and UPI ID will be displayed to restaurant admins when they buy or renew their subscription plans.
           </p>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-5">
-          {/* QR Code Upload Card */}
-          <div className="p-4 border border-theme rounded-xl bg-surface space-y-3">
-            <label className="text-xs font-bold text-theme block">Payment QR Code Image</label>
+        <form onSubmit={handleSave} className="space-y-5 pt-4 border-t border-theme-faded">
+          {/* QR Code Upload */}
+          <div className="space-y-3">
+            <label className="text-sm font-medium text-theme block">Payment QR code image</label>
             <div className="flex items-center gap-5">
               <div className="w-36 h-36 border border-theme rounded-xl bg-white p-2 flex items-center justify-center shrink-0 shadow-xs">
                 {previewUrl ? (

@@ -2,34 +2,37 @@ import { X, RefreshCw, Package, Power, Calendar, CheckCircle, XCircle, Clock } f
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
 import { getFeaturesByPackageName, getFeaturesByIds } from "../data/featureHelper";
 import Button from "../../../components/ui/Button";
-import FormSection from "../../../components/ui/FormSection";
 
 export default function SubscriptionDetailsDrawer() {
-  const { 
-    showDetailsDrawer, 
-    selectedSubscription, 
+  const {
+    showDetailsDrawer,
+    selectedSubscription,
     closeDetails,
-    openRenewModal, 
-    openChangePackageModal, 
-    showConfirm 
+    openRenewModal,
+    openChangePackageModal,
+    showConfirm,
   } = useSubscriptionsStore();
 
   if (!showDetailsDrawer || !selectedSubscription) return null;
 
-  const features = (selectedSubscription.features && selectedSubscription.features.length > 0)
-    ? getFeaturesByIds(selectedSubscription.features)
-    : getFeaturesByPackageName(selectedSubscription.packageName);
-  
+  const features =
+    selectedSubscription.features && selectedSubscription.features.length > 0
+      ? getFeaturesByIds(selectedSubscription.features)
+      : getFeaturesByPackageName(selectedSubscription.packageName);
+
   const formatDate = (dateStr) => {
     if (!dateStr) return "N/A";
-    return new Date(dateStr).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    return new Date(dateStr).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
 
   const getDaysRemaining = () => {
     const now = new Date();
     const end = new Date(selectedSubscription.endDate);
-    const diff = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
-    return diff;
+    return Math.ceil((end - now) / (1000 * 60 * 60 * 24));
   };
 
   const daysRemaining = getDaysRemaining();
@@ -40,135 +43,157 @@ export default function SubscriptionDetailsDrawer() {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/50" onClick={closeDetails} />
-      <div className="relative bg-surface w-full max-w-2xl h-full flex flex-col shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-theme bg-surface">
-          <h2 className="text-lg font-semibold text-theme">Subscription Details</h2>
-          <button 
-            onClick={closeDetails} 
-            className="p-1.5 text-secondary hover:text-theme hover:bg-primary-light rounded-lg transition-colors"
+      <div className="absolute inset-0 bg-black/45" onClick={closeDetails} />
+      <div className="relative bg-surface w-full max-w-2xl h-full flex flex-col border-l border-theme shadow-[0_8px_24px_rgba(0,0,0,0.08)] overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-theme-faded bg-surface">
+          <div>
+            <h2 className="text-base font-semibold text-theme">Subscription details</h2>
+            <p className="text-xs text-secondary mt-0.5">{selectedSubscription.restaurantName}</p>
+          </div>
+          <button
+            type="button"
+            onClick={closeDetails}
+            className="p-1.5 text-secondary hover:text-theme hover:bg-surface-raised rounded-lg transition-colors cursor-pointer"
           >
-            <X size={20} />
+            <X size={18} strokeWidth={1.5} />
           </button>
         </div>
-        
+
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          <div className="bg-surface border border-theme rounded-xl p-5">
-            <div className="flex items-start justify-between">
+          {/* Header summary (flat) */}
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-xl font-bold text-theme">{selectedSubscription.restaurantName}</h3>
-                <p className="text-sm text-secondary mt-1">ID: {selectedSubscription._id || selectedSubscription.id}</p>
+                <h3 className="text-xl font-semibold text-theme">{selectedSubscription.restaurantName}</h3>
+                <p className="text-xs font-mono-tabular text-muted mt-0.5">
+                  ID: {selectedSubscription._id || selectedSubscription.id}
+                </p>
               </div>
               <StatusBadge status={selectedSubscription.status} />
             </div>
-            <div className="mt-4 pt-4 border-t border-theme grid grid-cols-2 gap-4">
+            <div className="pt-3 border-t border-theme-faded grid grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-secondary">Admin Name</p>
-                <p className="text-sm font-medium text-theme">{selectedSubscription.adminName || "N/A"}</p>
+                <p className="text-xs text-muted">Admin name</p>
+                <p className="text-sm font-medium text-theme mt-0.5">
+                  {selectedSubscription.adminName || "N/A"}
+                </p>
               </div>
               <div>
-                <p className="text-xs text-secondary">Admin Email</p>
-                <p className="text-sm font-medium text-theme">{selectedSubscription.adminEmail || "N/A"}</p>
+                <p className="text-xs text-muted">Admin email</p>
+                <p className="text-sm text-theme truncate mt-0.5">
+                  {selectedSubscription.adminEmail || "N/A"}
+                </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-surface border border-theme rounded-xl p-5">
-            <h4 className="font-medium text-theme mb-4">Subscription Validity</h4>
-            <div className="flex items-center justify-between">
-              <div className="text-center">
-                <p className="text-xs text-secondary">Start Date</p>
-                <p className="text-sm font-medium text-theme">{formatDate(selectedSubscription.startDate)}</p>
+          {/* Subscription Validity (flat with hairline separator) */}
+          <div className="pt-5 border-t border-theme-faded space-y-4">
+            <h4 className="text-sm font-semibold text-theme">Subscription validity</h4>
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xs text-muted">Start date</p>
+                <p className="text-sm font-medium font-mono-tabular text-theme mt-0.5">
+                  {formatDate(selectedSubscription.startDate)}
+                </p>
               </div>
-              <div className="flex-1 flex justify-center">
-                <div className="h-0.5 w-full bg-primary-light relative">
-                  <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary" />
-                </div>
-              </div>
-              <div className="text-center">
-                <p className="text-xs text-secondary">End Date</p>
-                <p className="text-sm font-medium text-theme">{formatDate(selectedSubscription.endDate)}</p>
+              <div className="flex-1 h-px bg-[var(--color-border-faded)]" />
+              <div className="text-right">
+                <p className="text-xs text-muted">End date</p>
+                <p className="text-sm font-medium font-mono-tabular text-theme mt-0.5">
+                  {formatDate(selectedSubscription.endDate)}
+                </p>
               </div>
             </div>
-            <div className="mt-4 flex justify-center">
+            <div>
               {isActive && daysRemaining > 0 && (
-                <div className="flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-lg">
-                  <Clock size={16} />
-                  <span className="text-sm font-medium">{daysRemaining} Days Remaining</span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#16a34a] font-mono-tabular">
+                  <Clock size={14} strokeWidth={1.5} />
+                  {daysRemaining} days remaining
+                </span>
               )}
               {isExpired && (
-                <div className="flex items-center gap-2 px-4 py-2 bg-red-100 text-red-700 rounded-lg">
-                  <XCircle size={16} />
-                  <span className="text-sm font-medium">Expired on {formatDate(selectedSubscription.endDate)}</span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#dc2626]">
+                  <XCircle size={14} strokeWidth={1.5} />
+                  Expired on {formatDate(selectedSubscription.endDate)}
+                </span>
               )}
               {isCancelled && (
-                <div className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg">
-                  <XCircle size={16} />
-                  <span className="text-sm font-medium">Subscription Cancelled</span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
+                  <XCircle size={14} strokeWidth={1.5} />
+                  Subscription cancelled
+                </span>
               )}
               {isScheduled && (
-                <div className="flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg">
-                  <Clock size={16} />
-                  <span className="text-sm font-medium">Starts on {formatDate(selectedSubscription.startDate)}</span>
-                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2563eb]">
+                  <Clock size={14} strokeWidth={1.5} />
+                  Starts on {formatDate(selectedSubscription.startDate)}
+                </span>
               )}
             </div>
           </div>
 
-          <FormSection title="Subscription Information">
+          {/* Subscription Information */}
+          <div className="pt-5 border-t border-theme-faded space-y-4">
+            <h4 className="text-sm font-semibold text-theme">Subscription information</h4>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-xs text-secondary">Package</p>
-                <p className="text-sm font-medium text-theme">{selectedSubscription.packageName}</p>
+                <p className="text-xs text-muted">Package</p>
+                <p className="text-sm font-medium text-theme mt-0.5">{selectedSubscription.packageName}</p>
               </div>
               <div>
-                <p className="text-xs text-secondary">Duration</p>
-                <p className="text-sm font-medium text-theme">{selectedSubscription.durationDisplay || `${selectedSubscription.duration} Days`}</p>
+                <p className="text-xs text-muted">Duration</p>
+                <p className="text-sm font-mono-tabular text-theme mt-0.5">
+                  {selectedSubscription.durationDisplay || `${selectedSubscription.duration} Days`}
+                </p>
               </div>
-              <div className="flex items-center gap-2">
-                <Calendar size={14} className="text-secondary" />
+              <div className="flex items-start gap-2">
+                <Calendar size={14} strokeWidth={1.5} className="text-muted mt-0.5" />
                 <div>
-                  <p className="text-xs text-secondary">Created</p>
-                  <p className="text-sm text-theme">{formatDate(selectedSubscription.createdAt)}</p>
+                  <p className="text-xs text-muted">Created</p>
+                  <p className="text-sm font-mono-tabular text-theme mt-0.5">
+                    {formatDate(selectedSubscription.createdAt)}
+                  </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Calendar size={14} className="text-secondary" />
+              <div className="flex items-start gap-2">
+                <Calendar size={14} strokeWidth={1.5} className="text-muted mt-0.5" />
                 <div>
-                  <p className="text-xs text-secondary">Updated</p>
-                  <p className="text-sm text-theme">{formatDate(selectedSubscription.updatedAt)}</p>
+                  <p className="text-xs text-muted">Updated</p>
+                  <p className="text-sm font-mono-tabular text-theme mt-0.5">
+                    {formatDate(selectedSubscription.updatedAt)}
+                  </p>
                 </div>
               </div>
             </div>
-          </FormSection>
+          </div>
 
-          <FormSection title="Included Features">
-            <div className="space-y-2">
+          {/* Included Features */}
+          <div className="pt-5 border-t border-theme-faded space-y-3">
+            <h4 className="text-sm font-semibold text-theme">Included features</h4>
+            <div className="divide-y divide-theme-faded">
               {features.map((feature) => (
-                <div key={feature.id} className="flex items-start gap-3 py-2 px-3 bg-primary-light/10 rounded-lg">
-                  <CheckCircle size={16} className="text-green-600 mt-0.5 flex-shrink-0" />
+                <div key={feature.id} className="flex items-start gap-2.5 py-2.5">
+                  <CheckCircle size={15} strokeWidth={1.5} className="text-[#16a34a] mt-0.5 shrink-0" />
                   <div>
                     <p className="text-sm font-medium text-theme">{feature.name}</p>
-                    <p className="text-xs text-secondary">{feature.description}</p>
+                    <p className="text-xs text-secondary mt-0.5">{feature.description}</p>
                   </div>
                 </div>
               ))}
             </div>
-          </FormSection>
+          </div>
         </div>
 
-        <div className="px-6 py-4 border-t border-theme bg-surface flex flex-wrap gap-3 justify-between">
+        <div className="px-6 py-4 border-t border-theme-faded bg-surface flex flex-wrap gap-3 justify-between">
           <div className="flex gap-2">
             {isActive && (
               <>
                 <Button variant="secondary" onClick={() => { closeDetails(); openRenewModal(selectedSubscription); }}>
-                  <RefreshCw size={14} /> Renew
+                  <RefreshCw size={14} strokeWidth={1.5} /> Renew
                 </Button>
                 <Button variant="secondary" onClick={() => { closeDetails(); openChangePackageModal(selectedSubscription); }}>
-                  <Package size={14} /> Change
+                  <Package size={14} strokeWidth={1.5} /> Change
                 </Button>
                 <Button variant="danger" onClick={() => showConfirm("cancel", selectedSubscription)}>
                   Cancel
@@ -178,16 +203,16 @@ export default function SubscriptionDetailsDrawer() {
             {(isExpired || isCancelled) && (
               <>
                 <Button onClick={() => { closeDetails(); openRenewModal(selectedSubscription); }}>
-                  <RefreshCw size={14} /> Renew
+                  <RefreshCw size={14} strokeWidth={1.5} /> Renew
                 </Button>
                 <Button variant="secondary" onClick={() => { closeDetails(); openChangePackageModal(selectedSubscription); }}>
-                  <Package size={14} /> Change
+                  <Package size={14} strokeWidth={1.5} /> Change
                 </Button>
               </>
             )}
             {isCancelled && (
               <Button onClick={() => showConfirm("reactivate", selectedSubscription)}>
-                <Power size={14} /> Reactivate
+                <Power size={14} strokeWidth={1.5} /> Reactivate
               </Button>
             )}
           </div>
@@ -202,23 +227,16 @@ export default function SubscriptionDetailsDrawer() {
 
 function StatusBadge({ status }) {
   const config = {
-    active: { label: "Active", bg: "#22c55e20", color: "#22c55e" },
-    expiring: { label: "Expiring Soon", bg: "#f9731620", color: "#f97316" },
-    expired: { label: "Expired", bg: "#ef444420", color: "#ef4444" },
-    cancelled: { label: "Cancelled", bg: "#6b728020", color: "#6b7280" },
-    scheduled: { label: "Scheduled", bg: "#3b82f620", color: "#3b82f6" },
+    active: { label: "Active", dot: "bg-[#16a34a]", text: "text-[#16a34a]" },
+    expiring: { label: "Expiring soon", dot: "bg-[#c27803]", text: "text-[#c27803]" },
+    expired: { label: "Expired", dot: "bg-[#dc2626]", text: "text-[#dc2626]" },
+    cancelled: { label: "Cancelled", dot: "bg-gray-400", text: "text-muted" },
+    scheduled: { label: "Scheduled", dot: "bg-[#2563eb]", text: "text-[#2563eb]" },
   };
-  
-  const { label, bg, color } = config[status] || config.active;
-  
+  const { label, dot, text } = config[status] || config.active;
   return (
-    <span 
-      className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
-      style={{ backgroundColor: bg, color }}
-    >
-      {status === "active" ? <CheckCircle size={12} className="mr-1" /> : 
-       status === "expired" || status === "cancelled" ? <XCircle size={12} className="mr-1" /> :
-       <Clock size={12} className="mr-1" />}
+    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${text}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${dot}`} />
       {label}
     </span>
   );

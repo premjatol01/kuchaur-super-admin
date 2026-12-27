@@ -1,6 +1,7 @@
 import { useMemo, useEffect } from "react";
 import { toast } from "sonner";
 import { useLeadsStore } from "../../store/leadsStore";
+import { stageOrder } from "./data/leadData";
 import LeadFilters from "./components/LeadFilters";
 import LeadKanbanBoard from "./components/LeadKanbanBoard";
 import AddEditLeadModal from "./modals/AddEditLeadModal";
@@ -19,6 +20,7 @@ export default function LeadsPage() {
     openDetails,
     openEditModal,
     openConvertModal,
+    showConfirm,
     getFilteredLeads,
     changeStage,
     fetchLeads
@@ -50,9 +52,25 @@ export default function LeadsPage() {
     openConvertModal(lead);
   };
 
-  const handleChangeStage = (leadId, newStage) => {
-    changeStage(leadId, newStage);
-    toast.success(`Lead stage updated`);
+  const handleChangeStage = async (leadId, newStage) => {
+    const lead = leads.find((l) => l.id === leadId);
+    const currentIndex = lead ? stageOrder.indexOf(lead.stage) : -1;
+    const targetIndex = stageOrder.indexOf(newStage);
+
+    if (lead && currentIndex !== -1 && targetIndex !== -1 && targetIndex < currentIndex) {
+      showConfirm("revertStage", lead, {
+        fromStage: lead.stage,
+        targetStage: newStage,
+      });
+      return;
+    }
+
+    try {
+      await changeStage(leadId, newStage);
+      toast.success("Lead stage updated");
+    } catch (err) {
+      toast.error(err?.message || "Failed to update lead stage");
+    }
   };
 
   // Get unique cities for filter
@@ -67,9 +85,9 @@ export default function LeadsPage() {
   }, [filteredLeads]);
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-8rem)] lg:h-[calc(100vh-8rem)] overflow-hidden">
+    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       {/* Search & Filters */}
-      <div className="flex-none mb-4">
+      <div className="flex-none mb-3">
         <LeadFilters
           filters={filters}
           onFilterChange={handleFilterChange}
@@ -82,7 +100,7 @@ export default function LeadsPage() {
       </div>
 
       {/* Main Kanban Board Container */}
-      <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-2xl p-4 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <LeadKanbanBoard
           leads={filteredLeads}
           onView={handleViewDetails}

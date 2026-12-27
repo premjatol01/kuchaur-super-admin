@@ -24,6 +24,7 @@ export const useLeadsStore = create((set, get) => ({
   showConfirmModal: false,
   showConvertModal: false,
   confirmAction: null,
+  confirmPayload: null,
   selectedLead: null,
   editingLead: null,
   convertStep: 1,
@@ -109,15 +110,17 @@ export const useLeadsStore = create((set, get) => ({
   openDetails: (lead) => set({ selectedLead: lead, showDetailsDrawer: true }),
   closeDetails: () => set({ selectedLead: null, showDetailsDrawer: false }),
 
-  showConfirm: (action, lead) => set({ 
+  showConfirm: (action, lead, payload = null) => set({ 
     showConfirmModal: true, 
     confirmAction: action, 
-    selectedLead: lead 
+    selectedLead: lead,
+    confirmPayload: payload
   }),
   hideConfirm: () => set({ 
     showConfirmModal: false, 
     confirmAction: null, 
-    selectedLead: null 
+    selectedLead: null,
+    confirmPayload: null
   }),
 
   // Convert flow

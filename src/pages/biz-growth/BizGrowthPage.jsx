@@ -123,9 +123,9 @@ export default function BizGrowthPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="flex-1 min-h-0 flex flex-col space-y-4">
       {/* Quiet Ledger Strip */}
-      <div className="bg-surface rounded-2xl border border-theme grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-theme-faded shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="flex-none bg-surface rounded-xl border border-theme-faded grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-theme-faded">
         <div className="px-5 py-4">
           <p className="text-xs text-muted">Total resources</p>
           <p className="text-xl sm:text-2xl font-medium font-mono-tabular text-theme mt-1">
@@ -156,52 +156,51 @@ export default function BizGrowthPage() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="bg-surface rounded-2xl border border-theme p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="flex-1 w-full">
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Search resources"
+      <div className="flex-none flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex-1 w-full">
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Search resources"
+          />
+        </div>
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full sm:w-auto">
+          <div className="w-full sm:w-44">
+            <Select
+              value={typeFilter}
+              onChange={setTypeFilter}
+              options={[
+                { value: "all", label: "All types" },
+                { value: "youtube", label: "YouTube videos" },
+                { value: "blog", label: "Blog guides" },
+                { value: "news", label: "Industry news" },
+                { value: "social", label: "Social media" },
+              ]}
             />
           </div>
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full sm:w-auto">
-            <div className="w-full sm:w-44">
-              <Select
-                value={typeFilter}
-                onChange={setTypeFilter}
-                options={[
-                  { value: "all", label: "All types" },
-                  { value: "youtube", label: "YouTube videos" },
-                  { value: "blog", label: "Blog guides" },
-                  { value: "news", label: "Industry news" },
-                  { value: "social", label: "Social media" },
-                ]}
-              />
-            </div>
-            <div className="w-full sm:w-36">
-              <Select
-                value={statusFilter}
-                onChange={setStatusFilter}
-                options={[
-                  { value: "all", label: "All status" },
-                  { value: "active", label: "Active" },
-                  { value: "inactive", label: "Inactive" },
-                ]}
-              />
-            </div>
-            <Button
-              onClick={handleOpenCreate}
-              className="w-full sm:w-auto shrink-0 whitespace-nowrap"
-            >
-              <Plus size={16} strokeWidth={1.5} /> Add resource
-            </Button>
+          <div className="w-full sm:w-36">
+            <Select
+              value={statusFilter}
+              onChange={setStatusFilter}
+              options={[
+                { value: "all", label: "All status" },
+                { value: "active", label: "Active" },
+                { value: "inactive", label: "Inactive" },
+              ]}
+            />
           </div>
+          <Button
+            size="md"
+            onClick={handleOpenCreate}
+            className="w-full sm:w-auto shrink-0 whitespace-nowrap"
+          >
+            <Plus size={16} strokeWidth={1.5} /> Add resource
+          </Button>
         </div>
       </div>
 
       {/* Resources Table */}
-      <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {loading ? (
           <div className="p-10 text-center space-y-3">
             <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
@@ -217,9 +216,9 @@ export default function BizGrowthPage() {
             />
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="flex-1 overflow-auto min-h-0">
             <table className="w-full text-left text-sm border-collapse">
-              <thead className="bg-surface border-b border-theme text-xs font-medium text-muted">
+              <thead className="bg-theme border-b border-theme-faded text-xs font-medium text-muted sticky top-0 z-10">
                 <tr>
                   <th className="py-3 px-4">Resource</th>
                   <th className="py-3 px-4">Type and category</th>
@@ -244,7 +243,7 @@ export default function BizGrowthPage() {
                       {/* Resource details */}
                       <td className="py-3.5 px-4 min-w-[280px]">
                         <div className="flex items-start gap-3">
-                          <div className="w-16 h-12 rounded-lg border border-theme bg-surface-raised overflow-hidden shrink-0 flex items-center justify-center relative">
+                          <div className="w-16 h-12 rounded-lg border border-theme-faded bg-surface-raised overflow-hidden shrink-0 flex items-center justify-center relative">
                             {thumb ? (
                               <img src={thumb} alt={item.title} className="w-full h-full object-cover" />
                             ) : (
@@ -277,7 +276,7 @@ export default function BizGrowthPage() {
                       {/* Type & Category */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="space-y-1">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme-faded text-xs font-medium text-theme">
                             <TypeIcon size={12} strokeWidth={1.5} className="text-muted" />
                             {typeConf.label}
                           </span>
@@ -298,7 +297,7 @@ export default function BizGrowthPage() {
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(id)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme-faded text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150"
                           title="Toggle status"
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${item.status === "active" ? "bg-[#16a34a]" : "bg-[#7b7266]"}`} />

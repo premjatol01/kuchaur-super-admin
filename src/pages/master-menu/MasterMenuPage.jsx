@@ -279,14 +279,14 @@ export default function MasterMenuPage() {
   const activeCategories = categories.filter(c => c.status === 'active' || !c.status);
 
   return (
-    <div className="flex flex-col min-h-[calc(100vh-8rem)] lg:h-[calc(100vh-8rem)]">
-      {/* Master Menu Card */}
-      <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+    <div className="flex-1 min-h-0 flex flex-col">
+      {/* Borderless Master Menu Container */}
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {/* Tabs Bar */}
-        <div className="flex-none border-b border-theme flex bg-surface px-4">
+        <div className="flex-none border-b border-theme-faded flex px-1">
           <button
             onClick={() => handleTabChange("categories")}
-            className={`px-4 py-3.5 text-sm font-medium transition-colors duration-150 cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
+            className={`px-4 py-3 text-sm font-medium transition-colors duration-150 cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
               activeTab === "categories"
                 ? "border-primary text-theme"
                 : "border-transparent text-secondary hover:text-theme"
@@ -294,14 +294,14 @@ export default function MasterMenuPage() {
           >
             <span>Categories</span>
             <span className={`text-xs font-mono-tabular px-2 py-0.5 rounded-md ${
-              activeTab === "categories" ? "bg-surface-raised text-theme border border-theme" : "text-muted"
+              activeTab === "categories" ? "bg-surface border border-theme text-theme" : "text-muted"
             }`}>
               {categories.length}
             </span>
           </button>
           <button
             onClick={() => handleTabChange("items")}
-            className={`px-4 py-3.5 text-sm font-medium transition-colors duration-150 cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
+            className={`px-4 py-3 text-sm font-medium transition-colors duration-150 cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
               activeTab === "items"
                 ? "border-primary text-theme"
                 : "border-transparent text-secondary hover:text-theme"
@@ -309,7 +309,7 @@ export default function MasterMenuPage() {
           >
             <span>Menu items</span>
             <span className={`text-xs font-mono-tabular px-2 py-0.5 rounded-md ${
-              activeTab === "items" ? "bg-surface-raised text-theme border border-theme" : "text-muted"
+              activeTab === "items" ? "bg-surface border border-theme text-theme" : "text-muted"
             }`}>
               {items.length}
             </span>
@@ -317,7 +317,7 @@ export default function MasterMenuPage() {
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="flex-none p-4 border-b border-theme flex flex-wrap items-center justify-between gap-3 bg-surface">
+        <div className="flex-none py-3 border-b border-theme-faded flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
             <div className="w-full sm:w-64">
               <SearchInput 
@@ -427,6 +427,7 @@ export default function MasterMenuPage() {
               />
               <Input 
                 label="Category Name" 
+                maxLength={100}
                 value={formData.name || ''} 
                 onChange={(e) => setFormData({...formData, name: e.target.value})} 
                 placeholder="e.g. Appetizers" 
@@ -434,6 +435,7 @@ export default function MasterMenuPage() {
               />
               <Input 
                 label="Description" 
+                maxLength={500}
                 value={formData.description || ''} 
                 onChange={(e) => setFormData({...formData, description: e.target.value})} 
                 placeholder="Short description" 
@@ -458,6 +460,7 @@ export default function MasterMenuPage() {
               />
               <Input 
                 label="Item Name" 
+                maxLength={100}
                 value={formData.name || ''} 
                 onChange={(e) => setFormData({...formData, name: e.target.value})} 
                 placeholder="e.g. Margherita Pizza" 
@@ -473,12 +476,13 @@ export default function MasterMenuPage() {
                   options={activeCategories.map(c => ({ value: c._id, label: c.name }))} 
                 />
               ) : (
-                <div className="bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-400 p-3 rounded-lg text-sm border border-amber-200 dark:border-amber-900 mt-2">
+                <div className="bg-amber-500/10 text-amber-700 p-3 rounded-lg text-sm border border-amber-500/20 mt-2">
                   You must create an active Category first before adding a Menu Item.
                 </div>
               )}
               <Input 
                 label="Description" 
+                maxLength={500}
                 value={formData.description || ''} 
                 onChange={(e) => setFormData({...formData, description: e.target.value})} 
                 placeholder="Short culinary description" 
@@ -494,7 +498,7 @@ export default function MasterMenuPage() {
               />
             </>
           )}
-          <div className="flex justify-end gap-2 mt-6">
+          <div className="flex justify-end gap-2 pt-4 border-t border-theme-faded">
             <Button variant="secondary" onClick={() => setIsModalOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} loading={isSaving}>Save</Button>
           </div>
@@ -508,7 +512,7 @@ function CategoriesTable({ categories, onEdit, onToggleStatus, hasActiveFilters 
   if (!categories.length) {
     return (
       <table className="w-full text-left border-collapse">
-        <thead className="bg-surface border-b border-theme sticky top-0 z-10">
+        <thead className="bg-theme border-b border-theme-faded sticky top-0 z-10">
           <tr>
             <th className="px-6 py-3 text-xs font-medium text-muted">Category</th>
             <th className="px-6 py-3 text-xs font-medium text-muted">Description</th>
@@ -529,7 +533,7 @@ function CategoriesTable({ categories, onEdit, onToggleStatus, hasActiveFilters 
 
   return (
     <table className="w-full text-left border-collapse">
-      <thead className="bg-surface border-b border-theme sticky top-0 z-10">
+      <thead className="bg-theme border-b border-theme-faded sticky top-0 z-10">
         <tr>
           <th className="px-6 py-3 text-xs font-medium text-muted">Category</th>
           <th className="px-6 py-3 text-xs font-medium text-muted">Description</th>
@@ -604,7 +608,7 @@ function ItemsTable({ items, onEdit, onToggleStatus, hasActiveFilters }) {
   if (!items.length) {
     return (
       <table className="w-full text-left border-collapse">
-        <thead className="bg-surface border-b border-theme sticky top-0 z-10">
+        <thead className="bg-theme border-b border-theme-faded sticky top-0 z-10">
           <tr>
             <th className="px-6 py-3 text-xs font-medium text-muted">Item</th>
             <th className="px-6 py-3 text-xs font-medium text-muted">Category</th>
@@ -626,7 +630,7 @@ function ItemsTable({ items, onEdit, onToggleStatus, hasActiveFilters }) {
 
   return (
     <table className="w-full text-left border-collapse">
-      <thead className="bg-surface border-b border-theme sticky top-0 z-10">
+      <thead className="bg-theme border-b border-theme-faded sticky top-0 z-10">
         <tr>
           <th className="px-6 py-3 text-xs font-medium text-muted">Item</th>
           <th className="px-6 py-3 text-xs font-medium text-muted">Category</th>

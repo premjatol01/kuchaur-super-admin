@@ -115,7 +115,7 @@ export default function ImageUploader({ value, onChange, label, hint }) {
             <div className="border border-theme rounded-xl p-4 bg-surface space-y-3">
               <div>
                 <label className="text-xs font-medium text-secondary block mb-1">Paste online image URL</label>
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
                   <div className="relative flex-1">
                     <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
                       <LinkIcon size={14} />
@@ -126,10 +126,10 @@ export default function ImageUploader({ value, onChange, label, hint }) {
                       onChange={(e) => { setUrlInput(e.target.value); setUrlError(""); }}
                       onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleApplyUrl(); } }}
                       placeholder="https://images.unsplash.com/... or https://..."
-                      className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-theme bg-surface text-theme placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full h-9 pl-9 pr-3 text-sm rounded-lg border border-theme bg-surface text-theme placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                     />
                   </div>
-                  <Button type="button" size="sm" onClick={handleApplyUrl}>
+                  <Button type="button" size="md" onClick={handleApplyUrl}>
                     Apply
                   </Button>
                 </div>

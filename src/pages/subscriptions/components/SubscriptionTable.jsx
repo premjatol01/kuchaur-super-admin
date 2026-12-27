@@ -94,7 +94,7 @@ export default function SubscriptionTable({
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-surface border-b border-theme sticky top-0 z-10">
+            <thead className="bg-theme border-b border-theme-faded sticky top-0 z-10">
               <tr>
                 <th className="px-5 py-3 text-left text-xs font-medium text-muted">Restaurant</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-muted">Package</th>
@@ -123,7 +123,7 @@ export default function SubscriptionTable({
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-surface border-b border-theme sticky top-0 z-10">
+          <thead className="bg-theme border-b border-theme-faded sticky top-0 z-10">
             <tr>
               <th className="px-5 py-3 text-left text-xs font-medium text-muted">Restaurant</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-muted">Package</th>

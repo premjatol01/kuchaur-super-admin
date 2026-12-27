@@ -83,20 +83,21 @@ export default function SearchFilters({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row gap-3">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
       {/* Search Input */}
       <div className="flex-1">
         <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
+          <Search size={15} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
           <input
             type="text"
             value={filters.search}
             onChange={(e) => onFilterChange("search", e.target.value)}
             placeholder="Search by name, admin, email, or phone..."
-            className="w-full pl-9 pr-8 py-2.5 rounded-lg border border-theme text-sm text-theme bg-surface focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
+            className="w-full h-9 pl-9 pr-8 rounded-lg border border-theme text-sm text-theme bg-surface focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
           />
           {filters.search && (
             <button
+              type="button"
               onClick={() => onFilterChange("search", "")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-theme cursor-pointer"
             >
@@ -110,26 +111,26 @@ export default function SearchFilters({
       <div className="flex items-center gap-2 relative" ref={drawerRef}>
         <Button 
           variant="secondary" 
-          size="sm" 
+          size="md" 
           onClick={() => setShowFilterDrawer(!showFilterDrawer)}
           className="relative"
         >
-          <SlidersHorizontal size={14} /> 
+          <SlidersHorizontal size={14} strokeWidth={1.5} /> 
           Filters 
           {hasActiveFilters && (
-            <span className="ml-1.5 w-2 h-2 rounded-full bg-primary" />
+            <span className="ml-1 w-2 h-2 rounded-full bg-primary" />
           )}
         </Button>
         
         {hasActiveFilters && (
-          <Button variant="ghost" size="sm" onClick={onResetFilters}>
+          <Button variant="ghost" size="md" onClick={onResetFilters}>
             <X size={14} /> Clear
           </Button>
         )}
 
         {onAdd && (
-          <Button size="sm" onClick={onAdd}>
-            <Plus size={14} /> Add Restaurant
+          <Button size="md" onClick={onAdd}>
+            <Plus size={14} strokeWidth={1.5} /> Add Restaurant
           </Button>
         )}
 

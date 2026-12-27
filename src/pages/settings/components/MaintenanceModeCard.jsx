@@ -37,6 +37,7 @@ export default function MaintenanceModeCard({ values, setValue, register, editin
       <TextField
         id="maintenanceMessage"
         label="Maintenance Notice Message"
+        maxLength={500}
         textarea
         editing={editing}
         placeholder="e.g. We are currently performing scheduled maintenance to improve our systems. KuchAur will be back shortly!"
