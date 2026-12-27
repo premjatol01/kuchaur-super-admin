@@ -1,29 +1,61 @@
 import { useState, useEffect, useMemo } from "react";
-import { toast } from "sonner";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
+import { packagesAPI } from "../../../api/packages";
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
 import Select from "../../../components/ui/Select";
 
-const renewDurationOptions = [
-  { value: "30", label: "30 Days (1 Month)" },
-  { value: "90", label: "90 Days (3 Months)" },
-  { value: "180", label: "180 Days (6 Months)" },
-  { value: "365", label: "365 Days (1 Year)" },
+const DEFAULT_RENEW_DURATIONS = [
+  { value: "90", label: "3 Months (90 Days)" },
+  { value: "180", label: "6 Months (180 Days)" },
+  { value: "365", label: "12 Months (1 Year)" },
 ];
 
 export default function RenewSubscriptionModal() {
   const { showRenewModal, closeRenewModal, renewSubscription, selectedSubscription } = useSubscriptionsStore();
   const [loading, setLoading] = useState(false);
-  const [duration, setDuration] = useState(30);
+  const [duration, setDuration] = useState(90);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [durationOptions, setDurationOptions] = useState(DEFAULT_RENEW_DURATIONS);
 
   useEffect(() => {
     if (showRenewModal) {
-      setDuration(30);
       setShowConfirm(false);
+      packagesAPI.getCatalog({ status: "active" })
+        .then((res) => {
+          const payload = res.data?.data || {};
+          const pkgs = Array.isArray(payload.packages) ? payload.packages : [];
+          const catalogDurations = Array.isArray(payload.durations) ? payload.durations : [];
+          const matchedPkg = pkgs.find(
+            (p) => p.name?.toLowerCase() === selectedSubscription?.packageName?.toLowerCase()
+          );
+
+          let opts = [];
+          if (matchedPkg?.pricing?.length > 0 && matchedPkg.price > 0) {
+            opts = matchedPkg.pricing.map((t) => ({
+              value: String(t.durationDays),
+              label: `${t.durationDisplay} — ₹${Number(t.price).toLocaleString("en-IN")}`,
+              displayLabel: t.durationDisplay,
+            }));
+          } else if (catalogDurations.length > 0) {
+            opts = catalogDurations.map((d) => ({
+              value: String(d.durationDays),
+              label: d.label,
+              displayLabel: d.label,
+            }));
+          } else {
+            opts = DEFAULT_RENEW_DURATIONS;
+          }
+
+          setDurationOptions(opts);
+          setDuration(Number(opts[0]?.value || 90));
+        })
+        .catch(() => {
+          setDurationOptions(DEFAULT_RENEW_DURATIONS);
+          setDuration(90);
+        });
     }
-  }, [showRenewModal]);
+  }, [showRenewModal, selectedSubscription?.packageName]);
 
   const currentEndDate = selectedSubscription?.endDate ? new Date(selectedSubscription.endDate) : new Date();
   const now = new Date();
@@ -45,12 +77,12 @@ export default function RenewSubscriptionModal() {
     
     setLoading(true);
     const subId = selectedSubscription._id || selectedSubscription.id;
-    const durOpt = renewDurationOptions.find(d => Number(d.value) === Number(duration));
+    const durOpt = durationOptions.find(d => Number(d.value) === Number(duration));
 
     const result = await renewSubscription(subId, {
       duration: Number(duration),
       durationDays: Number(duration),
-      durationDisplay: durOpt?.label || `${duration} Days`
+      durationDisplay: durOpt?.displayLabel || durOpt?.label || `${duration} Days`
     });
 
     setLoading(false);
@@ -127,7 +159,7 @@ export default function RenewSubscriptionModal() {
             label="Extension duration"
             value={String(duration)}
             onChange={(v) => setDuration(parseInt(v))}
-            options={renewDurationOptions}
+            options={durationOptions}
           />
           <div className="pt-2 text-sm flex justify-between items-center">
             <span className="text-secondary">Projected expiry date</span>

@@ -1,10 +1,19 @@
 import { useState, useRef } from "react";
-import { Eye, Power, Users, Layers } from "lucide-react";
+import { Eye, Pencil, Power, Users, Layers } from "lucide-react";
+
+const getTierShortLabel = (tier) => {
+  if (tier.durationDays === 30) return tier.price === 0 ? "Trial" : "1 mo";
+  if (tier.durationDays === 90 || tier.duration === "3_months") return "3 mos";
+  if (tier.durationDays === 180 || tier.duration === "6_months") return "6 mos";
+  if (tier.durationDays === 365 || tier.duration === "12_months") return "1 yr";
+  return `${tier.durationDays}d`;
+};
 
 export default function PackageTable({ 
   packages, 
   loading,
   onView,
+  onEdit,
   onToggleStatus,
 }) {
   const containerRef = useRef(null);
@@ -103,7 +112,7 @@ export default function PackageTable({
                             title={`${tier.durationDisplay} (${tier.durationDays} days): ₹${tier.price.toLocaleString()}`}
                           >
                             <span className="text-muted">
-                              {tier.durationDays === 30 ? (tier.price === 0 ? "Trial" : "1 mo") : tier.durationDays === 180 ? "6 mos" : "1 yr"}:
+                              {getTierShortLabel(tier)}:
                             </span>
                             <span>{tier.price === 0 ? "₹0" : `₹${tier.price.toLocaleString()}`}</span>
                             {tier.isPopular && (
@@ -148,6 +157,15 @@ export default function PackageTable({
                         <Eye size={14} strokeWidth={1.5} className="text-muted" />
                         <span>View</span>
                       </button>
+                      {onEdit && (
+                        <button
+                          onClick={() => onEdit(pkg)}
+                          className="p-1.5 text-secondary hover:text-theme hover:bg-surface-raised rounded-lg transition-colors duration-150 cursor-pointer"
+                          title="Edit package"
+                        >
+                          <Pencil size={14} strokeWidth={1.5} />
+                        </button>
+                      )}
                       <button
                         onClick={() => onToggleStatus(pkg)}
                         className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer ${

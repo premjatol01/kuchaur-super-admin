@@ -4,7 +4,7 @@ import { getFeatureById } from "../data/featureData";
 import Button from "../../../components/ui/Button";
 
 export default function PackageDetailsDrawer() {
-  const { showDetailsDrawer, selectedPackage, closeDetails, showConfirm } = usePackagesStore();
+  const { showDetailsDrawer, selectedPackage, closeDetails, showConfirm, openEditModal } = usePackagesStore();
 
   if (!showDetailsDrawer || !selectedPackage) return null;
 
@@ -149,8 +149,18 @@ export default function PackageDetailsDrawer() {
                 <p className="text-xs text-muted">Supported durations</p>
                 <p className="text-sm text-theme mt-0.5">
                   {selectedPackage.pricing
-                    ?.map((p) => (p.durationDays === 30 ? "1 Mo" : p.durationDays === 180 ? "6 Mos" : "1 Yr"))
-                    .join(", ") || "1 Month"}
+                    ?.map((p) =>
+                      p.durationDays === 30
+                        ? "1 Mo (Trial)"
+                        : p.durationDays === 90 || p.duration === "3_months"
+                        ? "3 Mos"
+                        : p.durationDays === 180 || p.duration === "6_months"
+                        ? "6 Mos"
+                        : p.durationDays === 365 || p.duration === "12_months"
+                        ? "1 Yr"
+                        : `${p.durationDays} Days`
+                    )
+                    .join(", ") || "3 Mos, 6 Mos, 1 Yr"}
                 </p>
               </div>
               <div>
@@ -201,12 +211,24 @@ export default function PackageDetailsDrawer() {
 
         {/* Footer Actions */}
         <div className="px-6 py-4 border-t border-theme-faded bg-surface flex items-center justify-between">
-          <Button
-            variant={selectedPackage.status === "active" ? "danger" : "primary"}
-            onClick={() => showConfirm("toggleStatus", selectedPackage)}
-          >
-            {selectedPackage.status === "active" ? "Deactivate package" : "Activate package"}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant={selectedPackage.status === "active" ? "danger" : "primary"}
+              onClick={() => showConfirm("toggleStatus", selectedPackage)}
+            >
+              {selectedPackage.status === "active" ? "Deactivate package" : "Activate package"}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                const pkg = selectedPackage;
+                closeDetails();
+                openEditModal(pkg);
+              }}
+            >
+              Edit package
+            </Button>
+          </div>
           <Button variant="secondary" onClick={() => closeDetails()}>
             Close
           </Button>

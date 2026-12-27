@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Check, Building2, User, CreditCard, X } from "lucide-react";
 import { useLeadsStore } from "../../../store/leadsStore";
-import { subscriptionPackages, useRestaurantsStore } from "../../../store/restaurantsStore";
+import { useRestaurantsStore } from "../../../store/restaurantsStore";
+import { packagesAPI } from "../../../api/packages";
 import { INDIAN_STATES } from "../../../constants/addressConstants";
 import Button from "../../../components/ui/Button";
 import Input from "../../../components/ui/Input";
@@ -69,11 +70,28 @@ export default function ConvertLeadModal() {
 
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const [packages, setPackages] = useState([]);
+  const [catalogDurations, setCatalogDurations] = useState([
+    { key: "3_months", durationDays: 90, label: "3 Months (90 Days)" },
+    { key: "6_months", durationDays: 180, label: "6 Months (180 Days)" },
+    { key: "12_months", durationDays: 365, label: "12 Months (1 Year)" },
+  ]);
   const { addRestaurant } = useRestaurantsStore();
 
   useEffect(() => {
     if (showConvertModal) {
       setErrors({});
+      packagesAPI.getCatalog({ status: "active" })
+        .then((res) => {
+          const payload = res.data?.data || {};
+          const pkgs = Array.isArray(payload) ? payload : (payload.packages || []);
+          const durations = Array.isArray(payload.durations) && payload.durations.length > 0
+            ? payload.durations
+            : null;
+          setPackages(pkgs);
+          if (durations) setCatalogDurations(durations);
+        })
+        .catch(() => {});
     }
   }, [showConvertModal, selectedLead?.id]);
 
@@ -204,11 +222,22 @@ export default function ConvertLeadModal() {
         phone: cleanPhone
       }));
       
+      const selectedPkg = packages.find(p => p.name === convertData.package);
+      const durDays = Number(convertData.subscriptionDuration) || 90;
+      const selectedTier = selectedPkg?.pricing?.find(t => Number(t.durationDays) === durDays) || selectedPkg?.pricing?.[0];
+      const finalDurationDays = Number(selectedTier?.durationDays || durDays);
+      const startDateStr = new Date().toISOString().split('T')[0];
+
       submitData.append('subscription', JSON.stringify({
-        package: convertData.package, 
+        packageId: selectedPkg?._id,
+        package: selectedPkg?.name || convertData.package, 
+        packageName: selectedPkg?.name || convertData.package,
+        duration: finalDurationDays,
+        durationDisplay: selectedTier?.durationDisplay || `${finalDurationDays} Days`,
+        price: Number(selectedTier?.price ?? selectedPkg?.price ?? 0),
         status: "active", 
-        startDate: new Date().toISOString().split('T')[0], 
-        endDate: calculateEndDate(new Date().toISOString().split('T')[0], convertData.subscriptionDuration) 
+        startDate: startDateStr, 
+        endDate: calculateEndDate(startDateStr, finalDurationDays) 
       }));
 
       // Create the restaurant in the backend
@@ -224,7 +253,19 @@ export default function ConvertLeadModal() {
     }
   };
 
-  const selectedPackage = subscriptionPackages.find(p => p.label === convertData.package);
+  const selectedPackage = packages.find(p => p.name === convertData.package || p.label === convertData.package);
+  const selectedTier = selectedPackage?.pricing?.find(
+    t => Number(t.durationDays) === Number(convertData.subscriptionDuration)
+  ) || selectedPackage?.pricing?.[0];
+  const packageDurationOptions = (selectedPackage?.pricing && selectedPackage.pricing.length > 0)
+    ? selectedPackage.pricing.map(t => ({
+        value: String(t.durationDays),
+        label: t.price === 0 ? t.durationDisplay : `${t.durationDisplay} — ₹${Number(t.price).toLocaleString("en-IN")}`,
+      }))
+    : catalogDurations.map(d => ({
+        value: String(d.durationDays),
+        label: d.label,
+      }));
   const stateOptions = convertData.state &&
     !INDIAN_STATES.some((s) => s.value.toLowerCase() === convertData.state.toLowerCase())
       ? [{ value: convertData.state, label: convertData.state }, ...INDIAN_STATES]
@@ -443,31 +484,44 @@ export default function ConvertLeadModal() {
                   <CreditCard size={16} /> Select Subscription Package
                 </h4>
                 <div className="divide-y divide-theme-faded border-y border-theme-faded">
-                  {subscriptionPackages.map((pkg) => (
-                    <label
-                      key={pkg.label}
-                      className={`flex items-center justify-between py-3 px-2 cursor-pointer transition-colors ${
-                        convertData.package === pkg.label
-                          ? "bg-primary-light/10"
-                          : "hover:bg-theme/60"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="radio"
-                          name="package"
-                          checked={convertData.package === pkg.label}
-                          onChange={() => updateField({ package: pkg.label })}
-                          className="w-4 h-4 text-primary border-theme"
-                        />
-                        <div>
-                          <p className="font-medium text-theme">{pkg.label}</p>
-                          <p className="text-sm text-secondary">{pkg.duration} days • All features included</p>
+                  {packages.map((pkg) => {
+                    const baseTier = pkg.pricing?.[0];
+                    const displayPrice = baseTier ? baseTier.price : (pkg.price ?? 0);
+                    return (
+                      <label
+                        key={pkg._id || pkg.name}
+                        className={`flex items-center justify-between py-3 px-2 cursor-pointer transition-colors ${
+                          convertData.package === pkg.name
+                            ? "bg-primary-light/10"
+                            : "hover:bg-theme/60"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="radio"
+                            name="package"
+                            checked={convertData.package === pkg.name}
+                            onChange={() =>
+                              updateField({
+                                package: pkg.name,
+                                subscriptionDuration: String(baseTier?.durationDays || catalogDurations[0]?.durationDays || 90),
+                              })
+                            }
+                            className="w-4 h-4 text-primary border-theme"
+                          />
+                          <div>
+                            <p className="font-medium text-theme">{pkg.name}</p>
+                            <p className="text-sm text-secondary">
+                              Up to {pkg.maxTables || 15} tables · {pkg.features?.length || 0} modules
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                      <p className="font-semibold text-theme">₹{pkg.price}</p>
-                    </label>
-                  ))}
+                        <p className="font-semibold text-theme font-mono-tabular">
+                          {displayPrice === 0 ? "Free" : `₹${Number(displayPrice).toLocaleString("en-IN")}`}
+                        </p>
+                      </label>
+                    );
+                  })}
                 </div>
                 {errors.package && (
                   <p className="text-xs text-red-500 mt-1.5">{errors.package}</p>
@@ -477,14 +531,9 @@ export default function ConvertLeadModal() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-theme-faded">
                 <Select 
                   label="Duration"
-                  value={convertData.subscriptionDuration}
+                  value={String(convertData.subscriptionDuration || packageDurationOptions[0]?.value || "90")}
                   onChange={(v) => updateField({ subscriptionDuration: v })}
-                  options={[
-                    { value: "30", label: "30 days" },
-                    { value: "90", label: "90 days" },
-                    { value: "180", label: "180 days" },
-                    { value: "365", label: "1 year" },
-                  ]}
+                  options={packageDurationOptions}
                 />
                 <Select 
                   label="Status"
@@ -534,11 +583,17 @@ export default function ConvertLeadModal() {
                 )}
                 <div className="py-2.5 flex justify-between">
                   <span className="text-secondary">Package</span>
-                  <span className="text-theme font-medium">{selectedPackage?.label || convertData.package}</span>
+                  <span className="text-theme font-medium">{selectedPackage?.name || convertData.package}</span>
                 </div>
                 <div className="py-2.5 flex justify-between">
                   <span className="text-secondary">Duration</span>
-                  <span className="text-theme">{convertData.subscriptionDuration} days</span>
+                  <span className="text-theme">{selectedTier?.durationDisplay || `${convertData.subscriptionDuration} days`}</span>
+                </div>
+                <div className="py-2.5 flex justify-between">
+                  <span className="text-secondary">Price</span>
+                  <span className="text-theme font-medium font-mono-tabular">
+                    {Number(selectedTier?.price || 0) === 0 ? "Free" : `₹${Number(selectedTier?.price || 0).toLocaleString("en-IN")}`}
+                  </span>
                 </div>
                 <div className="py-2.5 flex justify-between">
                   <span className="text-secondary">Status</span>

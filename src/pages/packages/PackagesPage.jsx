@@ -4,11 +4,13 @@ import PackageFilters from "./components/PackageFilters";
 import PackageTable from "./components/PackageTable";
 import Pagination from "../restaurants/components/Pagination";
 import PackageDetailsDrawer from "./modals/PackageDetailsDrawer";
+import AddEditPackageModal from "./modals/AddEditPackageModal";
 import ConfirmModal from "./modals/ConfirmModal";
 
 export default function PackagesPage() {
   const {
     packages,
+    durations,
     loading,
     filters,
     setFilter,
@@ -18,6 +20,7 @@ export default function PackagesPage() {
     setPage,
     setLimit,
     openDetails,
+    openEditModal,
     showConfirm,
     getFilteredPackages,
     fetchPackages,
@@ -60,6 +63,7 @@ export default function PackagesPage() {
           onApplyFilters={setFilters}
           onResetFilters={handleResetFilters}
           packageCount={filteredPackages.length}
+          durations={durations}
         />
       </div>
 
@@ -69,6 +73,7 @@ export default function PackagesPage() {
           packages={paginatedPackages}
           loading={loading}
           onView={handleViewDetails}
+          onEdit={openEditModal}
           onToggleStatus={handleToggleStatus}
         />
 
@@ -84,6 +89,7 @@ export default function PackagesPage() {
 
       {/* Modals & Drawers */}
       <PackageDetailsDrawer />
+      <AddEditPackageModal />
       <ConfirmModal />
     </div>
   );

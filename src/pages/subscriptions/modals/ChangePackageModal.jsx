@@ -17,9 +17,10 @@ export default function ChangePackageModal() {
 
   useEffect(() => {
     if (showChangePackageModal) {
-      packagesAPI.getPackages({ status: 'active' })
+      packagesAPI.getCatalog({ status: 'active' })
         .then(res => {
-          const pkgs = res.data?.data || res.data || [];
+          const payload = res.data?.data || {};
+          const pkgs = Array.isArray(payload) ? payload : (payload.packages || []);
           setPackages(pkgs);
           const firstOther = pkgs.find(p => p.name !== selectedSubscription?.packageName);
           if (firstOther) {

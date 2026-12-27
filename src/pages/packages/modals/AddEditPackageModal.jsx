@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { usePackagesStore } from "../../../store/packagesStore";
 import { packageFeatureGroups } from "../data/featureData";
-import { durationOptions } from "../data/packageData";
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
 import Input from "../../../components/ui/Input";
@@ -12,14 +11,14 @@ import Select from "../../../components/ui/Select";
 const getInitialFormData = (pkg = null) => ({
   name: pkg?.name || "",
   description: pkg?.description || "",
-  duration: pkg?.duration || "30_days",
-  features: pkg?.features || [],
+  maxTables: pkg?.maxTables ?? 15,
+  pricing: Array.isArray(pkg?.pricing) ? pkg.pricing.map((t) => ({ ...t })) : [],
+  features: Array.isArray(pkg?.features) ? [...pkg.features] : [],
   status: pkg?.status || "active",
 });
 
 export default function AddEditPackageModal() {
-  const { showAddModal, closeAddModal, addPackage, updatePackage, editingPackage } = usePackagesStore();
-  const isEdit = !!editingPackage;
+  const { showAddModal, closeAddModal, updatePackage, editingPackage } = usePackagesStore();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState(getInitialFormData());
 
@@ -29,26 +28,36 @@ export default function AddEditPackageModal() {
     }
   }, [showAddModal, editingPackage]);
 
-  const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
+  const handleChange = (field, value) => setFormData((prev) => ({ ...prev, [field]: value }));
 
-  const handleFeatureToggle = (featureId) => {
-    setFormData(prev => ({
+  const handleTierPriceChange = (index, rawValue) => {
+    const clean = Number(String(rawValue).replace(/\D/g, "")) || 0;
+    setFormData((prev) => ({
       ...prev,
-      features: prev.features.includes(featureId)
-        ? prev.features.filter(f => f !== featureId)
-        : [...prev.features, featureId]
+      pricing: prev.pricing.map((tier, i) => (i === index ? { ...tier, price: clean } : tier)),
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleFeatureToggle = (featureId) => {
+    setFormData((prev) => ({
+      ...prev,
+      features: prev.features.includes(featureId)
+        ? prev.features.filter((f) => f !== featureId)
+        : [...prev.features, featureId],
+    }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (!formData.name.trim()) {
-      toast.error("Package name is required");
-      return;
-    }
+    if (!editingPackage) return;
+
     if (!formData.description.trim()) {
       toast.error("Description is required");
+      return;
+    }
+    const maxTablesNum = Number(formData.maxTables);
+    if (!maxTablesNum || maxTablesNum < 1) {
+      toast.error("Maximum tables must be at least 1");
       return;
     }
     if (formData.features.length === 0) {
@@ -57,52 +66,57 @@ export default function AddEditPackageModal() {
     }
 
     setLoading(true);
-    
-    setTimeout(() => {
-      const pkgData = {
-        name: formData.name,
-        description: formData.description,
-        duration: formData.duration,
+    try {
+      const targetId = editingPackage._id || editingPackage.id;
+      await updatePackage(targetId, {
+        description: formData.description.trim(),
+        maxTables: maxTablesNum,
+        pricing: formData.pricing,
         features: formData.features,
         status: formData.status,
-      };
-      
-      if (isEdit) {
-        updatePackage(editingPackage.id, pkgData);
-        toast.success("Package updated successfully");
-      } else {
-        addPackage(pkgData);
-        toast.success("Package created successfully");
-      }
+      });
+      toast.success("Package updated successfully");
+      closeAddModal();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err.message || "Failed to update package");
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
-  if (!showAddModal) return null;
+  if (!showAddModal || !editingPackage) return null;
 
   return (
-    <Modal isOpen={showAddModal} onClose={closeAddModal} title={isEdit ? "Edit package" : "Add package"} size="lg">
+    <Modal isOpen={showAddModal} onClose={closeAddModal} title={`Edit ${formData.name}`} size="lg">
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-4">
           <div>
-            <h3 className="text-sm font-semibold text-theme">Package information</h3>
-            <p className="text-xs text-secondary mt-0.5">Basic details about the subscription package</p>
+            <h3 className="text-sm font-semibold text-theme">Package configuration</h3>
+            <p className="text-xs text-secondary mt-0.5">
+              Update table capacity, status, and module description for this static tier
+            </p>
           </div>
-          <Input
-            label="Package name"
-            required
-            maxLength={100}
-            value={formData.name}
-            onChange={(e) => handleChange("name", e.target.value)}
-            placeholder="e.g., Basic, Standard, Premium"
-          />
-          <Select
-            label="Duration"
-            required
-            value={formData.duration}
-            onChange={(v) => handleChange("duration", v)}
-            options={durationOptions.map(d => ({ value: d.value, label: d.label }))}
-          />
+          <Input label="Package name" value={formData.name} disabled />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input
+              label="Max table capacity"
+              type="number"
+              min={1}
+              max={10000}
+              required
+              value={formData.maxTables}
+              onChange={(e) => handleChange("maxTables", e.target.value)}
+            />
+            <Select
+              label="Package status"
+              value={formData.status}
+              onChange={(v) => handleChange("status", v)}
+              options={[
+                { value: "active", label: "Active" },
+                { value: "inactive", label: "Inactive" },
+              ]}
+            />
+          </div>
           <Textarea
             label="Description"
             required
@@ -112,20 +126,35 @@ export default function AddEditPackageModal() {
             placeholder="Describe what this package includes"
             rows={3}
           />
-          <Select
-            label="Package status"
-            value={formData.status}
-            onChange={(v) => handleChange("status", v)}
-            options={[
-              { value: "active", label: "Active" },
-              { value: "inactive", label: "Inactive" },
-            ]}
-          />
         </div>
+
+        {formData.pricing.length > 0 && (
+          <div className="pt-5 border-t border-theme-faded space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold text-theme">Duration pricing (₹)</h3>
+              <p className="text-xs text-secondary mt-0.5">
+                Configure prices for supported durations (3, 6, and 12 months)
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {formData.pricing.map((tier, idx) => (
+                <Input
+                  key={tier.duration}
+                  label={tier.durationDisplay}
+                  type="number"
+                  min={0}
+                  disabled={tier.duration === "free_trial"}
+                  value={tier.price}
+                  onChange={(e) => handleTierPriceChange(idx, e.target.value)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="pt-5 border-t border-theme-faded space-y-4">
           <div>
-            <h3 className="text-sm font-semibold text-theme">Features</h3>
+            <h3 className="text-sm font-semibold text-theme">Included modules</h3>
             <p className="text-xs text-secondary mt-0.5">
               Select modules included in this package ({formData.features.length} selected)
             </p>
@@ -159,9 +188,11 @@ export default function AddEditPackageModal() {
         </div>
 
         <div className="flex justify-end gap-3 pt-4 border-t border-theme-faded">
-          <Button type="button" variant="secondary" onClick={closeAddModal}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={closeAddModal}>
+            Cancel
+          </Button>
           <Button type="submit" loading={loading}>
-            {isEdit ? "Update package" : "Create package"}
+            Save changes
           </Button>
         </div>
       </form>

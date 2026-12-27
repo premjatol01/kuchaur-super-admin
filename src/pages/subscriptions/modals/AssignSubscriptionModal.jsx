@@ -10,6 +10,12 @@ import Input from "../../../components/ui/Input";
 import Select from "../../../components/ui/Select";
 import { CheckCircle } from "lucide-react";
 
+const DEFAULT_DURATIONS = [
+  { key: "3_months", durationDays: 90, label: "3 Months (90 Days)" },
+  { key: "6_months", durationDays: 180, label: "6 Months (180 Days)" },
+  { key: "12_months", durationDays: 365, label: "12 Months (1 Year)" },
+];
+
 const getInitialFormData = () => ({
   restaurantId: "",
   restaurantName: "",
@@ -17,8 +23,8 @@ const getInitialFormData = () => ({
   adminEmail: "",
   packageId: "",
   packageName: "",
-  duration: 30,
-  durationDisplay: "1 Month (30 Days)",
+  duration: 90,
+  durationDisplay: "3 Months (90 Days)",
   price: 0,
   startDate: new Date().toISOString().split('T')[0],
 });
@@ -30,6 +36,7 @@ export default function AssignSubscriptionModal() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [restaurants, setRestaurants] = useState([]);
   const [packages, setPackages] = useState([]);
+  const [catalogDurations, setCatalogDurations] = useState(DEFAULT_DURATIONS);
 
   useEffect(() => {
     if (showAssignModal) {
@@ -41,21 +48,26 @@ export default function AssignSubscriptionModal() {
         .then(res => setRestaurants(res.data?.data || res.data || []))
         .catch(() => {});
 
-      // Load real packages
-      packagesAPI.getPackages({ status: 'active' })
+      // Load canonical packages and durations from shared catalog API
+      packagesAPI.getCatalog({ status: 'active' })
         .then(res => {
-          const pkgs = res.data?.data || res.data || [];
+          const payload = res.data?.data || {};
+          const pkgs = Array.isArray(payload) ? payload : (payload.packages || []);
+          const durations = Array.isArray(payload.durations) && payload.durations.length > 0
+            ? payload.durations
+            : DEFAULT_DURATIONS;
           setPackages(pkgs);
-          if (pkgs.length > 0 && !formData.packageName) {
+          setCatalogDurations(durations);
+          if (pkgs.length > 0) {
             const first = pkgs[0];
             const firstTier = first.pricing?.[0];
             setFormData(prev => ({
               ...prev,
               packageId: first._id,
               packageName: first.name,
-              duration: firstTier?.durationDays || 30,
-              durationDisplay: firstTier?.durationDisplay || "1 Month (30 Days)",
-              price: firstTier?.price || first.price || 0
+              duration: firstTier?.durationDays || durations[0]?.durationDays || 90,
+              durationDisplay: firstTier?.durationDisplay || durations[0]?.label || "3 Months (90 Days)",
+              price: firstTier?.price ?? first.price ?? 0
             }));
           }
         })
@@ -84,20 +96,21 @@ export default function AssignSubscriptionModal() {
       ...prev,
       packageId: pkg?._id || "",
       packageName: pName,
-      duration: firstTier?.durationDays || 30,
-      durationDisplay: firstTier?.durationDisplay || "1 Month (30 Days)",
-      price: firstTier?.price || pkg?.price || 0
+      duration: firstTier?.durationDays || catalogDurations[0]?.durationDays || 90,
+      durationDisplay: firstTier?.durationDisplay || catalogDurations[0]?.label || "3 Months (90 Days)",
+      price: firstTier?.price ?? pkg?.price ?? 0
     }));
   };
 
   const handleDurationChange = (durVal) => {
     const days = Number(durVal);
     const tier = selectedPackage?.pricing?.find(p => p.durationDays === days);
+    const durMeta = catalogDurations.find(d => d.durationDays === days);
     setFormData(prev => ({
       ...prev,
       duration: days,
-      durationDisplay: tier?.durationDisplay || `${days} Days`,
-      price: tier?.price || prev.price
+      durationDisplay: tier?.durationDisplay || durMeta?.label || `${days} Days`,
+      price: tier?.price ?? prev.price
     }));
   };
 
@@ -156,11 +169,10 @@ export default function AssignSubscriptionModal() {
         value: String(item.durationDays),
         label: `${item.durationDisplay} — ₹${item.price.toLocaleString()}${item.isPopular ? ' ★ (Best Value)' : ''}`
       }))
-    : [
-        { value: "30", label: "1 Month (30 Days)" },
-        { value: "180", label: "6 Months (180 Days)" },
-        { value: "365", label: "12 Months / 1 Year" }
-      ];
+    : catalogDurations.map(d => ({
+        value: String(d.durationDays),
+        label: d.label
+      }));
 
   if (showConfirm) {
     return (

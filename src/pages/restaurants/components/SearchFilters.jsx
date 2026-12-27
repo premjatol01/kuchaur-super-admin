@@ -3,6 +3,7 @@ import { Search, X, SlidersHorizontal, Plus } from "lucide-react";
 import Button from "../../../components/ui/Button";
 import Select from "../../../components/ui/Select";
 import Input from "../../../components/ui/Input";
+import { packagesAPI } from "../../../api/packages";
 
 export default function SearchFilters({ 
   filters, 
@@ -14,6 +15,21 @@ export default function SearchFilters({
 }) {
   const [showFilterDrawer, setShowFilterDrawer] = useState(false);
   const drawerRef = useRef(null);
+  const [packageOptions, setPackageOptions] = useState([]);
+
+  useEffect(() => {
+    let mounted = true;
+    packagesAPI.getCatalog()
+      .then((res) => {
+        const payload = res?.data?.data || {};
+        const pkgs = Array.isArray(payload) ? payload : (payload.packages || []);
+        if (mounted && pkgs.length > 0) {
+          setPackageOptions(pkgs.map((p) => ({ value: p.name, label: p.name })));
+        }
+      })
+      .catch(() => {});
+    return () => { mounted = false; };
+  }, []);
 
   // Draft filters state inside drawer
   const [draftFilters, setDraftFilters] = useState({
@@ -178,11 +194,7 @@ export default function SearchFilters({
                   label="Package" 
                   value={draftFilters.package} 
                   onChange={(v) => handleDraftChange("package", v)} 
-                  options={[
-                    { value: "basic", label: "Basic" },
-                    { value: "standard", label: "Standard" },
-                    { value: "premium", label: "Premium" },
-                  ]} 
+                  options={packageOptions} 
                   placeholder="All Packages" 
                 />
                 

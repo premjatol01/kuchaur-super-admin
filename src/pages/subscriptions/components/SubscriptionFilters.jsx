@@ -2,9 +2,14 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { Search, X, SlidersHorizontal, Plus } from "lucide-react";
 import Button from "../../../components/ui/Button";
 import Select from "../../../components/ui/Select";
-import { getAllPackages } from "../data/packageHelper";
-import { durationOptions } from "../data/subscriptionData";
 import { packagesAPI } from "../../../api/packages";
+
+const DEFAULT_DURATION_FILTERS = [
+  { value: "30", label: "1 Month Free Trial (30 Days)" },
+  { value: "90", label: "3 Months (90 Days)" },
+  { value: "180", label: "6 Months (180 Days)" },
+  { value: "365", label: "12 Months (1 Year)" },
+];
 
 export default function SubscriptionFilters({ 
   filters, 
@@ -16,8 +21,8 @@ export default function SubscriptionFilters({
 }) {
   const [showFilterDrawer, setShowFilterDrawer] = useState(false);
   const drawerRef = useRef(null);
-  const staticPackages = getAllPackages();
   const [packageOptions, setPackageOptions] = useState([]);
+  const [durationFilterOptions, setDurationFilterOptions] = useState(DEFAULT_DURATION_FILTERS);
 
   // Local draft state for drawer filters
   const [draftFilters, setDraftFilters] = useState({
@@ -28,22 +33,31 @@ export default function SubscriptionFilters({
 
   useEffect(() => {
     let mounted = true;
-    packagesAPI.getPackages()
+    packagesAPI.getCatalog()
       .then(res => {
-        const data = res?.data?.data || res?.data?.packages || res?.data || [];
-        if (mounted && Array.isArray(data) && data.length > 0) {
-          setPackageOptions(data.map(p => ({ value: p.name, label: p.name })));
+        const payload = res?.data?.data || {};
+        const pkgs = Array.isArray(payload) ? payload : (payload.packages || []);
+        const durations = Array.isArray(payload.durations) ? payload.durations : [];
+        const trialDur = payload.trialDuration;
+        if (!mounted) return;
+
+        if (pkgs.length > 0) {
+          setPackageOptions(pkgs.map(p => ({ value: p.name, label: p.name })));
+        }
+        if (durations.length > 0) {
+          const mapped = [];
+          if (trialDur) mapped.push({ value: String(trialDur.durationDays), label: trialDur.label });
+          durations.forEach(d => mapped.push({ value: String(d.durationDays), label: d.label }));
+          setDurationFilterOptions(mapped);
         }
       })
       .catch(err => {
-        console.warn("Failed to load packages for filters:", err);
+        console.warn("Failed to load packages catalog for filters:", err);
       });
     return () => { mounted = false; };
   }, []);
 
-  const effectivePackages = packageOptions.length > 0 
-    ? packageOptions 
-    : staticPackages.map(p => ({ value: p.name, label: p.name }));
+  const effectivePackages = packageOptions;
 
   const hasActiveFilters = useMemo(() => {
     return Object.values(filters).some(v => v && v !== "");
@@ -186,7 +200,7 @@ export default function SubscriptionFilters({
                   label="Duration" 
                   value={draftFilters.duration} 
                   onChange={(v) => handleDraftChange("duration", v)} 
-                  options={durationOptions}
+                  options={durationFilterOptions}
                   placeholder="All Durations" 
                 />
               </div>

@@ -8,7 +8,8 @@ export default function PackageFilters({
   onFilterChange, 
   onApplyFilters,
   onResetFilters, 
-  packageCount 
+  packageCount,
+  durations = []
 }) {
   const [showFilterDrawer, setShowFilterDrawer] = useState(false);
   const drawerRef = useRef(null);
@@ -147,9 +148,14 @@ export default function PackageFilters({
                   value={draftFilters.duration} 
                   onChange={(v) => handleDraftChange("duration", v)} 
                   options={[
-                    { value: "1_month", label: "1 Month (30 Days)" },
-                    { value: "6_months", label: "6 Months (180 Days)" },
-                    { value: "12_months", label: "12 Months / 1 Year" },
+                    { value: "free_trial", label: "1 Month Free Trial (30 Days)" },
+                    ...(durations.length > 0
+                      ? durations.map((d) => ({ value: d.key, label: d.label }))
+                      : [
+                          { value: "3_months", label: "3 Months (90 Days)" },
+                          { value: "6_months", label: "6 Months (180 Days)" },
+                          { value: "12_months", label: "12 Months (1 Year)" },
+                        ]),
                   ]} 
                   placeholder="All Durations" 
                 />
