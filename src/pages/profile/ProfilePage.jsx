@@ -9,9 +9,6 @@ import {
   EyeOff,
   Save,
   RotateCcw,
-  CheckCircle2,
-  Sparkles,
-  Crown,
   Calendar,
 } from "lucide-react";
 import SelectReact from "react-select";
@@ -278,10 +275,10 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto space-y-6 pb-12 pt-2 animate-pulse">
-        <div className="h-44 bg-surface rounded-2xl border border-theme p-6" />
-        <div className="h-10 bg-surface rounded-xl border border-theme w-64" />
-        <div className="h-96 bg-surface rounded-xl border border-theme" />
+      <div className="max-w-4xl mx-auto space-y-6 pb-12 pt-2">
+        <div className="h-36 bg-surface rounded-2xl border border-theme p-6 opacity-60" />
+        <div className="h-10 bg-surface rounded-xl border border-theme w-64 opacity-60" />
+        <div className="h-80 bg-surface rounded-2xl border border-theme opacity-60" />
       </div>
     );
   }
@@ -295,46 +292,41 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12 pt-2">
-      {/* Overview Card */}
-      <div className="bg-surface rounded-2xl border border-theme p-6 relative overflow-hidden shadow-sm">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative">
+      {/* Overview Card (Clean hairline surface, zero orbs/gradients) */}
+      <div className="bg-surface rounded-2xl border border-theme p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-[var(--color-primary-hover,#e03131)] text-white font-bold text-2xl flex items-center justify-center shadow-md flex-shrink-0">
+            <div className="w-14 h-14 rounded-xl bg-[#171614] text-[#efe9de] font-medium text-lg flex items-center justify-center shrink-0">
               {initials}
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-xl font-bold text-theme">
+                <h2 className="text-lg font-medium text-theme">
                   {accountData?.name || "Super Admin"}
                 </h2>
-                <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
-                  <ShieldCheck size={12} />
-                  Super Administrator
+                <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-secondary font-medium">
+                  <ShieldCheck size={12} strokeWidth={1.5} className="text-primary" />
+                  Super administrator
                 </span>
-                <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 font-semibold">
-                  <Crown size={12} />
-                  Master Access
-                </span>
-                <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span className="inline-flex items-center gap-1.5 text-xs text-secondary font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
                   Active
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-secondary mt-2">
                 <span className="flex items-center gap-1.5">
-                  <Mail size={13} className="text-primary" />
+                  <Mail size={13} strokeWidth={1.5} className="text-muted" />
                   {accountData?.email || "N/A"}
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <Phone size={13} className="text-primary" />
+                <span className="flex items-center gap-1.5 font-mono-tabular">
+                  <Phone size={13} strokeWidth={1.5} className="text-muted" />
                   {accountData?.phone || accountData?.mobile ? `+91 ${accountData.phone || accountData.mobile}` : "Not provided"}
                 </span>
                 {accountData?.createdAt && (
-                  <span className="flex items-center gap-1.5">
-                    <Calendar size={13} className="text-primary" />
-                    Member since {new Date(accountData.createdAt).toLocaleDateString()}
+                  <span className="flex items-center gap-1.5 font-mono-tabular">
+                    <Calendar size={13} strokeWidth={1.5} className="text-muted" />
+                    Joined {new Date(accountData.createdAt).toLocaleDateString()}
                   </span>
                 )}
               </div>
@@ -342,37 +334,39 @@ export default function ProfilePage() {
           </div>
 
           <div className="flex sm:flex-col items-start sm:items-end justify-between border-t sm:border-t-0 pt-3 sm:pt-0 border-theme">
-            <span className="text-[11px] text-secondary">Control Level</span>
-            <span className="text-xs font-semibold text-theme px-2 py-0.5 rounded bg-primary-light/40 border border-theme">
-              Global Platform Oversight
+            <span className="text-xs text-muted">Access level</span>
+            <span className="text-xs font-medium text-theme mt-0.5">
+              Global platform oversight
             </span>
           </div>
         </div>
       </div>
 
       {/* Tabs Switcher */}
-      <div className="flex items-center gap-2 border-b border-theme pb-2">
+      <div className="inline-flex items-center gap-1 bg-surface-raised p-1 rounded-xl border border-theme">
         <button
+          type="button"
           onClick={() => setActiveTab("details")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
             activeTab === "details"
-              ? "bg-primary text-white shadow-sm"
-              : "text-secondary hover:text-theme hover:bg-primary-light/20"
+              ? "bg-surface text-theme shadow-xs"
+              : "text-secondary hover:text-theme"
           }`}
         >
-          <User size={16} />
-          Profile & Address
+          <User size={14} strokeWidth={1.5} className={activeTab === "details" ? "text-primary" : "text-muted"} />
+          <span>Profile and address</span>
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab("security")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
             activeTab === "security"
-              ? "bg-primary text-white shadow-sm"
-              : "text-secondary hover:text-theme hover:bg-primary-light/20"
+              ? "bg-surface text-theme shadow-xs"
+              : "text-secondary hover:text-theme"
           }`}
         >
-          <KeyRound size={16} />
-          Security & Password
+          <KeyRound size={14} strokeWidth={1.5} className={activeTab === "security" ? "text-primary" : "text-muted"} />
+          <span>Security and password</span>
         </button>
       </div>
 

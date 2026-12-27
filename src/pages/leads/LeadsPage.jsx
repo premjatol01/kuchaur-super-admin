@@ -67,7 +67,7 @@ export default function LeadsPage() {
   }, [filteredLeads]);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-7rem)] overflow-hidden">
+    <div className="flex flex-col min-h-[calc(100vh-8rem)] lg:h-[calc(100vh-8rem)] overflow-hidden">
       {/* Search & Filters */}
       <div className="flex-none mb-4">
         <LeadFilters
@@ -81,8 +81,8 @@ export default function LeadsPage() {
         />
       </div>
 
-      {/* Main Kanban Board Container (occupies 100% of rest area) */}
-      <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-xl p-4 overflow-hidden shadow-sm">
+      {/* Main Kanban Board Container */}
+      <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-2xl p-4 overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <LeadKanbanBoard
           leads={filteredLeads}
           onView={handleViewDetails}

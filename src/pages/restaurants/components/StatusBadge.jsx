@@ -1,29 +1,22 @@
-export default function StatusBadge({ status, type = "restaurant" }) {
-  const styles = {
-    active: "bg-green-100 text-green-700",
-    inactive: "bg-gray-100 text-gray-500",
-    expired: "bg-red-100 text-red-700",
-    pending: "bg-yellow-100 text-yellow-700",
+export default function StatusBadge({ status }) {
+  const labels = {
+    active: "Active",
+    inactive: "Inactive",
+    expired: "Expired",
+    pending: "Pending",
   };
-  
-  const labels = { 
-    active: "Active", 
-    inactive: "Inactive", 
-    expired: "Expired", 
-    pending: "Pending" 
-  };
-  
+
   const dotColors = {
-    active: "bg-green-500",
-    inactive: "bg-gray-400",
-    expired: "bg-red-500",
-    pending: "bg-yellow-500",
+    active: "bg-[#16a34a]",
+    inactive: "bg-[#7b7266]",
+    expired: "bg-[#dc2626]",
+    pending: "bg-amber-500",
   };
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${styles[status] || styles.inactive}`}>
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme">
       <span className={`w-1.5 h-1.5 rounded-full ${dotColors[status] || dotColors.inactive}`} />
-      {labels[status] || status}
+      <span>{labels[status] || status || "Unknown"}</span>
     </span>
   );
 }

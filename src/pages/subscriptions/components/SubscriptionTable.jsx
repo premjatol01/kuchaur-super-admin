@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { MoreHorizontal, Eye, RefreshCw, Package, X, CheckCircle, Clock, XCircle, ShieldCheck, Zap } from "lucide-react";
+import { MoreHorizontal, Eye, RefreshCw, Package, X, ShieldCheck } from "lucide-react";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
 
 export default function SubscriptionTable({ 
@@ -83,8 +83,8 @@ export default function SubscriptionTable({
   if (loading) {
     return (
       <div className="flex-1 min-h-0 flex flex-col items-center justify-center p-12 text-center">
-        <div className="inline-block w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm text-secondary">Loading subscriptions...</p>
+        <div className="inline-block w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mb-3" />
+        <p className="text-sm text-secondary">Loading subscriptions</p>
       </div>
     );
   }
@@ -94,21 +94,21 @@ export default function SubscriptionTable({
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-primary-light/20 border-b border-theme sticky top-0 z-10 backdrop-blur-sm bg-surface/95">
+            <thead className="bg-surface border-b border-theme sticky top-0 z-10">
               <tr>
-                <th className="px-5 py-3.5 text-left text-sm font-medium text-theme">Restaurant</th>
-                <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">Package</th>
-                <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">Duration</th>
-                <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">Start Date</th>
-                <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">End Date</th>
-                <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">Status</th>
-                <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">Features</th>
-                <th className="px-4 py-3.5 text-center text-sm font-medium text-theme w-28">Actions</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-muted">Restaurant</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-muted">Package</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-muted">Duration</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-muted">Start date</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-muted">End date</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-muted">Status</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-muted">Features</th>
+                <th className="px-4 py-3 text-center text-xs font-medium text-muted w-28">Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td colSpan={8} className="px-4 py-24 text-center text-secondary">
+                <td colSpan={8} className="px-4 py-24 text-center text-sm text-muted">
                   No subscriptions found
                 </td>
               </tr>
@@ -123,16 +123,16 @@ export default function SubscriptionTable({
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-primary-light/20 border-b border-theme sticky top-0 z-10 backdrop-blur-sm bg-surface/95">
+          <thead className="bg-surface border-b border-theme sticky top-0 z-10">
             <tr>
-              <th className="px-5 py-3.5 text-left text-sm font-medium text-theme">Restaurant</th>
-              <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">Package</th>
-              <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">Duration</th>
-              <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">Start Date</th>
-              <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">End Date</th>
-              <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">Status</th>
-              <th className="px-4 py-3.5 text-left text-sm font-medium text-theme">Features</th>
-              <th className="px-4 py-3.5 text-center text-sm font-medium text-theme w-28">Actions</th>
+              <th className="px-5 py-3 text-left text-xs font-medium text-muted">Restaurant</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-muted">Package</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-muted">Duration</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-muted">Start date</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-muted">End date</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-muted">Status</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-muted">Features</th>
+              <th className="px-4 py-3 text-center text-xs font-medium text-muted w-28">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -147,57 +147,58 @@ export default function SubscriptionTable({
               return (
                 <tr
                   key={subId}
-                  className={`border-b border-theme transition-colors ${
+                  className={`border-b border-theme-faded transition-colors duration-150 ${
                     hasPendingPayment
-                      ? "bg-amber-500/10 dark:bg-amber-950/20 border-l-4 border-l-amber-500 hover:bg-amber-500/15"
+                      ? "bg-amber-500/[0.05] shadow-[inset_2px_0_0_#d97706] hover:bg-amber-500/[0.09]"
                       : isExpired
-                      ? "bg-red-500/5 hover:bg-red-500/10"
-                      : "hover:bg-primary-light/10"
+                      ? "bg-red-500/[0.03] hover:bg-red-500/[0.06]"
+                      : "hover:bg-surface-raised/45"
                   }`}
                 >
                   <td className="px-5 py-3.5">
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-bold text-theme text-sm">{sub.restaurantName}</p>
+                        <p className="font-medium text-theme text-sm">{sub.restaurantName}</p>
                         {hasPendingPayment && (
-                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-500 text-white shadow-xs animate-pulse">
-                            <Zap size={10} /> Needs Verification
+                          <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                            Needs verification
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-secondary truncate max-w-xs">{sub.adminName || sub.adminEmail || "-"}</p>
+                      <p className="text-xs text-muted truncate max-w-xs">{sub.adminName || sub.adminEmail || "-"}</p>
                       {hasPendingPayment && sub.pendingPayment && (
                         <button
                           type="button"
                           onClick={() => openVerifyPaymentModal(sub.pendingPayment)}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline w-fit cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline w-fit cursor-pointer"
                         >
-                          Review ₹{Number(sub.pendingPayment.amount || 0).toLocaleString("en-IN")} payment screenshot →
+                          Review ₹{Number(sub.pendingPayment.amount || 0).toLocaleString("en-IN")} proof →
                         </button>
                       )}
                     </div>
                   </td>
                   <td className="px-4 py-3.5">
-                    <span className="text-sm font-semibold text-theme">{sub.packageName}</span>
+                    <span className="text-sm font-medium text-theme">{sub.packageName}</span>
                   </td>
                   <td className="px-4 py-3.5">
-                    <span className="text-sm text-theme">{sub.durationDisplay || (sub.duration ? `${sub.duration} Days` : "-")}</span>
+                    <span className="text-xs font-mono-tabular text-secondary">{sub.durationDisplay || (sub.duration ? `${sub.duration} days` : "-")}</span>
                   </td>
                   <td className="px-4 py-3.5">
-                    <span className="text-sm text-secondary">{formatDate(sub.startDate)}</span>
+                    <span className="text-xs font-mono-tabular text-muted">{formatDate(sub.startDate)}</span>
                   </td>
                   <td className="px-4 py-3.5">
                     <div>
-                      <span className={`text-sm font-semibold ${isExpired ? "text-red-600 dark:text-red-400" : "text-theme"}`}>
+                      <span className={`text-xs font-mono-tabular font-medium ${isExpired ? "text-[#dc2626]" : "text-theme"}`}>
                         {formatDate(sub.endDate)}
                       </span>
                       {isExpired ? (
-                        <p className="text-xs font-bold text-red-600 dark:text-red-400">
-                          Plan Ended
+                        <p className="text-[11px] font-medium text-[#dc2626]">
+                          Ended
                         </p>
                       ) : isExpiring && daysRemaining !== null && daysRemaining > 0 ? (
-                        <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                          {daysRemaining} {daysRemaining === 1 ? 'day' : 'days'} left
+                        <p className="text-[11px] font-mono-tabular text-amber-700 dark:text-amber-400">
+                          {daysRemaining} {daysRemaining === 1 ? "day" : "days"} left
                         </p>
                       ) : null}
                     </div>
@@ -210,8 +211,8 @@ export default function SubscriptionTable({
                     />
                   </td>
                   <td className="px-4 py-3.5">
-                    <span className="inline-flex items-center text-xs px-2.5 py-1 rounded-md bg-primary-light/30 text-theme font-medium">
-                      {sub.features?.length || 0} Features
+                    <span className="inline-flex items-center text-xs font-mono-tabular px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-secondary">
+                      {sub.features?.length || 0} features
                     </span>
                   </td>
                   <td className="px-4 py-3.5 text-center">
@@ -220,7 +221,7 @@ export default function SubscriptionTable({
                         <button
                           type="button"
                           onClick={() => openVerifyPaymentModal(sub.pendingPayment)}
-                          className="px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-white shadow-xs transition-colors cursor-pointer shrink-0"
+                          className="px-2.5 py-1 text-xs font-medium rounded-lg bg-primary hover:bg-[var(--color-primary-hover)] text-white transition-colors duration-150 cursor-pointer shrink-0"
                           title="Verify uploaded payment screenshot"
                         >
                           Verify
@@ -229,14 +230,14 @@ export default function SubscriptionTable({
                       <button 
                         data-dropdown-trigger="true"
                         onClick={(e) => handleToggleDropdown(e, sub)}
-                        className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                        className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer ${
                           dropdownMenu?.id === subId 
-                            ? "text-primary bg-primary-light" 
-                            : "text-secondary hover:text-theme hover:bg-primary-light/50"
+                            ? "text-theme bg-surface-raised" 
+                            : "text-muted hover:text-theme hover:bg-surface-raised"
                         }`}
                         title="Actions"
                       >
-                        {dropdownMenu?.id === subId ? <X size={16} /> : <MoreHorizontal size={16} />}
+                        {dropdownMenu?.id === subId ? <X size={16} strokeWidth={1.5} /> : <MoreHorizontal size={16} strokeWidth={1.5} />}
                       </button>
                     </div>
                   </td>
@@ -257,7 +258,7 @@ export default function SubscriptionTable({
             right: `${dropdownMenu.right}px`,
             zIndex: 99999,
           }}
-          className="bg-surface border border-theme rounded-xl shadow-2xl w-52 py-1.5 overflow-hidden animate-in fade-in duration-150"
+          className="bg-surface border border-theme rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] w-52 py-1.5 overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           {dropdownMenu.sub.hasPendingPayment && dropdownMenu.sub.pendingPayment && (
@@ -267,28 +268,28 @@ export default function SubscriptionTable({
                 setDropdownMenu(null);
                 openVerifyPaymentModal(p);
               }}
-              className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-bold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer text-left border-b border-theme/40"
+              className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-amber-700 dark:text-amber-400 hover:bg-surface-raised transition-colors duration-150 cursor-pointer text-left border-b border-theme-faded"
             >
-              <ShieldCheck size={14} className="text-amber-500" /> Verify Payment Proof
+              <ShieldCheck size={14} strokeWidth={1.5} /> Verify payment proof
             </button>
           )}
           <button 
             onClick={() => handleActionClick(onView, dropdownMenu.sub)}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-theme hover:bg-primary-light/50 transition-colors cursor-pointer text-left"
+            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-theme hover:bg-surface-raised transition-colors duration-150 cursor-pointer text-left"
           >
-            <Eye size={14} className="text-secondary" /> View Details
+            <Eye size={14} strokeWidth={1.5} className="text-muted" /> View details
           </button>
           <button 
             onClick={() => handleActionClick(onRenew, dropdownMenu.sub)}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-theme hover:bg-primary-light/50 transition-colors cursor-pointer text-left"
+            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-theme hover:bg-surface-raised transition-colors duration-150 cursor-pointer text-left"
           >
-            <RefreshCw size={14} className="text-primary" /> Renew Subscription
+            <RefreshCw size={14} strokeWidth={1.5} className="text-primary" /> Renew subscription
           </button>
           <button 
             onClick={() => handleActionClick(onChangePackage, dropdownMenu.sub)}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-theme hover:bg-primary-light/50 transition-colors cursor-pointer text-left"
+            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-theme hover:bg-surface-raised transition-colors duration-150 cursor-pointer text-left"
           >
-            <Package size={14} className="text-secondary" /> Change Package
+            <Package size={14} strokeWidth={1.5} className="text-muted" /> Change package
           </button>
         </div>,
         document.body
@@ -300,46 +301,36 @@ export default function SubscriptionTable({
 function StatusBadge({ status, isExpiring, hasPendingPayment }) {
   if (hasPendingPayment) {
     return (
-      <span 
-        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"
-        style={{ backgroundColor: "#f59e0b25", color: "#d97706" }}
-      >
-        <Clock size={11} className="mr-1 animate-spin" />
-        Payment Pending
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme">
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+        <span>Payment pending</span>
       </span>
     );
   }
 
   if (isExpiring) {
     return (
-      <span 
-        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"
-        style={{ backgroundColor: "#f59e0b20", color: "#f59e0b" }}
-      >
-        <Clock size={11} className="mr-1" />
-        Expiring Soon
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme">
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+        <span>Expiring soon</span>
       </span>
     );
   }
 
   const config = {
-    active: { label: "Active", bg: "#22c55e20", color: "#22c55e", icon: CheckCircle },
-    expiring: { label: "Expiring Soon", bg: "#f59e0b20", color: "#f59e0b", icon: Clock },
-    expired: { label: "Expired", bg: "#ef444425", color: "#dc2626", icon: XCircle },
-    cancelled: { label: "Cancelled", bg: "#6b728020", color: "#6b7280", icon: XCircle },
-    scheduled: { label: "Scheduled", bg: "#3b82f620", color: "#3b82f6", icon: Clock },
+    active: { label: "Active", dot: "bg-[#16a34a]" },
+    expiring: { label: "Expiring soon", dot: "bg-amber-500" },
+    expired: { label: "Expired", dot: "bg-[#dc2626]" },
+    cancelled: { label: "Cancelled", dot: "bg-[#7b7266]" },
+    scheduled: { label: "Scheduled", dot: "bg-blue-500" },
   };
-  
+
   const current = config[status] || (status === "expired" ? config.expired : config.active);
-  const Icon = current.icon;
-  
+
   return (
-    <span 
-      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"
-      style={{ backgroundColor: current.bg, color: current.color }}
-    >
-      <Icon size={11} className="mr-1" />
-      {current.label}
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme">
+      <span className={`w-1.5 h-1.5 rounded-full ${current.dot}`} />
+      <span>{current.label}</span>
     </span>
   );
 }

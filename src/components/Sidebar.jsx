@@ -7,31 +7,44 @@ import {
   Package,
   CreditCard,
   QrCode,
-  Globe,
-  Tag,
   ChevronLeft,
   ChevronRight,
   User,
   Settings,
   LogOut,
   Utensils,
-  Palette,
   TrendingUp,
+  X,
 } from "lucide-react";
 import useAuthStore from "../store/authStore";
 
-const navItems = [
-  { label: "Dashboard", icon: LayoutDashboard, path: "/" },
-  { label: "Master Menu", icon: Utensils, path: "/master-menu" },
-  { label: "Restaurants", icon: Store, path: "/restaurants" },
-  { label: "Biz Growth", icon: TrendingUp, path: "/biz-growth" },
-  { label: "Leads", icon: ClipboardList, path: "/leads" },
-  { label: "Sub. Packages", icon: Package, path: "/packages" },
-  { label: "Subscriptions", icon: CreditCard, path: "/subscriptions" },
-  { label: "QR Config", icon: QrCode, path: "/qr-config" },
+const NAV_GROUPS = [
+  {
+    label: "Workspace",
+    items: [
+      { label: "Dashboard", icon: LayoutDashboard, path: "/" },
+      { label: "Restaurants", icon: Store, path: "/restaurants" },
+      { label: "Leads", icon: ClipboardList, path: "/leads" },
+    ],
+  },
+  {
+    label: "Billing & Catalog",
+    items: [
+      { label: "Subscriptions", icon: CreditCard, path: "/subscriptions" },
+      { label: "Packages", icon: Package, path: "/packages" },
+      { label: "Master Menu", icon: Utensils, path: "/master-menu" },
+    ],
+  },
+  {
+    label: "Configuration",
+    items: [
+      { label: "QR Config", icon: QrCode, path: "/qr-config" },
+      { label: "Biz Growth", icon: TrendingUp, path: "/biz-growth" },
+    ],
+  },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ mobileOpen = false, onClose }) {
   const [collapsed, setCollapsed] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -40,110 +53,177 @@ export default function Sidebar() {
   const isProfileActive = location.pathname.startsWith("/profile");
   const isSettingsActive = location.pathname.startsWith("/settings");
 
+  const handleNavClick = (path) => {
+    if (path) navigate(path);
+    onClose?.();
+  };
+
   return (
-    <aside
-      className={`relative flex flex-col h-screen bg-surface border-r border-theme transition-all duration-300 ${
-        collapsed ? "w-16" : "w-64"
-      }`}
-    >
-      {/* Sidebar Header (Matches main Header h-16) */}
-      {collapsed ? (
-        <div className="h-16 shrink-0 flex items-center justify-center border-b border-theme px-2">
-          <div
-            className="relative w-8 h-8 group flex items-center justify-center cursor-pointer"
-            onClick={() => setCollapsed(false)}
-            title="Expand sidebar"
-            aria-label="Expand sidebar"
-          >
-            {/* Logo shown normally, hidden on hover */}
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-sm shadow-xs transition-opacity duration-200 group-hover:opacity-0">
-              SA
-            </div>
-            {/* Expand button appears on hover */}
-            <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-primary-light text-primary border border-theme opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-xs hover:bg-primary hover:text-white">
-              <ChevronRight size={18} />
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="h-16 shrink-0 flex items-center justify-between px-4 border-b border-theme">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-primary shrink-0 flex items-center justify-center text-white font-bold text-sm shadow-xs">
-              SA
-            </div>
-            <span className="font-semibold text-theme text-sm truncate">Super Admin</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setCollapsed(true)}
-            title="Collapse sidebar"
-            aria-label="Collapse sidebar"
-            className="p-1.5 rounded-lg text-secondary hover:text-theme hover:bg-primary-light transition-colors cursor-pointer shrink-0"
-          >
-            <ChevronLeft size={18} />
-          </button>
-        </div>
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          onClick={onClose}
+          aria-hidden="true"
+        />
       )}
 
-      {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-3 space-y-0.5 px-2">
-        {navItems.map(({ label, icon: Icon, path }) => (
-          <NavLink
-            key={path}
-            to={path}
-            end={path === "/"}
-            title={collapsed ? label : undefined}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                isActive
-                  ? "bg-primary text-white"
-                  : "text-theme hover:bg-primary-light"
-              }`
-            }
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 lg:static lg:z-auto flex flex-col h-screen bg-surface border-r border-theme transition-[width,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        } ${collapsed ? "lg:w-16 w-64" : "w-64"}`}
+      >
+        {/* Sidebar Header */}
+        <div className="h-16 shrink-0 flex items-center justify-between px-4 border-b border-theme">
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
+              className="hidden lg:flex w-8 h-8 mx-auto rounded-lg bg-surface-raised border border-theme items-center justify-center text-secondary hover:text-theme transition-colors duration-150 cursor-pointer"
+            >
+              <ChevronRight size={16} strokeWidth={1.5} />
+            </button>
+          ) : (
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-primary shrink-0 flex items-center justify-center text-white font-medium text-xs">
+                KA
+              </div>
+              <div className="min-w-0">
+                <span className="font-medium text-theme text-sm tracking-[-0.01em] block truncate">
+                  KuchAur
+                </span>
+                <span className="text-[11px] text-muted block leading-none">
+                  Super Admin
+                </span>
+              </div>
+            </div>
+          )}
+
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={() => setCollapsed(true)}
+              title="Collapse sidebar"
+              aria-label="Collapse sidebar"
+              className="hidden lg:flex p-1.5 rounded-lg text-secondary hover:text-theme hover:bg-surface-raised transition-colors duration-150 cursor-pointer shrink-0"
+            >
+              <ChevronLeft size={16} strokeWidth={1.5} />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close navigation"
+            className="lg:hidden p-1.5 rounded-lg text-secondary hover:text-theme hover:bg-surface-raised transition-colors cursor-pointer"
           >
-            <Icon size={18} className="flex-shrink-0" />
-            {!collapsed && <span className="truncate">{label}</span>}
-          </NavLink>
-        ))}
-      </nav>
+            <X size={16} strokeWidth={1.5} />
+          </button>
+        </div>
 
-      {/* Bottom: Profile, Settings, Logout */}
-      <div className={`border-t border-theme p-2 flex ${collapsed ? "flex-col items-center gap-1" : "flex-row items-center justify-around"}`}>
-        <button
-          onClick={() => navigate("/profile")}
-          title="Profile"
-          className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
-            isProfileActive
-              ? "bg-primary text-white shadow-xs"
-              : "text-theme hover:bg-primary-light"
+        {/* Grouped Navigation (36px row height, aligned 16px icon box) */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
+          {NAV_GROUPS.map((group, groupIdx) => (
+            <div key={group.label} className={groupIdx > 0 ? "mt-6" : ""}>
+              {!collapsed && (
+                <p className="px-2.5 mb-2 text-xs font-medium text-muted">
+                  {group.label}
+                </p>
+              )}
+              <div className="space-y-0.5">
+                {group.items.map(({ label, icon: Icon, path }) => (
+                  <NavLink
+                    key={path}
+                    to={path}
+                    end={path === "/"}
+                    onClick={() => onClose?.()}
+                    title={collapsed ? label : undefined}
+                    className={({ isActive }) =>
+                      `h-9 flex items-center gap-2.5 px-2.5 rounded-lg text-sm transition-colors duration-150 ${
+                        collapsed ? "lg:justify-center lg:px-0" : ""
+                      } ${
+                        isActive
+                          ? "bg-surface-raised text-theme font-medium shadow-[inset_2px_0_0_var(--color-primary)]"
+                          : "text-secondary hover:text-theme hover:bg-surface-raised/60 font-normal"
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <span className="w-4 h-4 flex items-center justify-center shrink-0">
+                          <Icon
+                            size={16}
+                            strokeWidth={1.5}
+                            className={isActive ? "text-primary" : "text-muted"}
+                          />
+                        </span>
+                        <span className={`truncate ${collapsed ? "lg:hidden" : ""}`}>
+                          {label}
+                        </span>
+                      </>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        {/* Bottom Utility Row */}
+        <div
+          className={`border-t border-theme p-3 flex ${
+            collapsed
+              ? "lg:flex-col lg:items-center gap-1"
+              : "items-center justify-between gap-1"
           }`}
         >
-          <User size={18} />
-        </button>
+          <button
+            type="button"
+            onClick={() => handleNavClick("/profile")}
+            title="Profile"
+            aria-label="Profile"
+            className={`h-9 flex-1 rounded-lg flex items-center justify-center gap-2 px-2.5 text-sm transition-colors duration-150 cursor-pointer ${
+              isProfileActive
+                ? "bg-surface-raised text-theme font-medium shadow-[inset_0_-2px_0_var(--color-primary)]"
+                : "text-secondary hover:text-theme hover:bg-surface-raised/60"
+            }`}
+          >
+            <User size={16} strokeWidth={1.5} className={isProfileActive ? "text-primary" : ""} />
+            {!collapsed && <span className="text-xs lg:inline hidden">Profile</span>}
+          </button>
 
-        <button
-          onClick={() => navigate("/settings")}
-          title="Settings"
-          className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
-            isSettingsActive
-              ? "bg-primary text-white shadow-xs"
-              : "text-theme hover:bg-primary-light"
-          }`}
-        >
-          <Settings size={18} />
-        </button>
+          <button
+            type="button"
+            onClick={() => handleNavClick("/settings")}
+            title="Settings"
+            aria-label="Settings"
+            className={`h-9 flex-1 rounded-lg flex items-center justify-center gap-2 px-2.5 text-sm transition-colors duration-150 cursor-pointer ${
+              isSettingsActive
+                ? "bg-surface-raised text-theme font-medium shadow-[inset_0_-2px_0_var(--color-primary)]"
+                : "text-secondary hover:text-theme hover:bg-surface-raised/60"
+            }`}
+          >
+            <Settings size={16} strokeWidth={1.5} className={isSettingsActive ? "text-primary" : ""} />
+            {!collapsed && <span className="text-xs lg:inline hidden">Settings</span>}
+          </button>
 
-        <button
-          onClick={async () => {
-            await logout();
-            navigate("/login", { replace: true });
-          }}
-          title="Logout"
-          className="w-9 h-9 rounded-lg flex items-center justify-center text-secondary hover:bg-red-100 hover:text-red-500 transition-colors cursor-pointer"
-        >
-          <LogOut size={18} />
-        </button>
-      </div>
-    </aside>
+          <button
+            type="button"
+            onClick={async () => {
+              onClose?.();
+              await logout();
+              navigate("/login", { replace: true });
+            }}
+            title="Sign out"
+            aria-label="Sign out"
+            className="h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-muted hover:text-red-600 hover:bg-red-500/10 transition-colors duration-150 cursor-pointer"
+          >
+            <LogOut size={16} strokeWidth={1.5} />
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }

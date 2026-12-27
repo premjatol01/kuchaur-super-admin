@@ -1,27 +1,13 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
-  TrendingUp,
-  IndianRupee,
-  Building2,
-  Users,
-  ShoppingBag,
   Clock,
-  ArrowUpRight,
   CheckCircle2,
   AlertCircle,
-  Plus,
   ChevronRight,
-  ShieldCheck,
-  Sparkles,
   PhoneCall,
-  Activity,
-  UtensilsCrossed,
-  Layers,
-  Star,
   MapPin,
-  Calendar,
-  CreditCard,
+  LoaderCircle,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -38,23 +24,22 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
-import { formatDistanceToNow } from "date-fns";
 import { getSuperAdminAnalytics } from "../../api/analytics.api";
 
-// Custom Tooltip component for Recharts
+// Custom Tooltip component for Recharts (crisp hairline, no blur)
 function CustomChartTooltip({ active, payload, label, prefix = "", suffix = "" }) {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-surface border border-theme p-3 rounded-xl shadow-xl text-xs space-y-1.5 backdrop-blur-md">
-        <p className="font-bold text-theme">{label}</p>
+      <div className="bg-surface border border-theme px-3 py-2.5 rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] text-xs space-y-1">
+        <p className="font-medium text-theme">{label}</p>
         {payload.map((entry, index) => (
           <div key={`item-${index}`} className="flex items-center gap-2">
             <span
-              className="w-2.5 h-2.5 rounded-full shrink-0"
+              className="w-2 h-2 rounded-full shrink-0"
               style={{ backgroundColor: entry.color || entry.fill }}
             />
             <span className="text-secondary">{entry.name}:</span>
-            <span className="font-semibold text-theme">
+            <span className="font-medium font-mono-tabular text-theme ml-auto">
               {prefix}
               {typeof entry.value === "number"
                 ? entry.value.toLocaleString()
@@ -139,27 +124,26 @@ export default function DashboardPage() {
 
   if (loading && !data) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center animate-spin">
-          <Activity size={24} />
-        </div>
-        <p className="text-sm font-semibold text-theme">Gathering live platform analytics...</p>
-        <p className="text-xs text-secondary">Querying real subscriptions, restaurants, orders & leads from database</p>
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
+        <LoaderCircle size={20} strokeWidth={1.5} className="text-primary animate-spin" />
+        <p className="text-sm font-medium text-theme">Loading platform overview</p>
+        <p className="text-xs text-muted">Fetching live subscriptions, outlets, orders and leads</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-8">
       {error && (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 text-xs flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400 text-xs flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <AlertCircle size={16} />
+            <AlertCircle size={16} strokeWidth={1.5} />
             <span>{error}</span>
           </div>
           <button
+            type="button"
             onClick={() => fetchAnalytics()}
-            className="underline font-bold cursor-pointer hover:text-red-700"
+            className="font-medium underline cursor-pointer hover:text-red-800"
           >
             Retry
           </button>
@@ -168,219 +152,184 @@ export default function DashboardPage() {
 
       {/* ─── 1. TOP PRIMARY KPI CARDS ─────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* KPI 1: Total Platform Revenue & MRR */}
-        <div className="bg-surface rounded-2xl border border-theme p-4.5 shadow-xs relative overflow-hidden group hover:border-primary/40 transition-colors">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-secondary uppercase tracking-wider">
-              Total Subscription Revenue
+        {/* KPI 1: Total Subscription Revenue */}
+        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
+          <span className="text-xs font-medium text-secondary">
+            Subscription revenue
+          </span>
+          <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
+            ₹{kpi.totalRevenue.toLocaleString()}
+          </p>
+          <div className="flex items-center justify-between pt-3 border-t border-theme-faded text-xs">
+            <span className="text-muted">Monthly run-rate</span>
+            <span className="font-medium font-mono-tabular text-[#16a34a]">
+              ₹{kpi.mrr.toLocaleString()} / mo
             </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-              <IndianRupee size={20} />
-            </div>
-          </div>
-          <div className="mt-3">
-            <p className="text-2xl font-black text-theme tracking-tight">
-              ₹{kpi.totalRevenue.toLocaleString()}
-            </p>
-            <div className="flex items-center justify-between mt-2 pt-2 border-t border-theme/60 text-xs">
-              <span className="text-secondary font-medium">Monthly Run-rate:</span>
-              <span className="font-bold text-emerald-600">
-                ₹{kpi.mrr.toLocaleString()} / mo
-              </span>
-            </div>
           </div>
         </div>
 
         {/* KPI 2: Onboarded Restaurants */}
-        <div className="bg-surface rounded-2xl border border-theme p-4.5 shadow-xs relative overflow-hidden group hover:border-primary/40 transition-colors">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-secondary uppercase tracking-wider">
-              Onboarded Restaurants
+        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-secondary">
+              Onboarded restaurants
             </span>
-            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-              <Building2 size={20} />
-            </div>
+            <Link
+              to="/restaurants"
+              className="text-xs text-primary font-medium hover:underline inline-flex items-center gap-0.5"
+            >
+              <span>Manage</span>
+              <ChevronRight size={14} strokeWidth={1.5} />
+            </Link>
           </div>
-          <div className="mt-3">
-            <div className="flex items-baseline justify-between">
-              <p className="text-2xl font-black text-theme tracking-tight">
-                {kpi.totalRestaurants}
-              </p>
-              <Link
-                to="/restaurants"
-                className="text-xs text-primary font-bold hover:underline flex items-center gap-0.5"
-              >
-                Manage <ChevronRight size={14} />
-              </Link>
-            </div>
-            <div className="flex items-center justify-between mt-2 pt-2 border-t border-theme/60 text-xs">
-              <span className="text-secondary">
-                <strong className="text-theme font-bold">{kpi.activeRestaurants}</strong> Active •{" "}
-                <strong className="text-sky-600 font-bold">{kpi.trialRestaurants}</strong> Trial
+          <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
+            {kpi.totalRestaurants.toLocaleString()}
+          </p>
+          <div className="flex items-center justify-between pt-3 border-t border-theme-faded text-xs gap-2">
+            <span className="text-secondary font-mono-tabular">
+              {kpi.activeRestaurants} active · {kpi.trialRestaurants} trial
+            </span>
+            {kpi.inactiveRestaurants > 0 ? (
+              <span className="inline-flex items-center gap-1.5 text-amber-700 font-medium font-mono-tabular">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                {kpi.inactiveRestaurants} inactive
               </span>
-              {kpi.inactiveRestaurants > 0 ? (
-                <span className="text-xs font-semibold text-amber-600">
-                  {kpi.inactiveRestaurants} Inactive
-                </span>
-              ) : (
-                <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600">
-                  100% Operational
-                </span>
-              )}
-            </div>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-[#16a34a] font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a]" />
+                All active
+              </span>
+            )}
           </div>
         </div>
 
-        {/* KPI 3: Diner Ecosystem Volume & Orders */}
-        <div className="bg-surface rounded-2xl border border-theme p-4.5 shadow-xs relative overflow-hidden group hover:border-primary/40 transition-colors">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-secondary uppercase tracking-wider">
-              Diner Orders & GMV
+        {/* KPI 3: Diner Orders & GMV */}
+        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-secondary">
+              Diner orders
             </span>
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
-              <ShoppingBag size={20} />
-            </div>
+            <span className="text-xs font-medium font-mono-tabular text-secondary">
+              ₹{kpi.totalGmv.toLocaleString()} GMV
+            </span>
           </div>
-          <div className="mt-3">
-            <div className="flex items-baseline justify-between">
-              <p className="text-2xl font-black text-theme tracking-tight">
-                {kpi.totalOrders.toLocaleString()} Orders
-              </p>
-              <span className="text-xs font-bold text-blue-600">
-                ₹{kpi.totalGmv.toLocaleString()} GMV
-              </span>
-            </div>
-            <div className="flex items-center justify-between mt-2 pt-2 border-t border-theme/60 text-xs">
-              <span className="text-secondary font-medium">Avg Ticket Size:</span>
-              <span className="font-bold text-theme">₹{kpi.avgOrderValue}</span>
-            </div>
+          <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
+            {kpi.totalOrders.toLocaleString()}
+          </p>
+          <div className="flex items-center justify-between pt-3 border-t border-theme-faded text-xs">
+            <span className="text-muted">Average ticket size</span>
+            <span className="font-medium font-mono-tabular text-theme">
+              ₹{kpi.avgOrderValue.toLocaleString()}
+            </span>
           </div>
         </div>
 
-        {/* KPI 4: Lead Inquiries & Conversion */}
-        <div className="bg-surface rounded-2xl border border-theme p-4.5 shadow-xs relative overflow-hidden group hover:border-primary/40 transition-colors">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-secondary uppercase tracking-wider">
-              B2B Lead Pipeline
+        {/* KPI 4: B2B Lead Pipeline */}
+        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-secondary">
+              Lead pipeline
             </span>
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center">
-              <Users size={20} />
-            </div>
+            <Link
+              to="/leads"
+              className="text-xs text-primary font-medium hover:underline inline-flex items-center gap-0.5"
+            >
+              <span>Pipeline</span>
+              <ChevronRight size={14} strokeWidth={1.5} />
+            </Link>
           </div>
-          <div className="mt-3">
-            <div className="flex items-baseline justify-between">
-              <p className="text-2xl font-black text-theme tracking-tight">
-                {kpi.totalLeads} Leads
-              </p>
-              <span className="text-xs font-bold text-purple-600">
-                {kpi.conversionRate}% Converted
-              </span>
-            </div>
-            <div className="flex items-center justify-between mt-2 pt-2 border-t border-theme/60 text-xs">
-              <span className="text-secondary">
-                {kpi.convertedLeads} converted of {kpi.totalLeads} prospects
-              </span>
-              <Link to="/leads" className="text-primary font-semibold hover:underline">
-                View Pipeline →
-              </Link>
-            </div>
+          <p className="text-2xl sm:text-[28px] font-medium font-mono-tabular tracking-[-0.02em] leading-none text-theme">
+            {kpi.totalLeads.toLocaleString()}
+          </p>
+          <div className="flex items-center justify-between pt-3 border-t border-theme-faded text-xs gap-2">
+            <span className="text-secondary font-mono-tabular">
+              {kpi.convertedLeads} of {kpi.totalLeads} converted
+            </span>
+            <span className="font-medium font-mono-tabular text-primary">
+              {kpi.conversionRate}% rate
+            </span>
           </div>
         </div>
       </div>
 
-      {/* ─── 2. SECONDARY ECOSYSTEM STATS STRIP ───────────────────────── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div className="bg-surface rounded-xl border border-theme p-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Layers size={16} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] text-secondary font-semibold uppercase truncate">Platform Tables</p>
-            <p className="text-base font-bold text-theme">{kpi.totalTables} Tables</p>
-          </div>
+      {/* ─── 2. QUIET PLATFORM LEDGER STRIP ───────────────────────────── */}
+      <div className="bg-surface rounded-2xl border border-theme grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-theme-faded">
+        <div className="px-5 py-3.5">
+          <p className="text-xs text-muted">Tables configured</p>
+          <p className="text-base font-medium font-mono-tabular text-theme mt-1">
+            {kpi.totalTables.toLocaleString()}
+          </p>
         </div>
 
-        <div className="bg-surface rounded-xl border border-theme p-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0">
-            <UtensilsCrossed size={16} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] text-secondary font-semibold uppercase truncate">Dishes Catalog</p>
-            <p className="text-base font-bold text-theme">{kpi.totalDishes} Items</p>
-          </div>
+        <div className="px-5 py-3.5">
+          <p className="text-xs text-muted">Dishes catalog</p>
+          <p className="text-base font-medium font-mono-tabular text-theme mt-1">
+            {kpi.totalDishes.toLocaleString()}
+          </p>
         </div>
 
-        <div className="bg-surface rounded-xl border border-theme p-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center shrink-0">
-            <Users size={16} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] text-secondary font-semibold uppercase truncate">Registered Diners</p>
-            <p className="text-base font-bold text-theme">{kpi.totalDiners} Diners</p>
-          </div>
+        <div className="px-5 py-3.5">
+          <p className="text-xs text-muted">Registered diners</p>
+          <p className="text-base font-medium font-mono-tabular text-theme mt-1">
+            {kpi.totalDiners.toLocaleString()}
+          </p>
         </div>
 
-        <div className="bg-surface rounded-xl border border-theme p-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
-            <Star size={16} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] text-secondary font-semibold uppercase truncate">Diner Satisfaction</p>
-            <p className="text-base font-bold text-theme">{kpi.averageRating} ★ ({kpi.totalReviews})</p>
-          </div>
+        <div className="px-5 py-3.5">
+          <p className="text-xs text-muted">Average rating</p>
+          <p className="text-base font-medium font-mono-tabular text-theme mt-1">
+            {kpi.averageRating} / 5 ({kpi.totalReviews.toLocaleString()})
+          </p>
         </div>
 
-        <div className="bg-surface rounded-xl border border-theme p-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
-            <CreditCard size={16} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] text-secondary font-semibold uppercase truncate">Pending Invoices</p>
-            <p className="text-base font-bold text-theme">
-              {kpi.pendingVerifications} Pending
-            </p>
-          </div>
+        <div className="px-5 py-3.5 col-span-2 sm:col-span-1">
+          <p className="text-xs text-muted">Pending verifications</p>
+          <p className="text-base font-medium font-mono-tabular text-theme mt-1 flex items-center gap-2">
+            <span>{kpi.pendingVerifications.toLocaleString()}</span>
+            {kpi.pendingVerifications > 0 && (
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+            )}
+          </p>
         </div>
       </div>
 
-      {/* ─── 3. PRIMARY FINANCIAL & DISTRIBUTION CHARTS ───────────────── */}
+      {/* ─── 3. PRIMARY FINANCIAL & DISTRIBUTION CHARTS (THE MOMENT) ──── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Chart 1: Financial & Trajectory Curve (2 Columns) */}
-        <div className="lg:col-span-2 bg-surface rounded-2xl border border-theme p-5 shadow-xs flex flex-col justify-between">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        {/* Chart 1: Financial Trajectory (2 Columns) */}
+        <div className="lg:col-span-2 bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
-              <h2 className="text-base font-bold text-theme flex items-center gap-2">
-                <TrendingUp size={18} className="text-emerald-600" />
-                <span>
-                  {chartMode === "revenue"
-                    ? "Monthly Subscription Revenue Trajectory"
-                    : "Monthly Restaurant Dining GMV Trajectory"}
-                </span>
+              <h2 className="text-base font-medium text-theme">
+                {chartMode === "revenue"
+                  ? "Monthly subscription revenue"
+                  : "Monthly restaurant dining GMV"}
               </h2>
               <p className="text-xs text-secondary mt-0.5">
                 {chartMode === "revenue"
-                  ? "Realized subscription fees collected across the past 6 months (₹)"
-                  : "Total diner dining order volume processed across all restaurants (₹)"}
+                  ? "Collected subscription fees across the last 6 months"
+                  : "Total diner dining order volume across all outlets"}
               </p>
             </div>
 
             {/* Toggle Mode */}
-            <div className="flex items-center gap-1 bg-surface-secondary/60 p-1 rounded-xl border border-theme text-xs font-semibold">
+            <div className="flex items-center gap-1 bg-surface-raised p-1 rounded-lg border border-theme text-xs font-medium self-start sm:self-auto">
               <button
+                type="button"
                 onClick={() => setChartMode("revenue")}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-md transition-colors duration-150 cursor-pointer ${
                   chartMode === "revenue"
-                    ? "bg-primary text-white shadow-xs"
+                    ? "bg-surface text-theme shadow-xs"
                     : "text-secondary hover:text-theme"
                 }`}
               >
-                Platform Subscriptions
+                Subscriptions
               </button>
               <button
+                type="button"
                 onClick={() => setChartMode("gmv")}
-                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-md transition-colors duration-150 cursor-pointer ${
                   chartMode === "gmv"
-                    ? "bg-primary text-white shadow-xs"
+                    ? "bg-surface text-theme shadow-xs"
                     : "text-secondary hover:text-theme"
                 }`}
               >
@@ -389,50 +338,50 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="h-[280px] w-full pt-2">
+          <div className="h-[280px] w-full pt-1">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={revenueTrends} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="financialGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop
                       offset="5%"
-                      stopColor={chartMode === "revenue" ? "#10b981" : "#3b82f6"}
-                      stopOpacity={0.4}
+                      stopColor={chartMode === "revenue" ? "#d9480f" : "#16a34a"}
+                      stopOpacity={0.22}
                     />
                     <stop
                       offset="95%"
-                      stopColor={chartMode === "revenue" ? "#10b981" : "#3b82f6"}
+                      stopColor={chartMode === "revenue" ? "#d9480f" : "#16a34a"}
                       stopOpacity={0.0}
                     />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.15} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" />
                 <XAxis
                   dataKey="month"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: "var(--color-text-secondary, #786154)" }}
+                  tick={{ fontSize: 11, fill: "var(--color-text-muted)" }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(val) => `₹${val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}`}
-                  tick={{ fontSize: 11, fill: "var(--color-text-secondary, #786154)" }}
+                  tick={{ fontSize: 11, fill: "var(--color-text-muted)" }}
                 />
                 <Tooltip
                   content={
                     <CustomChartTooltip
                       prefix="₹"
-                      suffix={chartMode === "gmv" ? " GMV" : " Fees"}
+                      suffix={chartMode === "gmv" ? " GMV" : " fees"}
                     />
                   }
                 />
                 <Area
                   type="monotone"
                   dataKey={chartMode === "revenue" ? "revenue" : "gmv"}
-                  name={chartMode === "revenue" ? "Subscription Revenue" : "Diner GMV"}
-                  stroke={chartMode === "revenue" ? "#10b981" : "#3b82f6"}
-                  strokeWidth={3}
+                  name={chartMode === "revenue" ? "Subscription fees" : "Diner GMV"}
+                  stroke={chartMode === "revenue" ? "#d9480f" : "#16a34a"}
+                  strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#financialGradient)"
                 />
@@ -442,58 +391,61 @@ export default function DashboardPage() {
         </div>
 
         {/* Chart 2: Package Distribution Donut (1 Column) */}
-        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-theme flex items-center gap-2">
-                <ShieldCheck size={18} className="text-primary" />
-                <span>Package Subscriptions</span>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-medium text-theme">
+                Plan distribution
               </h2>
-              <Link to="/packages" className="text-xs text-primary font-bold hover:underline">
+              <Link to="/packages" className="text-xs text-primary font-medium hover:underline">
                 Packages →
               </Link>
             </div>
             <p className="text-xs text-secondary mt-0.5">
-              Live active subscriptions grouped by package tier
+              Active subscriptions grouped by tier
             </p>
           </div>
 
-          <div className="h-[210px] w-full relative my-auto">
+          <div className="h-[212px] w-full relative my-auto">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={packageDistribution}
                   cx="50%"
                   cy="50%"
-                  innerRadius={55}
+                  innerRadius={56}
                   outerRadius={80}
-                  paddingAngle={4}
+                  paddingAngle={3}
                   dataKey="count"
                 >
                   {packageDistribution.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip content={<CustomChartTooltip suffix=" Subscriptions" />} />
+                <Tooltip content={<CustomChartTooltip suffix=" subscribers" />} />
               </PieChart>
             </ResponsiveContainer>
             {/* Center Counter */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-black text-theme">{totalPackageSubscribers}</span>
-              <span className="text-[10px] text-secondary font-bold uppercase">Subscribers</span>
+              <span className="text-2xl font-medium font-mono-tabular text-theme">
+                {totalPackageSubscribers}
+              </span>
+              <span className="text-xs text-muted">Subscribers</span>
             </div>
           </div>
 
-          {/* Dynamic Legends */}
-          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-theme/60 text-xs">
+          {/* Legend */}
+          <div className="grid grid-cols-2 gap-2 pt-3 border-t border-theme-faded text-xs">
             {packageDistribution.map((item) => (
-              <div key={item.name} className="flex items-center gap-2">
+              <div key={item.name} className="flex items-center gap-2 min-w-0">
                 <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: item.color }}
                 />
-                <span className="text-secondary truncate">{item.name}:</span>
-                <span className="font-bold text-theme ml-auto">{item.count}</span>
+                <span className="text-secondary truncate">{item.name}</span>
+                <span className="font-medium font-mono-tabular text-theme ml-auto">
+                  {item.count}
+                </span>
               </div>
             ))}
           </div>
@@ -503,33 +455,30 @@ export default function DashboardPage() {
       {/* ─── 4. SECONDARY CHARTS: ONBOARDING VELOCITY & LEADS FUNNEL ──── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Chart 3: Onboarding Velocity */}
-        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-base font-bold text-theme flex items-center gap-2">
-                <Building2 size={18} className="text-blue-600" />
-                <span>Onboarding & Lead Acquisition Velocity</span>
-              </h2>
-              <p className="text-xs text-secondary mt-0.5">
-                Monthly comparison between new prospect inquiries and onboarded restaurants
-              </p>
-            </div>
+        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="mb-4">
+            <h2 className="text-base font-medium text-theme">
+              Onboarding velocity
+            </h2>
+            <p className="text-xs text-secondary mt-0.5">
+              Monthly prospect inquiries vs onboarded restaurants
+            </p>
           </div>
 
-          <div className="h-[250px] w-full">
+          <div className="h-[248px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={onboardingTrends} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.15} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" />
                 <XAxis
                   dataKey="month"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: "var(--color-text-secondary, #786154)" }}
+                  tick={{ fontSize: 11, fill: "var(--color-text-muted)" }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: "var(--color-text-secondary, #786154)" }}
+                  tick={{ fontSize: 11, fill: "var(--color-text-muted)" }}
                 />
                 <Tooltip content={<CustomChartTooltip />} />
                 <Legend
@@ -540,17 +489,17 @@ export default function DashboardPage() {
                 />
                 <Bar
                   dataKey="leads"
-                  name="Leads Received"
-                  fill="#94a3b8"
+                  name="Leads received"
+                  fill="#a89f93"
                   radius={[4, 4, 0, 0]}
-                  maxBarSize={28}
+                  maxBarSize={24}
                 />
                 <Bar
                   dataKey="restaurants"
-                  name="Restaurants Onboarded"
+                  name="Restaurants onboarded"
                   fill="#d9480f"
                   radius={[4, 4, 0, 0]}
-                  maxBarSize={28}
+                  maxBarSize={24}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -558,46 +507,50 @@ export default function DashboardPage() {
         </div>
 
         {/* Chart 4: Lead Pipeline Funnel */}
-        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-xs">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-surface rounded-2xl border border-theme p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="flex items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-base font-bold text-theme flex items-center gap-2">
-                <Activity size={18} className="text-purple-600" />
-                <span>Prospect Conversion Funnel</span>
+              <h2 className="text-base font-medium text-theme">
+                Prospect funnel
               </h2>
               <p className="text-xs text-secondary mt-0.5">
-                Distribution of prospective restaurants across sales stages
+                Distribution of prospective outlets by stage
               </p>
             </div>
             <Link
               to="/leads"
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-0.5"
+              className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-0.5"
             >
-              <span>Manage Leads</span>
-              <ChevronRight size={14} />
+              <span>Manage leads</span>
+              <ChevronRight size={14} strokeWidth={1.5} />
             </Link>
           </div>
 
-          <div className="h-[250px] w-full">
+          <div className="h-[248px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={leadsFunnel}
                 layout="vertical"
                 margin={{ top: 5, right: 20, left: 20, bottom: 5 }}
               >
-                <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.15} />
-                <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--color-border)" />
+                <XAxis
+                  type="number"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fill: "var(--color-text-muted)" }}
+                />
                 <YAxis
                   dataKey="stage"
                   type="category"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fill: "var(--color-text-secondary, #786154)" }}
+                  tick={{ fontSize: 11, fill: "var(--color-text-secondary)" }}
                 />
-                <Tooltip content={<CustomChartTooltip suffix=" Leads" />} />
-                <Bar dataKey="count" name="Leads in Stage" radius={[0, 6, 6, 0]} maxBarSize={20}>
+                <Tooltip content={<CustomChartTooltip suffix=" leads" />} />
+                <Bar dataKey="count" name="Leads in stage" radius={[0, 4, 4, 0]} maxBarSize={18}>
                   {leadsFunnel.map((entry, index) => (
-                    <Cell key={`funnel-cell-${index}`} fill={entry.fill} />
+                    <Cell key={`funnel-cell-${index}`} fill={entry.fill || "#d9480f"} />
                   ))}
                 </Bar>
               </BarChart>
@@ -606,65 +559,65 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ─── 5. TOP RESTAURANTS & RECENT LEADS (REAL DB DATA) ─────────── */}
+      {/* ─── 5. TOP RESTAURANTS & RECENT LEADS ─────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Table 1: Top Performing Restaurants */}
-        <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-xs">
-          <div className="p-4 border-b border-theme flex items-center justify-between bg-surface-secondary/30">
+        <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="px-5 py-4 border-b border-theme flex items-center justify-between gap-2">
             <div>
-              <h3 className="font-bold text-sm text-theme flex items-center gap-2">
-                <Building2 size={16} className="text-blue-600" />
-                <span>Top Performing Restaurants</span>
+              <h3 className="font-medium text-sm text-theme">
+                Top performing restaurants
               </h3>
-              <p className="text-[11px] text-secondary">
-                Ranked by cumulative dining orders and gross merchandise value
+              <p className="text-xs text-muted mt-0.5">
+                Ranked by cumulative dining orders and GMV
               </p>
             </div>
             <Link
               to="/restaurants"
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-0.5"
+              className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-0.5 shrink-0"
             >
-              <span>View All</span>
-              <ChevronRight size={14} />
+              <span>View all</span>
+              <ChevronRight size={14} strokeWidth={1.5} />
             </Link>
           </div>
 
-          <div className="divide-y divide-theme/60">
+          <div className="divide-y divide-theme-faded">
             {topRestaurants.length === 0 ? (
-              <div className="p-8 text-center text-secondary text-xs">
-                No onboarded restaurants found in database.
+              <div className="p-8 text-center text-muted text-xs">
+                No onboarded restaurants found
               </div>
             ) : (
               topRestaurants.map((r) => (
                 <div
                   key={r._id}
-                  className="p-3.5 flex items-center justify-between gap-3 hover:bg-surface-secondary/40 transition-colors"
+                  className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-surface-raised/45 transition-colors duration-150"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-xs text-theme truncate">{r.name}</p>
-                    <p className="text-[11px] text-secondary truncate mt-0.5 flex items-center gap-2">
-                      <span className="font-semibold text-primary">{r.plan}</span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <MapPin size={11} /> {r.city}
+                    <p className="font-medium text-sm text-theme truncate">{r.name}</p>
+                    <p className="text-xs text-muted truncate mt-0.5 flex items-center gap-2">
+                      <span className="text-secondary">{r.plan}</span>
+                      <span>·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin size={12} strokeWidth={1.5} />
+                        {r.city}
                       </span>
-                      <span>•</span>
-                      <span>{r.tableCount} Tables</span>
+                      <span>·</span>
+                      <span className="font-mono-tabular">{r.tableCount} tables</span>
                     </p>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <p className="font-bold text-xs text-theme">
-                      ₹{r.totalGmv.toLocaleString()} <span className="text-[10px] text-secondary font-normal">({r.totalOrders} ord)</span>
+                    <p className="font-medium font-mono-tabular text-xs text-theme">
+                      ₹{r.totalGmv.toLocaleString()}{" "}
+                      <span className="text-muted font-normal">({r.totalOrders})</span>
                     </p>
-                    <span
-                      className={`inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full mt-0.5 ${
-                        r.status === "active"
-                          ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
-                          : "bg-red-500/10 text-red-600 border border-red-500/20"
-                      }`}
-                    >
-                      {r.status}
+                    <span className="inline-flex items-center gap-1.5 text-xs text-secondary mt-1">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          r.status === "active" ? "bg-[#16a34a]" : "bg-[#dc2626]"
+                        }`}
+                      />
+                      <span className="capitalize">{r.status}</span>
                     </span>
                   </div>
                 </div>
@@ -673,58 +626,58 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Table 2: Newest Inbound Leads */}
-        <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-xs">
-          <div className="p-4 border-b border-theme flex items-center justify-between bg-surface-secondary/30">
+        {/* Table 2: Recent Prospective Leads */}
+        <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="px-5 py-4 border-b border-theme flex items-center justify-between gap-2">
             <div>
-              <h3 className="font-bold text-sm text-theme flex items-center gap-2">
-                <Sparkles size={16} className="text-purple-600" />
-                <span>Recent Prospective Leads</span>
+              <h3 className="font-medium text-sm text-theme">
+                Recent prospective leads
               </h3>
-              <p className="text-[11px] text-secondary">
-                Latest restaurant owners requesting platform onboarding
+              <p className="text-xs text-muted mt-0.5">
+                Latest restaurant owners requesting onboarding
               </p>
             </div>
             <Link
               to="/leads"
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-0.5"
+              className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-0.5 shrink-0"
             >
-              <span>View All Leads</span>
-              <ChevronRight size={14} />
+              <span>View all</span>
+              <ChevronRight size={14} strokeWidth={1.5} />
             </Link>
           </div>
 
-          <div className="divide-y divide-theme/60">
+          <div className="divide-y divide-theme-faded">
             {recentLeads.length === 0 ? (
-              <div className="p-8 text-center text-secondary text-xs">
-                No prospective leads found in database.
+              <div className="p-8 text-center text-muted text-xs">
+                No prospective leads found
               </div>
             ) : (
               recentLeads.map((lead) => (
                 <div
                   key={lead._id}
-                  className="p-3.5 flex items-center justify-between gap-3 hover:bg-surface-secondary/40 transition-colors"
+                  className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-surface-raised/45 transition-colors duration-150"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-xs text-theme truncate">
+                    <p className="font-medium text-sm text-theme truncate">
                       {lead.restaurantName}
                     </p>
-                    <p className="text-[11px] text-secondary truncate mt-0.5">
-                      Contact: {lead.contactPerson || "Owner"} • {lead.city}
+                    <p className="text-xs text-muted truncate mt-0.5">
+                      {lead.contactPerson || "Owner"} · {lead.city}
                     </p>
                   </div>
 
                   <div className="text-right shrink-0 flex items-center gap-2.5">
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-surface-secondary text-secondary border border-theme">
+                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-secondary capitalize">
                       {lead.stage}
                     </span>
                     {lead.phone && (
                       <a
                         href={`tel:${lead.phone}`}
-                        className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                        className="w-7 h-7 rounded-lg border border-theme bg-surface hover:bg-surface-raised text-secondary hover:text-primary flex items-center justify-center transition-colors duration-150"
                         title={`Call ${lead.phone}`}
+                        aria-label={`Call ${lead.phone}`}
                       >
-                        <PhoneCall size={13} />
+                        <PhoneCall size={14} strokeWidth={1.5} />
                       </a>
                     )}
                   </div>
@@ -738,59 +691,59 @@ export default function DashboardPage() {
       {/* ─── 6. EXPIRING SUBSCRIPTIONS & RECENT INVOICES ──────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Table 3: Expiring Soon */}
-        <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-xs flex flex-col">
-          <div className="p-4 border-b border-theme flex items-center justify-between bg-surface-secondary/30">
+        <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col">
+          <div className="px-5 py-4 border-b border-theme flex items-center justify-between gap-2">
             <div>
-              <h3 className="font-bold text-sm text-theme flex items-center gap-2">
-                <Clock size={16} className="text-amber-500" />
-                <span>Expiring Soon (Next 30 Days)</span>
+              <h3 className="font-medium text-sm text-theme">
+                Expiring in 30 days
               </h3>
-              <p className="text-[11px] text-secondary">
-                Restaurants requiring renewal outreach to prevent service interruptions
+              <p className="text-xs text-muted mt-0.5">
+                Accounts scheduled for renewal outreach
               </p>
             </div>
             <Link
               to="/subscriptions"
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-0.5"
+              className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-0.5 shrink-0"
             >
               <span>Renewals</span>
-              <ChevronRight size={14} />
+              <ChevronRight size={14} strokeWidth={1.5} />
             </Link>
           </div>
 
-          <div className="divide-y divide-theme/60 flex-1">
+          <div className="divide-y divide-theme-faded flex-1">
             {expiringSoon.length === 0 ? (
-              <div className="p-8 text-center text-secondary text-xs">
-                <CheckCircle2 size={24} className="mx-auto text-emerald-500 mb-2 opacity-80" />
-                No subscriptions expiring in the next 30 days!
+              <div className="p-8 text-center text-muted text-xs">
+                <CheckCircle2 size={20} strokeWidth={1.5} className="mx-auto text-[#16a34a] mb-2" />
+                No subscriptions expiring in the next 30 days
               </div>
             ) : (
               expiringSoon.map((sub) => (
                 <div
                   key={sub._id}
-                  className="p-3.5 flex items-center justify-between gap-3 hover:bg-surface-secondary/40 transition-colors"
+                  className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-surface-raised/45 transition-colors duration-150"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-xs text-theme truncate">
+                    <p className="font-medium text-sm text-theme truncate">
                       {sub.restaurantName}
                     </p>
-                    <p className="text-[11px] text-secondary truncate mt-0.5">
-                      {sub.packageName} • ₹{sub.price}
+                    <p className="text-xs text-muted font-mono-tabular truncate mt-0.5">
+                      {sub.packageName} · ₹{sub.price}
                     </p>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span
-                      className={`inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
-                        sub.daysLeft <= 3
-                          ? "bg-red-500/10 text-red-600 border border-red-500/20 animate-pulse"
-                          : "bg-amber-500/10 text-amber-600 border border-amber-500/20"
-                      }`}
-                    >
-                      {sub.daysLeft <= 0 ? "Expires today" : `${sub.daysLeft} days left`}
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium font-mono-tabular text-theme">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          sub.daysLeft <= 3 ? "bg-[#dc2626]" : "bg-amber-500"
+                        }`}
+                      />
+                      <span>
+                        {sub.daysLeft <= 0 ? "Expires today" : `${sub.daysLeft} days left`}
+                      </span>
                     </span>
-                    <p className="text-[10px] text-secondary mt-0.5">
-                      Ends {new Date(sub.endDate).toLocaleDateString()}
+                    <p className="text-xs text-muted font-mono-tabular mt-0.5">
+                      {new Date(sub.endDate).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
@@ -800,61 +753,61 @@ export default function DashboardPage() {
         </div>
 
         {/* Table 4: Recent Subscription Transactions & Payments */}
-        <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-xs flex flex-col">
-          <div className="p-4 border-b border-theme flex items-center justify-between bg-surface-secondary/30">
+        <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col">
+          <div className="px-5 py-4 border-b border-theme flex items-center justify-between gap-2">
             <div>
-              <h3 className="font-bold text-sm text-theme flex items-center gap-2">
-                <CreditCard size={16} className="text-emerald-600" />
-                <span>Recent Subscription Invoices & Renewals</span>
+              <h3 className="font-medium text-sm text-theme">
+                Recent invoices and renewals
               </h3>
-              <p className="text-[11px] text-secondary">
-                Latest payment proofs & subscription activations
+              <p className="text-xs text-muted mt-0.5">
+                Latest payment proofs and subscription activations
               </p>
             </div>
             <Link
               to="/subscriptions"
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-0.5"
+              className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-0.5 shrink-0"
             >
-              <span>View All</span>
-              <ChevronRight size={14} />
+              <span>View all</span>
+              <ChevronRight size={14} strokeWidth={1.5} />
             </Link>
           </div>
 
-          <div className="divide-y divide-theme/60 flex-1">
+          <div className="divide-y divide-theme-faded flex-1">
             {recentTransactions.length === 0 ? (
-              <div className="p-8 text-center text-secondary text-xs">
-                <CheckCircle2 size={24} className="mx-auto text-secondary/60 mb-2" />
-                No renewal requests or manual transactions pending.
+              <div className="p-8 text-center text-muted text-xs">
+                <Clock size={20} strokeWidth={1.5} className="mx-auto text-muted mb-2" />
+                No renewal requests or pending invoices
               </div>
             ) : (
               recentTransactions.map((tx) => (
                 <div
                   key={tx._id}
-                  className="p-3.5 flex items-center justify-between gap-3 hover:bg-surface-secondary/40 transition-colors"
+                  className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-surface-raised/45 transition-colors duration-150"
                 >
                   <div className="min-w-0">
-                    <p className="font-bold text-xs text-theme truncate">
+                    <p className="font-medium text-sm text-theme truncate">
                       {tx.restaurantName}
                     </p>
-                    <p className="text-[11px] text-secondary truncate mt-0.5">
-                      {tx.planName} • Ref: {tx.transactionRef || "Direct / Free"}
+                    <p className="text-xs text-muted font-mono-tabular truncate mt-0.5">
+                      {tx.planName} · {tx.transactionRef || "Direct"}
                     </p>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <p className="font-bold text-xs text-theme">
+                    <p className="font-medium font-mono-tabular text-xs text-theme">
                       ₹{(Number(tx.amount) || 0).toLocaleString()}
                     </p>
-                    <span
-                      className={`inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full mt-0.5 ${
-                        ['confirmed', 'approved'].includes(tx.status)
-                          ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
-                          : tx.status === "rejected"
-                          ? "bg-red-500/10 text-red-600 border border-red-500/20"
-                          : "bg-amber-500/10 text-amber-600 border border-amber-500/20"
-                      }`}
-                    >
-                      {tx.status}
+                    <span className="inline-flex items-center gap-1.5 text-xs text-secondary mt-1">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          ["confirmed", "approved"].includes(tx.status)
+                            ? "bg-[#16a34a]"
+                            : tx.status === "rejected"
+                            ? "bg-[#dc2626]"
+                            : "bg-amber-500"
+                        }`}
+                      />
+                      <span className="capitalize">{tx.status}</span>
                     </span>
                   </div>
                 </div>

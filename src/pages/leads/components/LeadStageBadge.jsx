@@ -1,17 +1,12 @@
 import { leadStages } from "../data/leadData";
 
 export default function LeadStageBadge({ stage }) {
-  const stageInfo = leadStages.find(s => s.value === stage) || { label: stage, color: "#94a3b8" };
+  const stageInfo = leadStages.find(s => s.value === stage) || { label: stage, color: "#7b7266" };
   
   return (
-    <span 
-      className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
-      style={{ 
-        backgroundColor: `${stageInfo.color}20`,
-        color: stageInfo.color
-      }}
-    >
-      {stageInfo.label}
+    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme">
+      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: stageInfo.color }} />
+      <span>{stageInfo.label}</span>
     </span>
   );
 }

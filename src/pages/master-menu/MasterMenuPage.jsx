@@ -279,37 +279,37 @@ export default function MasterMenuPage() {
   const activeCategories = categories.filter(c => c.status === 'active' || !c.status);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-7rem)]">
+    <div className="flex flex-col min-h-[calc(100vh-8rem)] lg:h-[calc(100vh-8rem)]">
       {/* Master Menu Card */}
-      <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-xl overflow-hidden shadow-sm">
+      <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         {/* Tabs Bar */}
-        <div className="flex-none border-b border-theme flex bg-surface">
+        <div className="flex-none border-b border-theme flex bg-surface px-4">
           <button
             onClick={() => handleTabChange("categories")}
-            className={`px-6 py-3.5 text-sm font-medium transition-colors cursor-pointer flex items-center gap-2 ${
+            className={`px-4 py-3.5 text-sm font-medium transition-colors duration-150 cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
               activeTab === "categories"
-                ? "border-b-2 border-primary text-primary"
-                : "text-secondary hover:text-theme"
+                ? "border-primary text-theme"
+                : "border-transparent text-secondary hover:text-theme"
             }`}
           >
             <span>Categories</span>
-            <span className={`text-xs px-2 py-0.5 rounded-full ${
-              activeTab === "categories" ? "bg-primary-light/50 text-primary font-semibold" : "bg-primary-light/20 text-secondary"
+            <span className={`text-xs font-mono-tabular px-2 py-0.5 rounded-md ${
+              activeTab === "categories" ? "bg-surface-raised text-theme border border-theme" : "text-muted"
             }`}>
               {categories.length}
             </span>
           </button>
           <button
             onClick={() => handleTabChange("items")}
-            className={`px-6 py-3.5 text-sm font-medium transition-colors cursor-pointer flex items-center gap-2 ${
+            className={`px-4 py-3.5 text-sm font-medium transition-colors duration-150 cursor-pointer flex items-center gap-2 border-b-2 -mb-px ${
               activeTab === "items"
-                ? "border-b-2 border-primary text-primary"
-                : "text-secondary hover:text-theme"
+                ? "border-primary text-theme"
+                : "border-transparent text-secondary hover:text-theme"
             }`}
           >
-            <span>Menu Items</span>
-            <span className={`text-xs px-2 py-0.5 rounded-full ${
-              activeTab === "items" ? "bg-primary-light/50 text-primary font-semibold" : "bg-primary-light/20 text-secondary"
+            <span>Menu items</span>
+            <span className={`text-xs font-mono-tabular px-2 py-0.5 rounded-md ${
+              activeTab === "items" ? "bg-surface-raised text-theme border border-theme" : "text-muted"
             }`}>
               {items.length}
             </span>
@@ -318,35 +318,35 @@ export default function MasterMenuPage() {
 
         {/* Search & Filter Toolbar */}
         <div className="flex-none p-4 border-b border-theme flex flex-wrap items-center justify-between gap-3 bg-surface">
-          <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[280px]">
-            <div className="w-64 min-w-[180px]">
+          <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
+            <div className="w-full sm:w-64">
               <SearchInput 
                 value={searchQuery}
                 onChange={handleSearchChange}
-                placeholder={`Search ${activeTab === "categories" ? "categories" : "menu items"}...`} 
+                placeholder={`Search ${activeTab === "categories" ? "categories" : "menu items"}`} 
               />
             </div>
 
             {/* Category Filter (Menu Items Tab Only) */}
             {activeTab === "items" && (
-              <div className="w-52">
+              <div className="w-full sm:w-52">
                 <Select
                   value={categoryFilter}
                   onChange={handleCategoryFilterChange}
                   options={categoryFilterOptions}
-                  placeholder="Filter Category..."
+                  placeholder="All categories"
                   isSearchable={true}
                 />
               </div>
             )}
 
             {/* Status Filter */}
-            <div className="w-40">
+            <div className="w-full sm:w-40">
               <Select
                 value={statusFilter}
                 onChange={handleStatusFilterChange}
                 options={statusFilterOptions}
-                placeholder="Filter Status..."
+                placeholder="All status"
                 isSearchable={false}
               />
             </div>
@@ -355,22 +355,22 @@ export default function MasterMenuPage() {
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-secondary hover:text-theme bg-primary-light/20 hover:bg-primary-light/40 rounded-lg transition-colors cursor-pointer h-[38px]"
-                title="Reset all filters"
+                className="flex items-center gap-1.5 px-3 text-xs font-medium text-secondary hover:text-theme bg-surface-raised hover:bg-surface-raised/80 border border-theme rounded-lg transition-colors duration-150 cursor-pointer h-9"
+                title="Reset filters"
               >
-                <RotateCcw size={14} />
+                <RotateCcw size={14} strokeWidth={1.5} />
                 <span>Reset</span>
               </button>
             )}
 
-            <Button onClick={handleAdd} className="flex items-center gap-1.5 whitespace-nowrap">
-              <Plus size={18} />
-              Add {activeTab === "categories" ? "Category" : "Menu Item"}
+            <Button onClick={handleAdd} className="whitespace-nowrap">
+              <Plus size={16} strokeWidth={1.5} />
+              <span>Add {activeTab === "categories" ? "category" : "menu item"}</span>
             </Button>
           </div>
 
-          <div className="text-xs text-secondary font-medium">
-            Showing <span className="text-theme font-semibold">{activeTab === "categories" ? filteredCategories.length : filteredItems.length}</span> {activeTab === "categories" ? "categories" : "menu items"}
+          <div className="text-xs font-mono-tabular text-muted">
+            <span className="text-theme font-medium">{activeTab === "categories" ? filteredCategories.length : filteredItems.length}</span> {activeTab === "categories" ? "categories" : "items"}
           </div>
         </div>
 
@@ -508,18 +508,18 @@ function CategoriesTable({ categories, onEdit, onToggleStatus, hasActiveFilters 
   if (!categories.length) {
     return (
       <table className="w-full text-left border-collapse">
-        <thead className="bg-primary-light/20 border-b border-theme sticky top-0 z-10 backdrop-blur-sm bg-surface/95">
+        <thead className="bg-surface border-b border-theme sticky top-0 z-10">
           <tr>
-            <th className="px-6 py-3.5 text-sm font-medium text-theme">Category Name</th>
-            <th className="px-6 py-3.5 text-sm font-medium text-theme">Description</th>
-            <th className="px-6 py-3.5 text-sm font-medium text-theme">Status</th>
-            <th className="px-6 py-3.5 text-sm font-medium text-theme text-right">Actions</th>
+            <th className="px-6 py-3 text-xs font-medium text-muted">Category</th>
+            <th className="px-6 py-3 text-xs font-medium text-muted">Description</th>
+            <th className="px-6 py-3 text-xs font-medium text-muted">Status</th>
+            <th className="px-6 py-3 text-xs font-medium text-muted text-right">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td colSpan={4} className="px-6 py-20 text-center text-secondary">
-              {hasActiveFilters ? "No categories found matching your filters." : "No categories found."}
+            <td colSpan={4} className="px-6 py-20 text-center text-sm text-muted">
+              {hasActiveFilters ? "No categories match your filters" : "No categories found"}
             </td>
           </tr>
         </tbody>
@@ -529,20 +529,20 @@ function CategoriesTable({ categories, onEdit, onToggleStatus, hasActiveFilters 
 
   return (
     <table className="w-full text-left border-collapse">
-      <thead className="bg-primary-light/20 border-b border-theme sticky top-0 z-10 backdrop-blur-sm bg-surface/95">
+      <thead className="bg-surface border-b border-theme sticky top-0 z-10">
         <tr>
-          <th className="px-6 py-3.5 text-sm font-medium text-theme">Category Name</th>
-          <th className="px-6 py-3.5 text-sm font-medium text-theme">Description</th>
-          <th className="px-6 py-3.5 text-sm font-medium text-theme">Status</th>
-          <th className="px-6 py-3.5 text-sm font-medium text-theme text-right">Actions</th>
+          <th className="px-6 py-3 text-xs font-medium text-muted">Category</th>
+          <th className="px-6 py-3 text-xs font-medium text-muted">Description</th>
+          <th className="px-6 py-3 text-xs font-medium text-muted">Status</th>
+          <th className="px-6 py-3 text-xs font-medium text-muted text-right">Actions</th>
         </tr>
       </thead>
       <tbody>
         {categories.map((cat) => (
-          <tr key={cat._id} className="border-b border-theme hover:bg-primary-light/10 transition-colors">
-            <td className="px-6 py-3.5 text-sm font-semibold text-theme">
+          <tr key={cat._id} className="border-b border-theme-faded hover:bg-surface-raised/45 transition-colors duration-150">
+            <td className="px-6 py-3.5 text-sm font-medium text-theme">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary/10 rounded-lg overflow-hidden flex items-center justify-center text-primary font-medium shrink-0 border border-theme">
+                <div className="w-9 h-9 bg-surface-raised rounded-lg overflow-hidden flex items-center justify-center text-secondary font-medium text-xs shrink-0 border border-theme">
                   {cat.image ? (
                     <img 
                       src={cat.image.startsWith('http') ? cat.image : `${getBackendOrigin()}${cat.image}`} 
@@ -556,44 +556,40 @@ function CategoriesTable({ categories, onEdit, onToggleStatus, hasActiveFilters 
                 <span>{cat.name}</span>
               </div>
             </td>
-            <td className="px-6 py-3.5 text-sm text-secondary">{cat.description || "-"}</td>
+            <td className="px-6 py-3.5 text-xs text-secondary">{cat.description || "-"}</td>
             <td className="px-6 py-3.5 text-sm">
               <button
                 onClick={() => onToggleStatus(cat)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-all hover:opacity-85 ${
-                  cat.status === 'active' || !cat.status 
-                    ? 'bg-green-500/15 text-green-600 dark:text-green-400 hover:bg-green-500/25' 
-                    : 'bg-red-500/15 text-red-600 dark:text-red-400 hover:bg-red-500/25'
-                }`}
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150"
                 title={`Click to mark as ${cat.status === 'active' || !cat.status ? 'inactive' : 'active'}`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${cat.status === 'active' || !cat.status ? 'bg-green-500' : 'bg-red-500'}`}></span>
-                {cat.status || 'active'}
+                <span className={`w-1.5 h-1.5 rounded-full ${cat.status === 'active' || !cat.status ? 'bg-[#16a34a]' : 'bg-[#dc2626]'}`} />
+                <span className="capitalize">{cat.status || 'active'}</span>
               </button>
             </td>
             <td className="px-6 py-3.5 text-right">
               <div className="flex items-center justify-end gap-1.5">
                 <button 
                   onClick={() => onToggleStatus(cat)} 
-                  className={`p-1.5 rounded-lg transition-colors cursor-pointer flex items-center justify-center ${
+                  className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer flex items-center justify-center ${
                     cat.status === 'active' || !cat.status
-                      ? 'text-green-600 hover:bg-green-500/10 dark:text-green-400'
-                      : 'text-secondary hover:text-red-500 hover:bg-red-500/10'
+                      ? 'text-[#16a34a] hover:bg-emerald-500/10'
+                      : 'text-muted hover:text-red-600 hover:bg-red-500/10'
                   }`}
-                  title={cat.status === 'active' || !cat.status ? 'Deactivate Category' : 'Activate Category'}
+                  title={cat.status === 'active' || !cat.status ? 'Deactivate category' : 'Activate category'}
                 >
                   {cat.status === 'active' || !cat.status ? (
-                    <ToggleRight size={20} className="text-green-600 dark:text-green-400" />
+                    <ToggleRight size={18} strokeWidth={1.5} />
                   ) : (
-                    <ToggleLeft size={20} className="text-secondary" />
+                    <ToggleLeft size={18} strokeWidth={1.5} />
                   )}
                 </button>
                 <button 
                   onClick={() => onEdit(cat)} 
-                  className="p-1.5 text-secondary hover:text-theme hover:bg-primary-light/40 rounded-lg transition-colors cursor-pointer"
-                  title="Edit Category"
+                  className="p-1.5 text-muted hover:text-theme hover:bg-surface-raised rounded-lg transition-colors duration-150 cursor-pointer"
+                  title="Edit category"
                 >
-                  <Edit2 size={16} />
+                  <Edit2 size={15} strokeWidth={1.5} />
                 </button>
               </div>
             </td>
@@ -608,19 +604,19 @@ function ItemsTable({ items, onEdit, onToggleStatus, hasActiveFilters }) {
   if (!items.length) {
     return (
       <table className="w-full text-left border-collapse">
-        <thead className="bg-primary-light/20 border-b border-theme sticky top-0 z-10 backdrop-blur-sm bg-surface/95">
+        <thead className="bg-surface border-b border-theme sticky top-0 z-10">
           <tr>
-            <th className="px-6 py-3.5 text-sm font-medium text-theme">Item Name</th>
-            <th className="px-6 py-3.5 text-sm font-medium text-theme">Category</th>
-            <th className="px-6 py-3.5 text-sm font-medium text-theme">Description</th>
-            <th className="px-6 py-3.5 text-sm font-medium text-theme">Status</th>
-            <th className="px-6 py-3.5 text-sm font-medium text-theme text-right">Actions</th>
+            <th className="px-6 py-3 text-xs font-medium text-muted">Item</th>
+            <th className="px-6 py-3 text-xs font-medium text-muted">Category</th>
+            <th className="px-6 py-3 text-xs font-medium text-muted">Description</th>
+            <th className="px-6 py-3 text-xs font-medium text-muted">Status</th>
+            <th className="px-6 py-3 text-xs font-medium text-muted text-right">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td colSpan={5} className="px-6 py-20 text-center text-secondary">
-              {hasActiveFilters ? "No menu items found matching your filters." : "No menu items found."}
+            <td colSpan={5} className="px-6 py-20 text-center text-sm text-muted">
+              {hasActiveFilters ? "No menu items match your filters" : "No menu items found"}
             </td>
           </tr>
         </tbody>
@@ -630,21 +626,21 @@ function ItemsTable({ items, onEdit, onToggleStatus, hasActiveFilters }) {
 
   return (
     <table className="w-full text-left border-collapse">
-      <thead className="bg-primary-light/20 border-b border-theme sticky top-0 z-10 backdrop-blur-sm bg-surface/95">
+      <thead className="bg-surface border-b border-theme sticky top-0 z-10">
         <tr>
-          <th className="px-6 py-3.5 text-sm font-medium text-theme">Item Name</th>
-          <th className="px-6 py-3.5 text-sm font-medium text-theme">Category</th>
-          <th className="px-6 py-3.5 text-sm font-medium text-theme">Description</th>
-          <th className="px-6 py-3.5 text-sm font-medium text-theme">Status</th>
-          <th className="px-6 py-3.5 text-sm font-medium text-theme text-right">Actions</th>
+          <th className="px-6 py-3 text-xs font-medium text-muted">Item</th>
+          <th className="px-6 py-3 text-xs font-medium text-muted">Category</th>
+          <th className="px-6 py-3 text-xs font-medium text-muted">Description</th>
+          <th className="px-6 py-3 text-xs font-medium text-muted">Status</th>
+          <th className="px-6 py-3 text-xs font-medium text-muted text-right">Actions</th>
         </tr>
       </thead>
       <tbody>
         {items.map((item) => (
-          <tr key={item._id} className="border-b border-theme hover:bg-primary-light/10 transition-colors">
+          <tr key={item._id} className="border-b border-theme-faded hover:bg-surface-raised/45 transition-colors duration-150">
             <td className="px-6 py-3.5 text-sm font-medium text-theme">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-primary/10 rounded-lg overflow-hidden flex items-center justify-center text-primary font-medium shrink-0">
+                <div className="w-9 h-9 bg-surface-raised border border-theme rounded-lg overflow-hidden flex items-center justify-center text-secondary font-medium text-xs shrink-0">
                   {item.image ? (
                     <img 
                       src={item.image.startsWith('http') ? item.image : `${getBackendOrigin()}${item.image}`} 
@@ -655,54 +651,50 @@ function ItemsTable({ items, onEdit, onToggleStatus, hasActiveFilters }) {
                     (item.name || 'M').charAt(0).toUpperCase()
                   )}
                 </div>
-                <span className="font-semibold">{item.name}</span>
+                <span className="font-medium">{item.name}</span>
               </div>
             </td>
             <td className="px-6 py-3.5 text-sm text-secondary">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-light/30 text-theme text-xs font-medium">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-secondary text-xs font-medium">
                 {item.categoryId?.name || 'Uncategorized'}
               </span>
             </td>
-            <td className="px-6 py-3.5 text-sm text-secondary max-w-xs truncate" title={item.description || ''}>
+            <td className="px-6 py-3.5 text-xs text-secondary max-w-xs truncate" title={item.description || ''}>
               {item.description || "-"}
             </td>
             <td className="px-6 py-3.5 text-sm">
               <button
                 onClick={() => onToggleStatus(item)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-all hover:opacity-85 ${
-                  item.status === 'active' || !item.status 
-                    ? 'bg-green-500/15 text-green-600 dark:text-green-400 hover:bg-green-500/25' 
-                    : 'bg-red-500/15 text-red-600 dark:text-red-400 hover:bg-red-500/25'
-                }`}
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150"
                 title={`Click to mark as ${item.status === 'active' || !item.status ? 'inactive' : 'active'}`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${item.status === 'active' || !item.status ? 'bg-green-500' : 'bg-red-500'}`}></span>
-                {item.status || 'active'}
+                <span className={`w-1.5 h-1.5 rounded-full ${item.status === 'active' || !item.status ? 'bg-[#16a34a]' : 'bg-[#dc2626]'}`} />
+                <span className="capitalize">{item.status || 'active'}</span>
               </button>
             </td>
             <td className="px-6 py-3.5 text-right">
               <div className="flex items-center justify-end gap-1.5">
                 <button 
                   onClick={() => onToggleStatus(item)} 
-                  className={`p-1.5 rounded-lg transition-colors cursor-pointer flex items-center justify-center ${
+                  className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer flex items-center justify-center ${
                     item.status === 'active' || !item.status
-                      ? 'text-green-600 hover:bg-green-500/10 dark:text-green-400'
-                      : 'text-secondary hover:text-red-500 hover:bg-red-500/10'
+                      ? 'text-[#16a34a] hover:bg-emerald-500/10'
+                      : 'text-muted hover:text-red-600 hover:bg-red-500/10'
                   }`}
-                  title={item.status === 'active' || !item.status ? 'Deactivate Item' : 'Activate Item'}
+                  title={item.status === 'active' || !item.status ? 'Deactivate item' : 'Activate item'}
                 >
                   {item.status === 'active' || !item.status ? (
-                    <ToggleRight size={20} className="text-green-600 dark:text-green-400" />
+                    <ToggleRight size={18} strokeWidth={1.5} />
                   ) : (
-                    <ToggleLeft size={20} className="text-secondary" />
+                    <ToggleLeft size={18} strokeWidth={1.5} />
                   )}
                 </button>
                 <button 
                   onClick={() => onEdit(item)} 
-                  className="p-1.5 text-secondary hover:text-theme hover:bg-primary-light/40 rounded-lg transition-colors cursor-pointer"
-                  title="Edit Item"
+                  className="p-1.5 text-muted hover:text-theme hover:bg-surface-raised rounded-lg transition-colors duration-150 cursor-pointer"
+                  title="Edit item"
                 >
-                  <Edit2 size={16} />
+                  <Edit2 size={15} strokeWidth={1.5} />
                 </button>
               </div>
             </td>

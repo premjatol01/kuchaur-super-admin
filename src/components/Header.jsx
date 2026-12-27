@@ -1,32 +1,50 @@
 import { useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
 import NotificationDropdown from "./NotificationDropdown";
 
 const ROUTE_TITLES = {
-  "/": { title: "Dashboard", desc: "Overview of platform" },
-  "/master-menu": { title: "Master Menu", desc: "Manage global menu items and categories" },
+  "/": { title: "Platform overview", desc: "Live subscriptions, restaurants, orders and leads" },
+  "/master-menu": { title: "Master menu", desc: "Manage global menu items and categories" },
   "/restaurants": { title: "Restaurants", desc: "Manage all onboarded restaurants" },
-  "/leads": { title: "Leads", desc: "Manage and track restaurant prospects" },
-  "/packages": { title: "Subscription Packages", desc: "Manage available subscription tiers" },
-  "/features": { title: "Feature Management", desc: "Configure features and limits" },
-  "/subscriptions": { title: "Subscriptions", desc: "Track active restaurant subscriptions" },
-  "/qr-config": { title: "QR Configuration", desc: "Global QR code settings" },
-  "/biz-growth": { title: "Biz Growth", desc: "Curate learning resources, videos, and articles for restaurant owners" },
-  "/settings": { title: "Platform Settings", desc: "Manage global platform configuration, branding & maintenance mode" },
-  "/profile": { title: "Super Admin Profile", desc: "Manage super-admin credentials, personal address & security" },
+  "/leads": { title: "Leads", desc: "Track and convert restaurant prospects" },
+  "/packages": { title: "Subscription packages", desc: "Configure available subscription tiers" },
+  "/features": { title: "Feature management", desc: "Configure platform features and limits" },
+  "/subscriptions": { title: "Subscriptions", desc: "Track active restaurant subscriptions and renewals" },
+  "/qr-config": { title: "QR configuration", desc: "Manage QR code templates and scan layout" },
+  "/biz-growth": { title: "Biz growth", desc: "Curate learning resources for restaurant owners" },
+  "/settings": { title: "Platform settings", desc: "Global configuration, branding and maintenance mode" },
+  "/profile": { title: "Account profile", desc: "Manage administrator credentials and security" },
 };
 
-export default function Header() {
+export default function Header({ onOpenMobileMenu }) {
   const location = useLocation();
-  const current = ROUTE_TITLES[location.pathname] || { title: "Super Admin Panel", desc: "" };
+  const current = ROUTE_TITLES[location.pathname] || { title: "Super Admin", desc: "" };
 
   return (
-    <header className="h-16 bg-surface border-b border-theme flex items-center justify-between px-6 shrink-0">
-      <div>
-        <h1 className="text-theme font-semibold text-lg leading-tight">{current.title}</h1>
-        {current.desc && <p className="text-xs text-secondary">{current.desc}</p>}
+    <header className="h-16 bg-surface border-b border-theme flex items-center justify-between gap-4 px-4 sm:px-6 shrink-0">
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={onOpenMobileMenu}
+          aria-label="Open navigation menu"
+          className="lg:hidden h-9 w-9 rounded-lg flex items-center justify-center text-secondary hover:text-theme hover:bg-surface-raised transition-colors duration-150 cursor-pointer shrink-0"
+        >
+          <Menu size={18} strokeWidth={1.5} />
+        </button>
+
+        <div className="min-w-0">
+          <h1 className="text-theme font-medium text-base sm:text-lg leading-tight truncate">
+            {current.title}
+          </h1>
+          {current.desc && (
+            <p className="text-xs text-muted truncate mt-0.5 hidden sm:block">
+              {current.desc}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 shrink-0">
         <NotificationDropdown />
       </div>
     </header>

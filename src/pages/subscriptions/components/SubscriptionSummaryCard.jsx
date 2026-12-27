@@ -1,42 +1,35 @@
-import { Users, CheckCircle, Clock, XCircle, Zap } from "lucide-react";
-
 export default function SubscriptionSummaryCard({ summary }) {
   const pendingCount = summary.pendingVerification || 0;
 
   const cards = [
-    { label: "Total Subscriptions", value: summary.total || 0, icon: Users, color: "bg-blue-500" },
-    { label: "Active", value: summary.active || 0, icon: CheckCircle, color: "bg-green-500" },
-    { label: "Expiring Soon", value: summary.expiring || 0, icon: Clock, color: "bg-orange-500" },
-    { label: "Expired", value: summary.expired || 0, icon: XCircle, color: "bg-red-500" },
+    { label: "Total subscriptions", value: summary.total || 0, dot: "bg-secondary" },
+    { label: "Active", value: summary.active || 0, dot: "bg-[#16a34a]" },
+    { label: "Expiring soon", value: summary.expiring || 0, dot: "bg-amber-500" },
+    { label: "Expired", value: summary.expired || 0, dot: "bg-[#dc2626]" },
     {
-      label: "Pending Verification",
+      label: "Pending verification",
       value: pendingCount,
-      icon: Zap,
-      color: "bg-amber-500",
+      dot: "bg-amber-500",
       alert: pendingCount > 0,
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-      {cards.map(({ label, value, icon: Icon, color, alert }) => (
+    <div className="bg-surface rounded-2xl border border-theme grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-theme-faded shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      {cards.map(({ label, value, dot, alert }) => (
         <div
           key={label}
-          className={`bg-surface border rounded-xl p-3.5 transition-all ${
-            alert
-              ? "border-amber-400 bg-amber-500/10 shadow-xs ring-2 ring-amber-400/20"
-              : "border-theme"
+          className={`px-4 py-3.5 ${
+            alert ? "bg-amber-500/[0.06]" : ""
           }`}
         >
-          <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center shrink-0`}>
-              <Icon size={18} className="text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-2xl font-bold text-theme leading-tight">{value}</p>
-              <p className="text-xs text-secondary truncate">{label}</p>
-            </div>
+          <div className="flex items-center gap-1.5">
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} />
+            <p className="text-xs text-secondary truncate">{label}</p>
           </div>
+          <p className="text-xl sm:text-2xl font-medium font-mono-tabular text-theme mt-1 leading-tight">
+            {Number(value).toLocaleString()}
+          </p>
         </div>
       ))}
     </div>

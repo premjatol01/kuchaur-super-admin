@@ -1,9 +1,7 @@
 import { getBackendOrigin } from "../../utils/network";
 import { useState, useEffect, useCallback } from "react";
 import {
-  TrendingUp,
   Plus,
-  Search,
   Video,
   FileText,
   Newspaper,
@@ -11,11 +9,6 @@ import {
   ExternalLink,
   Pencil,
   Trash2,
-  CheckCircle,
-  XCircle,
-  Eye,
-  Sparkles,
-  Layers
 } from "lucide-react";
 import { toast } from "sonner";
 import { bizGrowthApi } from "../../api/bizGrowth.api";
@@ -26,10 +19,10 @@ import EmptyState from "../../components/ui/EmptyState";
 import BizGrowthModal from "./modals/BizGrowthModal";
 
 const TYPE_CONFIG = {
-  youtube: { label: "YouTube", icon: Video, color: "text-red-600", bg: "bg-red-50/80 text-red-700 border-red-200/60" },
-  blog: { label: "Blog Guide", icon: FileText, color: "text-blue-600", bg: "bg-blue-50/80 text-blue-700 border-blue-200/60" },
-  news: { label: "News", icon: Newspaper, color: "text-emerald-600", bg: "bg-emerald-50/80 text-emerald-700 border-emerald-200/60" },
-  social: { label: "Social", icon: Share2, color: "text-purple-600", bg: "bg-purple-50/80 text-purple-700 border-purple-200/60" },
+  youtube: { label: "YouTube", icon: Video },
+  blog: { label: "Blog guide", icon: FileText },
+  news: { label: "News", icon: Newspaper },
+  social: { label: "Social", icon: Share2 },
 };
 
 export default function BizGrowthPage() {
@@ -131,65 +124,45 @@ export default function BizGrowthPage() {
 
   return (
     <div className="space-y-6">
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-surface rounded-xl border border-theme-faded p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-blue-50 text-blue-600 border border-blue-100/70">
-              <Layers size={20} />
-            </div>
-            <div>
-              <p className="text-xs text-secondary font-medium">Total Resources</p>
-              <p className="text-xl font-bold text-theme">{stats.total || items.length}</p>
-            </div>
-          </div>
+      {/* Quiet Ledger Strip */}
+      <div className="bg-surface rounded-2xl border border-theme grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-theme-faded shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="px-5 py-4">
+          <p className="text-xs text-muted">Total resources</p>
+          <p className="text-xl sm:text-2xl font-medium font-mono-tabular text-theme mt-1">
+            {stats.total || items.length}
+          </p>
         </div>
 
-        <div className="bg-surface rounded-xl border border-theme-faded p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-red-50 text-red-600 border border-red-100/70">
-              <Video size={20} />
-            </div>
-            <div>
-              <p className="text-xs text-secondary font-medium">YouTube Videos</p>
-              <p className="text-xl font-bold text-theme">{stats.youtube || 0}</p>
-            </div>
-          </div>
+        <div className="px-5 py-4">
+          <p className="text-xs text-muted">YouTube videos</p>
+          <p className="text-xl sm:text-2xl font-medium font-mono-tabular text-theme mt-1">
+            {stats.youtube || 0}
+          </p>
         </div>
 
-        <div className="bg-surface rounded-xl border border-theme-faded p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-emerald-50 text-emerald-600 border border-emerald-100/70">
-              <FileText size={20} />
-            </div>
-            <div>
-              <p className="text-xs text-secondary font-medium">Blog Guides</p>
-              <p className="text-xl font-bold text-theme">{stats.blog || 0}</p>
-            </div>
-          </div>
+        <div className="px-5 py-4">
+          <p className="text-xs text-muted">Blog guides</p>
+          <p className="text-xl sm:text-2xl font-medium font-mono-tabular text-theme mt-1">
+            {stats.blog || 0}
+          </p>
         </div>
 
-        <div className="bg-surface rounded-xl border border-theme-faded p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-purple-50 text-purple-600 border border-purple-100/70">
-              <Share2 size={20} />
-            </div>
-            <div>
-              <p className="text-xs text-secondary font-medium">News & Social</p>
-              <p className="text-xl font-bold text-theme">{(stats.news || 0) + (stats.social || 0)}</p>
-            </div>
-          </div>
+        <div className="px-5 py-4">
+          <p className="text-xs text-muted">News and social</p>
+          <p className="text-xl sm:text-2xl font-medium font-mono-tabular text-theme mt-1">
+            {(stats.news || 0) + (stats.social || 0)}
+          </p>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <div className="bg-surface rounded-xl border border-theme-faded p-4 shadow-xs">
+      <div className="bg-surface rounded-2xl border border-theme p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <div className="flex flex-col sm:flex-row items-center gap-3">
           <div className="flex-1 w-full">
             <SearchInput
               value={search}
               onChange={setSearch}
-              placeholder="Search resources by title, topic, or source..."
+              placeholder="Search resources"
             />
           </div>
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full sm:w-auto">
@@ -198,11 +171,11 @@ export default function BizGrowthPage() {
                 value={typeFilter}
                 onChange={setTypeFilter}
                 options={[
-                  { value: "all", label: "All Types" },
-                  { value: "youtube", label: "YouTube Videos" },
-                  { value: "blog", label: "Blog Guides" },
-                  { value: "news", label: "Industry News" },
-                  { value: "social", label: "Social Media" },
+                  { value: "all", label: "All types" },
+                  { value: "youtube", label: "YouTube videos" },
+                  { value: "blog", label: "Blog guides" },
+                  { value: "news", label: "Industry news" },
+                  { value: "social", label: "Social media" },
                 ]}
               />
             </div>
@@ -211,7 +184,7 @@ export default function BizGrowthPage() {
                 value={statusFilter}
                 onChange={setStatusFilter}
                 options={[
-                  { value: "all", label: "All Status" },
+                  { value: "all", label: "All status" },
                   { value: "active", label: "Active" },
                   { value: "inactive", label: "Inactive" },
                 ]}
@@ -219,43 +192,40 @@ export default function BizGrowthPage() {
             </div>
             <Button
               onClick={handleOpenCreate}
-              className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+              className="w-full sm:w-auto shrink-0 whitespace-nowrap"
             >
-              <Plus size={16} /> Add Resource
+              <Plus size={16} strokeWidth={1.5} /> Add resource
             </Button>
           </div>
         </div>
       </div>
 
-      {/* Resources Table / Content */}
-      <div className="bg-surface rounded-xl border border-theme-faded overflow-hidden shadow-xs">
+      {/* Resources Table */}
+      <div className="bg-surface rounded-2xl border border-theme overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         {loading ? (
-          <div className="p-8 text-center space-y-3">
+          <div className="p-10 text-center space-y-3">
             <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-secondary">Loading resources...</p>
+            <p className="text-xs text-secondary">Loading resources</p>
           </div>
         ) : items.length === 0 ? (
           <div className="p-10">
             <EmptyState
-              title="No Biz Growth resources found"
-              description="Add articles, YouTube masterclasses, and news links for restaurant owners."
-              action={
-                <Button onClick={handleOpenCreate} className="mt-4">
-                  <Plus size={16} className="mr-1.5" /> Add First Resource
-                </Button>
-              }
+              title="No resources found"
+              description="Add articles, videos and news links for restaurant owners."
+              actionLabel="Add first resource"
+              onAction={handleOpenCreate}
             />
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
-              <thead className="bg-primary-light/15 border-b border-theme-faded text-xs font-semibold text-secondary uppercase tracking-wider">
+              <thead className="bg-surface border-b border-theme text-xs font-medium text-muted">
                 <tr>
-                  <th className="py-3.5 px-4">Resource</th>
-                  <th className="py-3.5 px-4">Type & Category</th>
-                  <th className="py-3.5 px-4">Source / Time</th>
-                  <th className="py-3.5 px-4 text-center">Status</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">Resource</th>
+                  <th className="py-3 px-4">Type and category</th>
+                  <th className="py-3 px-4">Source</th>
+                  <th className="py-3 px-4 text-center">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-theme-faded">
@@ -270,34 +240,34 @@ export default function BizGrowthPage() {
                     : null;
 
                   return (
-                    <tr key={id} className="hover:bg-primary-light/10 transition-colors">
+                    <tr key={id} className="hover:bg-surface-raised/45 transition-colors duration-150">
                       {/* Resource details */}
                       <td className="py-3.5 px-4 min-w-[280px]">
                         <div className="flex items-start gap-3">
-                          <div className="w-16 h-12 rounded-lg border border-theme-faded bg-slate-50 overflow-hidden shrink-0 flex items-center justify-center relative">
+                          <div className="w-16 h-12 rounded-lg border border-theme bg-surface-raised overflow-hidden shrink-0 flex items-center justify-center relative">
                             {thumb ? (
                               <img src={thumb} alt={item.title} className="w-full h-full object-cover" />
                             ) : (
-                              <TypeIcon size={20} className={typeConf.color} />
-                            )}
-                            {item.featured && (
-                              <span className="absolute top-1 right-1 p-0.5 rounded-full bg-amber-500 text-white shadow-xs" title="Featured">
-                                <Sparkles size={10} />
-                              </span>
+                              <TypeIcon size={18} strokeWidth={1.5} className="text-secondary" />
                             )}
                           </div>
                           <div className="min-w-0">
-                            <h4 className="font-semibold text-theme text-sm line-clamp-1">{item.title}</h4>
-                            <p className="text-xs text-secondary line-clamp-1 mt-0.5">{item.description || "No description provided."}</p>
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-medium text-theme text-sm line-clamp-1">{item.title}</h4>
+                              {item.featured && (
+                                <span className="text-[11px] font-medium text-primary shrink-0">Featured</span>
+                              )}
+                            </div>
+                            <p className="text-xs text-muted line-clamp-1 mt-0.5">{item.description || "No description"}</p>
                             {item.url && (
                               <a
                                 href={item.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline mt-1 font-mono truncate max-w-xs"
+                                className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline mt-1 font-mono-tabular truncate max-w-xs"
                               >
                                 <span>{item.url}</span>
-                                <ExternalLink size={10} />
+                                <ExternalLink size={11} strokeWidth={1.5} />
                               </a>
                             )}
                           </div>
@@ -307,19 +277,19 @@ export default function BizGrowthPage() {
                       {/* Type & Category */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="space-y-1">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${typeConf.bg}`}>
-                            <TypeIcon size={12} />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme">
+                            <TypeIcon size={12} strokeWidth={1.5} className="text-muted" />
                             {typeConf.label}
                           </span>
-                          <span className="block text-xs text-secondary font-medium">{item.category || "General"}</span>
+                          <span className="block text-xs text-muted">{item.category || "General"}</span>
                         </div>
                       </td>
 
                       {/* Source & Read Time */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="text-xs">
-                          <p className="font-semibold text-theme">{item.sourceName || "KuchAur Team"}</p>
-                          <p className="text-secondary mt-0.5">{item.readTime || (item.type === "youtube" ? "Video" : "Article")}</p>
+                          <p className="font-medium text-theme">{item.sourceName || "KuchAur"}</p>
+                          <p className="text-muted mt-0.5">{item.readTime || (item.type === "youtube" ? "Video" : "Article")}</p>
                         </div>
                       </td>
 
@@ -328,14 +298,10 @@ export default function BizGrowthPage() {
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(id)}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors border ${
-                            item.status === "active"
-                              ? "bg-green-50 text-green-700 border-green-200/60 hover:bg-green-100/70"
-                              : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100/70"
-                          }`}
-                          title="Click to toggle status"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150"
+                          title="Toggle status"
                         >
-                          {item.status === "active" ? <CheckCircle size={12} /> : <XCircle size={12} />}
+                          <span className={`w-1.5 h-1.5 rounded-full ${item.status === "active" ? "bg-[#16a34a]" : "bg-[#7b7266]"}`} />
                           <span>{item.status === "active" ? "Active" : "Inactive"}</span>
                         </button>
                       </td>
@@ -348,27 +314,27 @@ export default function BizGrowthPage() {
                               href={item.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="p-1.5 text-secondary hover:text-primary hover:bg-primary-light/20 rounded-lg transition-colors"
+                              className="p-1.5 text-muted hover:text-theme hover:bg-surface-raised rounded-lg transition-colors duration-150"
                               title="Open link"
                             >
-                              <ExternalLink size={16} />
+                              <ExternalLink size={15} strokeWidth={1.5} />
                             </a>
                           )}
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(item)}
-                            className="p-1.5 text-secondary hover:text-primary hover:bg-primary-light/20 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-muted hover:text-theme hover:bg-surface-raised rounded-lg transition-colors duration-150 cursor-pointer"
                             title="Edit resource"
                           >
-                            <Pencil size={16} />
+                            <Pencil size={15} strokeWidth={1.5} />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(id, item.title)}
-                            className="p-1.5 text-secondary hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-muted hover:text-red-600 hover:bg-red-500/10 rounded-lg transition-colors duration-150 cursor-pointer"
                             title="Delete resource"
                           >
-                            <Trash2 size={16} />
+                            <Trash2 size={15} strokeWidth={1.5} />
                           </button>
                         </div>
                       </td>

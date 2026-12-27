@@ -87,29 +87,29 @@ export default function LeadKanbanBoard({
         return (
           <div 
             key={stageKey}
-            className="flex-none w-80 h-full min-h-0 bg-surface border border-theme rounded-xl flex flex-col overflow-hidden shadow-sm"
+            className="flex-none w-72 sm:w-80 h-full min-h-0 bg-theme/60 border border-theme rounded-xl flex flex-col overflow-hidden"
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, stageKey)}
           >
             {/* Column Header */}
-            <div className="flex-none p-3 border-b border-theme flex items-center justify-between bg-primary-light/5">
-              <h3 className="font-semibold text-theme text-sm flex items-center gap-2">
+            <div className="flex-none px-3.5 py-3 border-b border-theme flex items-center justify-between bg-surface">
+              <h3 className="font-medium text-theme text-sm flex items-center gap-2">
                 <span 
-                  className="w-2.5 h-2.5 rounded-full" 
+                  className="w-2 h-2 rounded-full" 
                   style={{ backgroundColor: stageInfo?.color || "#d9480f" }}
                 />
                 {stageInfo?.label || stageKey}
               </h3>
-              <span className="text-xs font-semibold text-secondary bg-surface px-2 py-0.5 rounded-full border border-theme">
+              <span className="text-xs font-medium font-mono-tabular text-secondary bg-surface-raised px-2 py-0.5 rounded-md border border-theme">
                 {stageLeads.length}
               </span>
             </div>
 
-            {/* Column Body - vertically scrollable */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3 relative">
+            {/* Column Body */}
+            <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2.5 relative">
               {stageLeads.length === 0 ? (
-                <div className="h-28 flex items-center justify-center border border-dashed border-theme rounded-lg text-xs text-secondary">
-                  No leads in this stage
+                <div className="h-28 flex items-center justify-center border border-dashed border-theme rounded-lg text-xs text-muted">
+                  No leads in stage
                 </div>
               ) : (
                 stageLeads.map(lead => (
@@ -119,34 +119,34 @@ export default function LeadKanbanBoard({
                     onDragStart={(e) => handleDragStart(e, lead)}
                     onDragEnd={handleDragEnd}
                     onClick={() => onView(lead)}
-                    className="bg-surface border border-theme rounded-lg p-3 shadow-sm cursor-grab active:cursor-grabbing hover:border-primary transition-colors group relative"
+                    className="bg-surface border border-theme rounded-xl p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] cursor-grab active:cursor-grabbing hover:border-[var(--color-primary)]/50 transition-colors duration-150 group relative"
                   >
                     <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-semibold text-theme text-sm truncate mr-2">{lead.restaurantName}</h4>
+                      <h4 className="font-medium text-theme text-sm truncate mr-2">{lead.restaurantName}</h4>
                       <button 
                         onClick={(e) => handleToggleDropdown(e, lead, stageKey)}
-                        className={`text-secondary hover:text-theme p-1 rounded transition-opacity cursor-pointer ${
+                        className={`text-muted hover:text-theme p-1 rounded transition-opacity duration-150 cursor-pointer ${
                           dropdownMenu?.id === lead.id ? 'opacity-100 text-primary' : 'opacity-0 group-hover:opacity-100'
                         }`}
                         title="Actions"
                       >
-                        <MoreVertical size={14} />
+                        <MoreVertical size={14} strokeWidth={1.5} />
                       </button>
                     </div>
                     
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2 text-xs text-secondary">
-                        <User size={12} className="flex-shrink-0" />
+                        <User size={13} strokeWidth={1.5} className="shrink-0 text-muted" />
                         <span className="truncate">{lead.contactPerson}</span>
                       </div>
                       {lead.address?.city && (
                         <div className="flex items-center gap-2 text-xs text-secondary">
-                          <MapPin size={12} className="flex-shrink-0" />
+                          <MapPin size={13} strokeWidth={1.5} className="shrink-0 text-muted" />
                           <span className="truncate">{lead.address.city}</span>
                         </div>
                       )}
-                      <div className="flex items-center gap-2 text-xs text-secondary">
-                        <Phone size={12} className="flex-shrink-0" />
+                      <div className="flex items-center gap-2 text-xs font-mono-tabular text-secondary">
+                        <Phone size={13} strokeWidth={1.5} className="shrink-0 text-muted" />
                         <span>{lead.phone}</span>
                       </div>
                     </div>
@@ -168,29 +168,29 @@ export default function LeadKanbanBoard({
             right: `${dropdownMenu.right}px`,
             zIndex: 99999,
           }}
-          className="bg-surface border border-theme rounded-lg shadow-xl w-44 py-1 animate-in fade-in duration-150"
+          className="bg-surface border border-theme rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] w-44 py-1"
           onClick={(e) => e.stopPropagation()}
         >
           <button
-            className="w-full text-left px-3.5 py-2 text-xs font-medium text-theme hover:bg-primary-light/50 cursor-pointer transition-colors"
+            className="w-full text-left px-3.5 py-2 text-xs font-medium text-theme hover:bg-surface-raised cursor-pointer transition-colors duration-150"
             onClick={() => {
               const target = dropdownMenu.lead;
               setDropdownMenu(null);
               onEdit(target);
             }}
           >
-            Edit Lead
+            Edit lead
           </button>
           {dropdownMenu.stageKey === 'converted' && (
             <button
-              className="w-full text-left px-3.5 py-2 text-xs font-medium text-primary hover:bg-primary-light/50 cursor-pointer transition-colors"
+              className="w-full text-left px-3.5 py-2 text-xs font-medium text-primary hover:bg-surface-raised cursor-pointer transition-colors duration-150"
               onClick={() => {
                 const target = dropdownMenu.lead;
                 setDropdownMenu(null);
                 onConvert(target);
               }}
             >
-              Convert to Restaurant
+              Convert to restaurant
             </button>
           )}
         </div>,

@@ -51,7 +51,7 @@ export default function PackagesPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-7rem)]">
+    <div className="flex flex-col min-h-[calc(100vh-8rem)] lg:h-[calc(100vh-8rem)]">
       {/* Search & Filters */}
       <div className="flex-none mb-4">
         <PackageFilters
@@ -64,7 +64,7 @@ export default function PackagesPage() {
       </div>
 
       {/* Table & Bottom Pinned Pagination Card */}
-      <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-xl overflow-hidden shadow-sm">
+      <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <PackageTable
           packages={paginatedPackages}
           loading={loading}

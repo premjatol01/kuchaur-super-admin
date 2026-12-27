@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Users, MessageSquare, QrCode, Zap } from "lucide-react";
+import { Users, MessageSquare, QrCode } from "lucide-react";
 import { useSubscriptionsStore } from "../../store/subscriptionsStore";
 import SubscriptionFilters from "./components/SubscriptionFilters";
 import SubscriptionTable from "./components/SubscriptionTable";
@@ -64,29 +64,30 @@ export default function SubscriptionsPage() {
   const pendingVerificationCount = summary?.pendingVerification || 0;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-7rem)] space-y-3.5">
-      {/* Summary Cards */}
+    <div className="flex flex-col min-h-[calc(100vh-8rem)] lg:h-[calc(100vh-8rem)] space-y-4">
+      {/* Summary Ledger */}
       <div className="flex-none">
         <SubscriptionSummaryCard summary={summary} />
       </div>
 
-      {/* Module Tabs Header */}
-      <div className="flex-none flex items-center justify-between border-b border-theme pb-2">
-        <div className="flex items-center gap-2">
+      {/* Module Tabs */}
+      <div className="flex-none flex items-center justify-between overflow-x-auto">
+        <div className="inline-flex items-center gap-1 bg-surface-raised p-1 rounded-xl border border-theme">
           <button
             type="button"
             onClick={() => setActiveTab("subscriptions")}
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
               activeTab === "subscriptions"
-                ? "bg-primary text-white shadow-xs"
-                : "text-secondary hover:text-theme hover:bg-primary-light/40"
+                ? "bg-surface text-theme shadow-xs"
+                : "text-secondary hover:text-theme"
             }`}
           >
-            <Users size={14} />
-            Subscriptions
+            <Users size={14} strokeWidth={1.5} className={activeTab === "subscriptions" ? "text-primary" : "text-muted"} />
+            <span>Subscriptions</span>
             {pendingVerificationCount > 0 && (
-              <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-amber-500 text-white animate-pulse">
-                <Zap size={9} /> {pendingVerificationCount} New
+              <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 font-mono-tabular font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                {pendingVerificationCount}
               </span>
             )}
           </button>
@@ -94,27 +95,27 @@ export default function SubscriptionsPage() {
           <button
             type="button"
             onClick={() => setActiveTab("tickets")}
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
               activeTab === "tickets"
-                ? "bg-primary text-white shadow-xs"
-                : "text-secondary hover:text-theme hover:bg-primary-light/40"
+                ? "bg-surface text-theme shadow-xs"
+                : "text-secondary hover:text-theme"
             }`}
           >
-            <MessageSquare size={14} />
-            Support Tickets & Notes
+            <MessageSquare size={14} strokeWidth={1.5} className={activeTab === "tickets" ? "text-primary" : "text-muted"} />
+            <span>Support tickets</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("paymentConfig")}
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
               activeTab === "paymentConfig"
-                ? "bg-primary text-white shadow-xs"
-                : "text-secondary hover:text-theme hover:bg-primary-light/40"
+                ? "bg-surface text-theme shadow-xs"
+                : "text-secondary hover:text-theme"
             }`}
           >
-            <QrCode size={14} />
-            Payment QR & Settings
+            <QrCode size={14} strokeWidth={1.5} className={activeTab === "paymentConfig" ? "text-primary" : "text-muted"} />
+            <span>Payment settings</span>
           </button>
         </div>
       </div>
@@ -135,7 +136,7 @@ export default function SubscriptionsPage() {
           </div>
 
           {/* Table & Bottom Pinned Pagination Card */}
-          <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-xl overflow-hidden shadow-sm">
+          <div className="flex-1 min-h-0 flex flex-col bg-surface border border-theme rounded-2xl overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             <SubscriptionTable
               subscriptions={subscriptions}
               loading={loading}

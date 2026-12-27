@@ -187,19 +187,19 @@ export default function SettingsPage() {
       {loadStatus === 'ready' && savedSettings && (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Navigation Tabs */}
-          <div className="flex items-center gap-2 border-b border-theme pb-2">
+          <div className="inline-flex flex-wrap items-center gap-1 bg-surface-raised p-1 rounded-xl border border-theme">
             {TABS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
                   activeTab === id
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-secondary hover:text-theme hover:bg-primary-light/20'
+                    ? 'bg-surface text-theme shadow-xs'
+                    : 'text-secondary hover:text-theme'
                 }`}
               >
-                <Icon size={16} />
+                <Icon size={14} strokeWidth={1.5} className={activeTab === id ? 'text-primary' : 'text-muted'} />
                 {label}
               </button>
             ))}

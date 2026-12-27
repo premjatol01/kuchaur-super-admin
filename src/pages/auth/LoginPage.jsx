@@ -65,105 +65,109 @@ export default function LoginPage() {
   const displayError = localError || error;
 
   return (
-    <div className="min-h-screen bg-theme flex">
-      {/* Left Branding Panel (Desktop) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#c93b07] via-[#d9480f] to-[#f76707] text-white flex-col justify-between p-12 relative overflow-hidden">
-        <div className="absolute top-0 right-0 -mr-24 -mt-24 w-80 h-80 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -ml-24 -mb-24 w-96 h-96 rounded-full bg-amber-300/15 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10">
+    <div className="min-h-screen bg-theme text-theme flex">
+      {/* Left Context Panel (Desktop) — Quiet Obsidian Ledger */}
+      <div className="hidden lg:flex lg:w-[46%] bg-[#171614] text-[#efe9de] flex-col justify-between p-12 border-r border-white/10">
+        <div>
           <div className="inline-flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center font-bold text-lg shadow-lg">
-              SA
+            <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center font-medium text-xs text-white">
+              KA
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-2xl font-extrabold tracking-tight">KuchAur</span>
-                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-white/20 border border-white/30 tracking-wider">
-                  Super Admin
-                </span>
-              </div>
-              <p className="text-xs text-white/80 font-medium">Platform Control Console</p>
+              <span className="text-base font-medium tracking-[-0.01em] text-[#efe9de] block">
+                KuchAur
+              </span>
+              <span className="text-xs text-[#aaa398] block">
+                Super admin console
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 space-y-6 max-w-md">
-          <h2 className="text-3xl font-extrabold leading-tight">
-            Manage restaurants, subscriptions, and platform operations from one console.
+        <div className="space-y-8 max-w-md">
+          <h2 className="text-3xl font-medium leading-[1.15] tracking-[-0.02em] text-[#efe9de]">
+            Oversee restaurants, subscriptions and platform operations in one place
           </h2>
-          <div className="space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                <Store size={18} />
+
+          <div className="space-y-5">
+            <div className="flex items-start gap-3.5">
+              <div className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-[#efe9de]">
+                <Store size={16} strokeWidth={1.5} />
               </div>
               <div>
-                <p className="text-sm font-semibold">Restaurant Oversight</p>
-                <p className="text-xs text-white/80">Onboard, monitor, and manage restaurant accounts across the platform.</p>
+                <p className="text-sm font-medium text-[#efe9de]">Restaurant directory</p>
+                <p className="text-xs text-[#aaa398] mt-0.5 leading-relaxed">
+                  Onboard outlets, verify status and track live table volume across regions.
+                </p>
               </div>
             </div>
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                <CreditCard size={18} />
+
+            <div className="flex items-start gap-3.5">
+              <div className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-[#efe9de]">
+                <CreditCard size={16} strokeWidth={1.5} />
               </div>
               <div>
-                <p className="text-sm font-semibold">Packages & Billing Verification</p>
-                <p className="text-xs text-white/80">Configure subscription plans, verify payments, and manage renewals.</p>
+                <p className="text-sm font-medium text-[#efe9de]">Subscriptions and billing</p>
+                <p className="text-xs text-[#aaa398] mt-0.5 leading-relaxed">
+                  Manage plan tiers, verify manual payment proofs and handle renewals.
+                </p>
               </div>
             </div>
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                <SlidersHorizontal size={18} />
+
+            <div className="flex items-start gap-3.5">
+              <div className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-[#efe9de]">
+                <SlidersHorizontal size={16} strokeWidth={1.5} />
               </div>
               <div>
-                <p className="text-sm font-semibold">Global Settings & Master Menu</p>
-                <p className="text-xs text-white/80">Control maintenance mode, QR templates, and master catalogue items.</p>
+                <p className="text-sm font-medium text-[#efe9de]">Global controls</p>
+                <p className="text-xs text-[#aaa398] mt-0.5 leading-relaxed">
+                  Configure master menu items, QR templates and maintenance settings.
+                </p>
               </div>
             </div>
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-white/75">
-          Authorized platform administrators only.
+        <p className="text-xs text-[#8a847a]">
+          Authorized platform administrators only
         </p>
       </div>
 
       {/* Right Login Form Panel */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8 lg:p-12">
-        <div className="w-full max-w-md bg-surface rounded-2xl shadow-lg border border-theme p-6 sm:p-8">
+      <div className="w-full lg:w-[54%] flex items-center justify-center p-4 sm:p-8 lg:p-12">
+        <div className="w-full max-w-md bg-surface rounded-2xl border border-theme p-6 sm:p-8 shadow-[0_8px_24px_rgba(0,0,0,0.05)]">
           {/* Header */}
-          <div className="text-center mb-6">
-            <div className="w-12 h-12 rounded-xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-4">
-              <ShieldCheck size={24} />
+          <div className="mb-6">
+            <div className="w-10 h-10 rounded-xl bg-surface-raised border border-theme text-theme flex items-center justify-center mb-4">
+              <ShieldCheck size={18} strokeWidth={1.5} className="text-primary" />
             </div>
-            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-primary-light text-primary mb-2">
-              Super Admin Portal
-            </span>
-            <h1 className="text-2xl font-bold text-theme">Super Admin Login</h1>
+            <h1 className="text-2xl font-medium tracking-[-0.02em] text-theme">
+              Sign in to Super Admin
+            </h1>
             <p className="text-sm text-secondary mt-1">
-              Sign in with your administrator credentials
+              Enter your administrator email and password
             </p>
           </div>
 
           {displayError && (
             <div
               role="alert"
-              className="mb-5 p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 text-xs flex items-start gap-2"
+              className="mb-5 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-400 text-xs flex items-start gap-2"
             >
-              <AlertCircle size={16} className="shrink-0 mt-0.5" />
+              <AlertCircle size={16} strokeWidth={1.5} className="shrink-0 mt-0.5" />
               <span>{displayError}</span>
             </div>
           )}
 
           <form onSubmit={handleLogin} noValidate className="space-y-4">
             {/* Email */}
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5">
               <label htmlFor="super-admin-email" className="text-sm font-medium text-theme">
-                Email Address <span className="text-red-500">*</span>
+                Email address <span className="text-red-600">*</span>
               </label>
               <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
-                  <Mail size={16} />
+                <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted">
+                  <Mail size={16} strokeWidth={1.5} />
                 </span>
                 <input
                   id="super-admin-email"
@@ -176,7 +180,7 @@ export default function LoginPage() {
                     if (localError) setLocalError("");
                   }}
                   placeholder="superadmin@kuchaur.com"
-                  className={`w-full pl-9 pr-3 py-2.5 rounded-lg border text-sm text-theme bg-surface transition-colors focus:outline-none focus:ring-2 ${
+                  className={`w-full h-10 pl-9 pr-3 rounded-lg border text-sm text-theme bg-surface transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 ${
                     fieldErrors.email
                       ? "border-red-400 focus:border-red-500 focus:ring-red-100"
                       : "border-theme focus:border-[var(--color-primary)] focus:ring-[var(--color-primary-light)]"
@@ -185,18 +189,18 @@ export default function LoginPage() {
                 />
               </div>
               {fieldErrors.email && (
-                <p className="text-xs text-red-500">{fieldErrors.email}</p>
+                <p className="text-xs text-red-600">{fieldErrors.email}</p>
               )}
             </div>
 
             {/* Password */}
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5">
               <label htmlFor="super-admin-password" className="text-sm font-medium text-theme">
-                Password <span className="text-red-500">*</span>
+                Password <span className="text-red-600">*</span>
               </label>
               <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
-                  <Lock size={16} />
+                <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted">
+                  <Lock size={16} strokeWidth={1.5} />
                 </span>
                 <input
                   id="super-admin-password"
@@ -208,8 +212,8 @@ export default function LoginPage() {
                     if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: "" }));
                     if (localError) setLocalError("");
                   }}
-                  placeholder="••••••••"
-                  className={`w-full pl-9 pr-10 py-2.5 rounded-lg border text-sm text-theme bg-surface transition-colors focus:outline-none focus:ring-2 ${
+                  placeholder="Enter password"
+                  className={`w-full h-10 pl-9 pr-10 rounded-lg border text-sm text-theme bg-surface transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 ${
                     fieldErrors.password
                       ? "border-red-400 focus:border-red-500 focus:ring-red-100"
                       : "border-theme focus:border-[var(--color-primary)] focus:ring-[var(--color-primary-light)]"
@@ -219,14 +223,14 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-secondary hover:text-primary transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted hover:text-theme transition-colors duration-150"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
                 </button>
               </div>
               {fieldErrors.password && (
-                <p className="text-xs text-red-500">{fieldErrors.password}</p>
+                <p className="text-xs text-red-600">{fieldErrors.password}</p>
               )}
             </div>
 
@@ -239,18 +243,18 @@ export default function LoginPage() {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="h-4 w-4 rounded accent-[var(--color-primary)] cursor-pointer"
                 />
-                <span>Remember me</span>
+                <span>Keep me signed in</span>
               </label>
             </div>
 
             <Button type="submit" loading={isLoading} size="lg" className="w-full mt-2">
-              <span>{isLoading ? "Signing In..." : "Sign In"}</span>
-              {!isLoading && <ArrowRight size={16} />}
+              <span>{isLoading ? "Signing in..." : "Sign in"}</span>
+              {!isLoading && <ArrowRight size={16} strokeWidth={1.5} />}
             </Button>
           </form>
 
-          <p className="mt-6 pt-4 border-t border-theme text-center text-xs text-secondary">
-            Restricted access. Only Super Admin accounts can sign in here.
+          <p className="mt-6 pt-4 border-t border-theme text-center text-xs text-muted">
+            Restricted to Super Admin accounts
           </p>
         </div>
       </div>
