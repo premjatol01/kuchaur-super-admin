@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
-import { packagesAPI } from "../../../api/packages";
+import { packagesAPI, extractCatalog } from "../../../api/packages";
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
 import Select from "../../../components/ui/Select";
@@ -23,9 +23,7 @@ export default function RenewSubscriptionModal() {
       setShowConfirm(false);
       packagesAPI.getCatalog({ status: "active" })
         .then((res) => {
-          const payload = res.data?.data || {};
-          const pkgs = Array.isArray(payload.packages) ? payload.packages : [];
-          const catalogDurations = Array.isArray(payload.durations) ? payload.durations : [];
+          const { packages: pkgs, durations: catalogDurations } = extractCatalog(res);
           const matchedPkg = pkgs.find(
             (p) => p.name?.toLowerCase() === selectedSubscription?.packageName?.toLowerCase()
           );

@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { Search, X, SlidersHorizontal, Plus } from "lucide-react";
 import Button from "../../../components/ui/Button";
 import Select from "../../../components/ui/Select";
-import { packagesAPI } from "../../../api/packages";
+import { packagesAPI, extractCatalog } from "../../../api/packages";
 
 const DEFAULT_DURATION_FILTERS = [
   { value: "30", label: "1 Month Free Trial (30 Days)" },
@@ -35,10 +35,7 @@ export default function SubscriptionFilters({
     let mounted = true;
     packagesAPI.getCatalog()
       .then(res => {
-        const payload = res?.data?.data || {};
-        const pkgs = Array.isArray(payload) ? payload : (payload.packages || []);
-        const durations = Array.isArray(payload.durations) ? payload.durations : [];
-        const trialDur = payload.trialDuration;
+        const { packages: pkgs, durations, trialDuration: trialDur } = extractCatalog(res);
         if (!mounted) return;
 
         if (pkgs.length > 0) {

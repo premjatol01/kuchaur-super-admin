@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { packagesAPI } from "../api/packages";
+import { packagesAPI, extractCatalog } from "../api/packages";
 
 const DEFAULT_DURATIONS = [
   { key: "3_months", durationDays: 90, label: "3 Months (90 Days)", shortLabel: "3 Mos" },
@@ -35,19 +35,16 @@ export const usePackagesStore = create((set, get) => ({
     set({ loading: true, error: null });
     try {
       const res = await packagesAPI.getCatalog();
-      const payload = res.data?.data || {};
-      const list = Array.isArray(payload) ? payload : (payload.packages || []);
-      const durations = Array.isArray(payload.durations) && payload.durations.length > 0
-        ? payload.durations
-        : DEFAULT_DURATIONS;
+      const { packages: list, durations, trialDuration } = extractCatalog(res);
+      const resolvedDurations = durations.length > 0 ? durations : DEFAULT_DURATIONS;
       const formatted = list.map((p) => ({
         ...p,
         id: p._id || p.id,
       }));
       set({
         packages: formatted,
-        durations,
-        trialDuration: payload.trialDuration || get().trialDuration,
+        durations: resolvedDurations,
+        trialDuration: trialDuration || get().trialDuration,
         loading: false,
         pagination: { ...get().pagination, total: formatted.length },
       });
@@ -94,8 +91,8 @@ export const usePackagesStore = create((set, get) => ({
 
   updatePackage: async (id, data) => {
     const res = await packagesAPI.updatePackage(id, data);
-    const updated = res.data?.data;
-    if (updated) {
+    const updated = res?.data?._id ? res.data : (res?.data?.data || res);
+    if (updated && (updated._id || updated.id)) {
       const formatted = { ...updated, id: updated._id || updated.id };
       set((state) => ({
         packages: state.packages.map((p) => (p._id === id || p.id === id ? formatted : p)),
@@ -112,8 +109,8 @@ export const usePackagesStore = create((set, get) => ({
   toggleStatus: async (id) => {
     try {
       const res = await packagesAPI.toggleStatus(id);
-      const updated = res.data?.data;
-      if (updated) {
+      const updated = res?.data?._id ? res.data : (res?.data?.data || res);
+      if (updated && updated.status) {
         set((state) => ({
           packages: state.packages.map((p) =>
             (p._id === id || p.id === id)

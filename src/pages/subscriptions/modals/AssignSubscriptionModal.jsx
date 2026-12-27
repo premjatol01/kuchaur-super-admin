@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
 import { restaurantAPI } from "../../../api/restaurantAPI";
-import { packagesAPI } from "../../../api/packages";
+import { packagesAPI, extractCatalog } from "../../../api/packages";
 import { getFeaturesByIds } from "../data/featureHelper";
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
@@ -51,11 +51,8 @@ export default function AssignSubscriptionModal() {
       // Load canonical packages and durations from shared catalog API
       packagesAPI.getCatalog({ status: 'active' })
         .then(res => {
-          const payload = res.data?.data || {};
-          const pkgs = Array.isArray(payload) ? payload : (payload.packages || []);
-          const durations = Array.isArray(payload.durations) && payload.durations.length > 0
-            ? payload.durations
-            : DEFAULT_DURATIONS;
+          const { packages: pkgs, durations: catDurations } = extractCatalog(res);
+          const durations = catDurations.length > 0 ? catDurations : DEFAULT_DURATIONS;
           setPackages(pkgs);
           setCatalogDurations(durations);
           if (pkgs.length > 0) {

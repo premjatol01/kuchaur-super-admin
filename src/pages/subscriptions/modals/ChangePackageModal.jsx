@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
-import { packagesAPI } from "../../../api/packages";
+import { packagesAPI, extractCatalog } from "../../../api/packages";
 import { getFeaturesByIds } from "../data/featureHelper";
 import Button from "../../../components/ui/Button";
 import Modal from "../../../components/ui/Modal";
@@ -19,8 +19,7 @@ export default function ChangePackageModal() {
     if (showChangePackageModal) {
       packagesAPI.getCatalog({ status: 'active' })
         .then(res => {
-          const payload = res.data?.data || {};
-          const pkgs = Array.isArray(payload) ? payload : (payload.packages || []);
+          const { packages: pkgs } = extractCatalog(res);
           setPackages(pkgs);
           const firstOther = pkgs.find(p => p.name !== selectedSubscription?.packageName);
           if (firstOther) {

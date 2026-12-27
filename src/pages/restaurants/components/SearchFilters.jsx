@@ -3,7 +3,7 @@ import { Search, X, SlidersHorizontal, Plus } from "lucide-react";
 import Button from "../../../components/ui/Button";
 import Select from "../../../components/ui/Select";
 import Input from "../../../components/ui/Input";
-import { packagesAPI } from "../../../api/packages";
+import { packagesAPI, extractCatalog } from "../../../api/packages";
 
 export default function SearchFilters({ 
   filters, 
@@ -21,8 +21,7 @@ export default function SearchFilters({
     let mounted = true;
     packagesAPI.getCatalog()
       .then((res) => {
-        const payload = res?.data?.data || {};
-        const pkgs = Array.isArray(payload) ? payload : (payload.packages || []);
+        const { packages: pkgs } = extractCatalog(res);
         if (mounted && pkgs.length > 0) {
           setPackageOptions(pkgs.map((p) => ({ value: p.name, label: p.name })));
         }

@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Check, Building2, User, CreditCard, X } from "lucide-react";
 import { useLeadsStore } from "../../../store/leadsStore";
 import { useRestaurantsStore } from "../../../store/restaurantsStore";
-import { packagesAPI } from "../../../api/packages";
+import { packagesAPI, extractCatalog } from "../../../api/packages";
 import { INDIAN_STATES } from "../../../constants/addressConstants";
 import Button from "../../../components/ui/Button";
 import Input from "../../../components/ui/Input";
@@ -83,13 +83,9 @@ export default function ConvertLeadModal() {
       setErrors({});
       packagesAPI.getCatalog({ status: "active" })
         .then((res) => {
-          const payload = res.data?.data || {};
-          const pkgs = Array.isArray(payload) ? payload : (payload.packages || []);
-          const durations = Array.isArray(payload.durations) && payload.durations.length > 0
-            ? payload.durations
-            : null;
+          const { packages: pkgs, durations } = extractCatalog(res);
           setPackages(pkgs);
-          if (durations) setCatalogDurations(durations);
+          if (durations.length > 0) setCatalogDurations(durations);
         })
         .catch(() => {});
     }
