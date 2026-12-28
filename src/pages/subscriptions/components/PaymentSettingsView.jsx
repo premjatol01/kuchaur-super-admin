@@ -5,6 +5,9 @@ import { toast } from "sonner";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
 import Button from "../../../components/ui/Button";
 import Input from "../../../components/ui/Input";
+import Textarea from "../../../components/ui/Textarea";
+
+const UPI_REGEX = /^[a-zA-Z0-9._-]{2,64}@[a-zA-Z]{2,32}$/;
 
 function getImageUrl(path) {
   if (!path) return "";
@@ -26,6 +29,31 @@ export default function PaymentSettingsView() {
   const [qrFile, setQrFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const validateField = (field, value) => {
+    const val = String(value || "").trim();
+    switch (field) {
+      case "upiId":
+        if (!val) return "UPI ID is required";
+        if (val.length > 100) return "UPI ID cannot exceed 100 characters";
+        if (!UPI_REGEX.test(val)) return "Enter a valid UPI ID (e.g., merchant@upi)";
+        return "";
+      case "accountName":
+        if (!val) return "Account / merchant name is required";
+        if (val.length < 2) return "Account name must be at least 2 characters";
+        if (val.length > 100) return "Account name cannot exceed 100 characters";
+        return "";
+      case "bankDetails":
+        if (val.length > 200) return "Bank details cannot exceed 200 characters";
+        return "";
+      case "instructions":
+        if (val.length > 500) return "Instructions cannot exceed 500 characters";
+        return "";
+      default:
+        return "";
+    }
+  };
 
   useEffect(() => {
     fetchPaymentConfig();
@@ -48,14 +76,42 @@ export default function PaymentSettingsView() {
 
   const handleQrChange = (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setQrFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setErrors((prev) => ({ ...prev, qrFile: "Please select a PNG, JPG, or WEBP image" }));
+      toast.error("Please select a PNG, JPG, or WEBP image");
+      return;
     }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, qrFile: "QR image must be 5 MB or smaller" }));
+      toast.error("QR image must be 5 MB or smaller");
+      return;
+    }
+    setErrors((prev) => ({ ...prev, qrFile: "" }));
+    setQrFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleFieldChange = (field, value, setter) => {
+    setter(value);
+    setErrors((prev) => ({ ...prev, [field]: validateField(field, value) }));
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
+    const nextErrors = {
+      upiId: validateField("upiId", upiId),
+      accountName: validateField("accountName", accountName),
+      bankDetails: validateField("bankDetails", bankDetails),
+      instructions: validateField("instructions", instructions),
+      qrFile: errors.qrFile || "",
+    };
+    setErrors(nextErrors);
+    const firstError = Object.values(nextErrors).find(Boolean);
+    if (firstError) {
+      toast.error(firstError);
+      return;
+    }
     setSaving(true);
 
     try {
@@ -127,8 +183,9 @@ export default function PaymentSettingsView() {
                   onChange={handleQrChange}
                 />
                 <p className="text-[11px] text-secondary">
-                  Upload your merchant UPI QR code (GPay, PhonePe, Paytm, or BharatPe). Recommended size: 500x500 px.
+                  Upload your merchant UPI QR code (GPay, PhonePe, Paytm, or BharatPe). Max 5 MB, recommended 500x500 px.
                 </p>
+                {errors.qrFile && <p className="text-xs text-red-600">{errors.qrFile}</p>}
               </div>
             </div>
           </div>
@@ -138,38 +195,46 @@ export default function PaymentSettingsView() {
             <Input
               label="UPI ID"
               required
+              maxLength={100}
+              showCount
               placeholder="e.g., yourcompany@upi"
               value={upiId}
-              onChange={(e) => setUpiId(e.target.value)}
-              helper="The UPI VPA where restaurants will send payments"
+              onChange={(e) => handleFieldChange("upiId", e.target.value, setUpiId)}
+              error={errors.upiId}
+              hint="The UPI VPA where restaurants will send payments"
             />
             <Input
               label="Account / Merchant Name"
               required
+              maxLength={100}
+              showCount
               placeholder="e.g., KuchAur Technologies"
               value={accountName}
-              onChange={(e) => setAccountName(e.target.value)}
+              onChange={(e) => handleFieldChange("accountName", e.target.value, setAccountName)}
+              error={errors.accountName}
             />
           </div>
 
           <Input
             label="Bank Details (Optional)"
+            maxLength={200}
+            showCount
             placeholder="e.g., HDFC Bank, A/C: 50200012345678, IFSC: HDFC0001234"
             value={bankDetails}
-            onChange={(e) => setBankDetails(e.target.value)}
-            helper="Optional NEFT / IMPS transfer details"
+            onChange={(e) => handleFieldChange("bankDetails", e.target.value, setBankDetails)}
+            error={errors.bankDetails}
+            hint="Optional NEFT / IMPS transfer details"
           />
 
-          <div>
-            <label className="text-xs font-medium text-theme block mb-1">Payment Instructions for Restaurants</label>
-            <textarea
-              rows={3}
-              className="w-full text-xs rounded-lg border border-theme bg-surface p-2.5 text-theme placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
-              value={instructions}
-              onChange={(e) => setInstructions(e.target.value)}
-              placeholder="Instructions displayed to restaurants when making payment..."
-            />
-          </div>
+          <Textarea
+            label="Payment Instructions for Restaurants"
+            rows={3}
+            maxLength={500}
+            value={instructions}
+            onChange={(e) => handleFieldChange("instructions", e.target.value, setInstructions)}
+            error={errors.instructions}
+            placeholder="Instructions displayed to restaurants when making payment..."
+          />
 
           <div className="pt-3 border-t border-theme flex justify-end">
             <Button type="submit" loading={saving} disabled={saving}>

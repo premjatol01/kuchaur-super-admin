@@ -1,4 +1,8 @@
-export default function Textarea({ label, error, required, hint, maxLength, value = "", className = "", ...props }) {
+export default function Textarea({ label, error, required, hint, maxLength, count, value = "", className = "", ...props }) {
+  const currentLength = typeof count === "number" ? count : String(value ?? "").length;
+  const isNearLimit = maxLength ? currentLength >= Math.floor(maxLength * 0.85) && currentLength < maxLength : false;
+  const isAtLimit = maxLength ? currentLength >= maxLength : false;
+
   return (
     <div className="flex flex-col gap-1">
       {label && (
@@ -16,11 +20,22 @@ export default function Textarea({ label, error, required, hint, maxLength, valu
           disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
         {...props}
       />
-      <div className="flex justify-between items-center">
-        <span>{hint && !error && <p className="text-xs text-secondary">{hint}</p>}</span>
-        <span>{error && <p className="text-xs text-red-500">{error}</p>}</span>
+      <div className="flex justify-between items-center gap-2">
+        <span>
+          {error ? (
+            <p className="text-xs text-red-500">{error}</p>
+          ) : hint ? (
+            <p className="text-xs text-secondary">{hint}</p>
+          ) : null}
+        </span>
         {maxLength && (
-          <span className="text-xs text-secondary ml-auto">{value.length} / {maxLength}</span>
+          <span
+            className={`text-xs font-mono-tabular ml-auto ${
+              isAtLimit ? "text-red-500 font-medium" : isNearLimit ? "text-amber-600 font-medium" : "text-secondary"
+            }`}
+          >
+            {currentLength} / {maxLength}
+          </span>
         )}
       </div>
     </div>

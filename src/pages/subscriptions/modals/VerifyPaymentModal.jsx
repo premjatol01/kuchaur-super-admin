@@ -18,11 +18,13 @@ function getImageUrl(path) {
 export default function VerifyPaymentModal() {
   const { verifyingPayment, showVerifyPaymentModal, closeVerifyPaymentModal, reviewPayment } = useSubscriptionsStore();
   const [reviewNote, setReviewNote] = useState("");
+  const [noteError, setNoteError] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (showVerifyPaymentModal) {
       setReviewNote("");
+      setNoteError("");
     }
   }, [showVerifyPaymentModal, verifyingPayment?._id]);
 
@@ -41,12 +43,22 @@ export default function VerifyPaymentModal() {
   };
 
   const handleReject = async () => {
-    if (!reviewNote.trim()) {
-      toast.error("Please provide a rejection note explaining why the payment proof was rejected.");
+    const trimmed = reviewNote.trim();
+    if (!trimmed) {
+      const msg = "Please provide a rejection note explaining why the payment proof was rejected.";
+      setNoteError(msg);
+      toast.error(msg);
       return;
     }
+    if (trimmed.length < 5) {
+      const msg = "Rejection note must be at least 5 characters.";
+      setNoteError(msg);
+      toast.error(msg);
+      return;
+    }
+    setNoteError("");
     setLoading(true);
-    await reviewPayment(payment._id || payment.id, "rejected", reviewNote);
+    await reviewPayment(payment._id || payment.id, "rejected", trimmed);
     setLoading(false);
   };
 
@@ -155,17 +167,33 @@ export default function VerifyPaymentModal() {
           {/* Review Note Input (when pending) OR Audit Details (when already reviewed) */}
           {isPending ? (
             <div>
-              <label className="text-xs font-semibold text-theme block mb-1.5">
-                Admin Remarks / Review Note (Optional for approval, required for rejection)
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label className="text-xs font-semibold text-theme">
+                  Admin Remarks / Review Note (Optional for approval, required for rejection)
+                </label>
+                <span className={`text-[11px] font-mono-tabular ${reviewNote.length >= 300 ? "text-red-500 font-medium" : "text-secondary"}`}>
+                  {reviewNote.length}/300
+                </span>
+              </div>
               <input
                 type="text"
                 maxLength={300}
-                className="w-full h-9 text-sm rounded-lg border border-theme bg-surface px-3 text-theme placeholder:text-secondary focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
+                className={`w-full h-9 text-sm rounded-lg border bg-surface px-3 text-theme placeholder:text-secondary focus:outline-none transition-colors ${
+                  noteError
+                    ? "border-red-500 focus:ring-2 focus:ring-red-200"
+                    : "border-theme focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
+                }`}
                 placeholder="e.g., Payment received and verified in HDFC account"
                 value={reviewNote}
-                onChange={(e) => setReviewNote(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setReviewNote(val);
+                  if (noteError && val.trim().length >= 5) {
+                    setNoteError("");
+                  }
+                }}
               />
+              {noteError && <p className="text-xs text-red-600 mt-1">{noteError}</p>}
             </div>
           ) : (
             <div className="pt-3 border-t border-theme-faded text-xs space-y-1">

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { MessageSquare, CheckCircle, Clock, Search, Send, CornerDownRight, Filter } from "lucide-react";
+import { MessageSquare, Send, CornerDownRight } from "lucide-react";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
 import Button from "../../../components/ui/Button";
+import SearchInput from "../../../components/ui/SearchInput";
+import Textarea from "../../../components/ui/Textarea";
 
 function formatDate(dateStr) {
   if (!dateStr) return "—";
@@ -23,6 +25,7 @@ export default function SubscriptionTicketsView() {
   const [search, setSearch] = useState("");
   const [replyingId, setReplyingId] = useState(null);
   const [replyText, setReplyText] = useState("");
+  const [replyError, setReplyError] = useState("");
   const [newStatus, setNewStatus] = useState("resolved");
   const [submitting, setSubmitting] = useState(false);
 
@@ -44,10 +47,25 @@ export default function SubscriptionTicketsView() {
   const handleStartReply = (tkt) => {
     setReplyingId(tkt._id || tkt.id);
     setReplyText(tkt.adminReply || "");
+    setReplyError("");
     setNewStatus(tkt.status === "open" ? "in_progress" : tkt.status);
   };
 
+  const validateReply = (val) => {
+    const trimmed = String(val || "").trim();
+    if (!trimmed) return "Reply message is required";
+    if (trimmed.length < 3) return "Reply must be at least 3 characters";
+    if (trimmed.length > 1000) return "Reply cannot exceed 1000 characters";
+    return "";
+  };
+
   const handleSaveReply = async (ticketId) => {
+    const err = validateReply(replyText);
+    if (err) {
+      setReplyError(err);
+      return;
+    }
+    setReplyError("");
     setSubmitting(true);
     await updateTicketStatus(ticketId, newStatus, replyText.trim());
     setSubmitting(false);
@@ -59,16 +77,15 @@ export default function SubscriptionTicketsView() {
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       {/* Filters Bar */}
       <div className="py-3 border-b border-theme-faded flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search size={15} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
-          <input
-            type="text"
-            placeholder="Search by restaurant, ticket ID, or keyword..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-9 text-sm rounded-lg border border-theme bg-surface pl-9 pr-3 text-theme placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)] focus:border-[var(--color-primary)]"
-          />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          onClear={() => setSearch("")}
+          placeholder="Search by restaurant, ticket ID, or keyword..."
+          maxLength={60}
+          showCount
+          className="flex-1 max-w-md"
+        />
 
         {/* Status Filter Buttons */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
@@ -191,16 +208,29 @@ export default function SubscriptionTicketsView() {
                       </div>
                     </div>
 
-                    <textarea
+                    <Textarea
                       rows={3}
-                      className="w-full text-xs rounded-lg border border-theme bg-surface p-2.5 text-theme placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
+                      maxLength={1000}
                       placeholder="Type your reply to the restaurant..."
                       value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setReplyText(val);
+                        setReplyError(validateReply(val));
+                      }}
+                      error={replyError}
                     />
 
                     <div className="flex justify-end gap-2">
-                      <Button size="sm" variant="secondary" onClick={() => setReplyingId(null)} disabled={submitting}>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setReplyingId(null);
+                          setReplyError("");
+                        }}
+                        disabled={submitting}
+                      >
                         Cancel
                       </Button>
                       <Button size="sm" onClick={() => handleSaveReply(ticketId)} loading={submitting}>

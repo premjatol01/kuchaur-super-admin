@@ -12,28 +12,53 @@ export default function UploadTemplateModal() {
   const [name, setName] = useState("");
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [errors, setErrors] = useState({});
+
+  const validateName = (value) => {
+    const trimmed = String(value || "").trim();
+    if (!trimmed) return "Template name is required";
+    if (trimmed.length < 2) return "Template name must be at least 2 characters";
+    if (trimmed.length > 100) return "Template name cannot exceed 100 characters";
+    return "";
+  };
 
   const handleFileChange = (e) => {
     const selected = e.target.files[0];
     if (selected) {
       if (!selected.type.startsWith('image/')) {
+        setErrors((prev) => ({ ...prev, file: 'Please select an image file (JPG, PNG, or WEBP)' }));
         toast.error('Please select an image file');
         return;
       }
+      if (selected.size > 5 * 1024 * 1024) {
+        setErrors((prev) => ({ ...prev, file: 'Image must be 5 MB or smaller' }));
+        toast.error('Image must be 5 MB or smaller');
+        return;
+      }
+      setErrors((prev) => ({ ...prev, file: '' }));
       setFile(selected);
       setPreview(URL.createObjectURL(selected));
     }
   };
 
+  const handleClose = () => {
+    setErrors({});
+    closeUploadModal();
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim() || !file) {
-      toast.error("Name and Image are required");
+    const nameErr = validateName(name);
+    const fileErr = !file ? "Please upload a template image" : errors.file || "";
+    setErrors({ name: nameErr, file: fileErr });
+
+    if (nameErr || fileErr) {
+      toast.error(nameErr || fileErr);
       return;
     }
 
     const formData = new FormData();
-    formData.append("name", name);
+    formData.append("name", name.trim());
     formData.append("templateImage", file);
 
     try {
@@ -42,26 +67,35 @@ export default function UploadTemplateModal() {
       setName("");
       setFile(null);
       setPreview(null);
+      setErrors({});
     } catch (err) {
       toast.error(err.message || "Failed to upload template");
     }
   };
 
   return (
-    <Modal isOpen={showUploadModal} onClose={closeUploadModal} title="Upload New Template">
+    <Modal isOpen={showUploadModal} onClose={handleClose} title="Upload New Template">
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input 
           label="Template Name" 
           maxLength={100}
+          showCount
           value={name} 
-          onChange={(e) => setName(e.target.value)} 
+          onChange={(e) => {
+            const val = e.target.value;
+            setName(val);
+            setErrors((prev) => ({ ...prev, name: validateName(val) }));
+          }}
+          error={errors.name}
           placeholder="e.g. Standard Pink Template" 
           required 
         />
 
         <div>
-          <label className="block text-sm font-medium text-theme mb-2">Template Image</label>
-          <div className="border-2 border-dashed border-theme-faded rounded-xl p-4 text-center cursor-pointer hover:bg-primary-light/5 transition-colors relative"
+          <label className="block text-sm font-medium text-theme mb-2">
+            Template Image <span className="text-red-500">*</span>
+          </label>
+          <div className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer hover:bg-primary-light/5 transition-colors relative ${errors.file ? "border-red-500" : "border-theme-faded"}`}
                onClick={() => document.getElementById('template-upload').click()}
           >
             <input 
@@ -81,10 +115,11 @@ export default function UploadTemplateModal() {
               </div>
             )}
           </div>
+          {errors.file && <p className="text-xs text-red-600 mt-1">{errors.file}</p>}
         </div>
 
         <div className="pt-4 flex justify-end gap-3 border-t border-theme-faded">
-          <Button variant="secondary" onClick={closeUploadModal} type="button">Cancel</Button>
+          <Button variant="secondary" onClick={handleClose} type="button">Cancel</Button>
           <Button type="submit" loading={loading} disabled={!file || !name.trim()}>Upload</Button>
         </div>
       </form>

@@ -30,6 +30,7 @@ export default function MasterMenuPage() {
 
   // Form State
   const [formData, setFormData] = useState({});
+  const [modalTouched, setModalTouched] = useState({ name: false, categoryId: false, description: false });
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -165,15 +166,53 @@ export default function MasterMenuPage() {
 
   const handleAdd = () => {
     setSelectedItem(null);
-    setFormData({ status: 'active' });
+    setFormData({ status: 'active', name: '', description: '', categoryId: '' });
+    setModalTouched({ name: false, categoryId: false, description: false });
     setIsModalOpen(true);
   };
 
   const handleEdit = (item) => {
     setSelectedItem(item);
     setFormData({ ...item, status: item.status || 'active' });
+    setModalTouched({ name: false, categoryId: false, description: false });
     setIsModalOpen(true);
   };
+
+  const validateModalFields = () => {
+    const errs = {};
+    const rawName = String(formData.name || "");
+    const trimmedName = rawName.trim();
+    if (!trimmedName) {
+      errs.name = rawName.length > 0 ? "Name cannot contain only spaces" : `${activeTab === "categories" ? "Category" : "Item"} name is required`;
+    } else if (trimmedName.length < 2) {
+      errs.name = "Name must be at least 2 characters";
+    } else if (rawName.length > 100) {
+      errs.name = "Name cannot exceed 100 characters";
+    } else if (activeTab === "categories") {
+      const dup = categories.some(
+        (c) => c.name?.trim().toLowerCase() === trimmedName.toLowerCase() && String(c._id) !== String(selectedItem?._id)
+      );
+      if (dup) errs.name = "Category name already exists";
+    } else {
+      const catId = formData.categoryId?._id || formData.categoryId;
+      if (!catId) {
+        errs.categoryId = "Please select a category";
+      }
+    }
+
+    const rawDesc = String(formData.description || "");
+    if (rawDesc.length > 500) {
+      errs.description = "Description cannot exceed 500 characters";
+    } else if (rawDesc.length > 0 && rawDesc.trim().length === 0) {
+      errs.description = "Description cannot contain only spaces";
+    }
+    return errs;
+  };
+
+  const liveModalErrors = validateModalFields();
+  const modalNameErr = modalTouched.name ? liveModalErrors.name : "";
+  const modalCatErr = modalTouched.categoryId ? liveModalErrors.categoryId : "";
+  const modalDescErr = modalTouched.description ? liveModalErrors.description : "";
 
   const handleToggleCategoryStatus = async (cat) => {
     const newStatus = (cat.status === 'active' || !cat.status) ? 'inactive' : 'active';
@@ -202,18 +241,20 @@ export default function MasterMenuPage() {
   };
 
   const handleSave = async () => {
+    setModalTouched({ name: true, categoryId: true, description: true });
+    const errs = validateModalFields();
+    const firstErr = errs.name || errs.categoryId || errs.description;
+    if (firstErr) {
+      toast.error(firstErr);
+      return;
+    }
+
     setIsSaving(true);
     try {
       if (activeTab === "categories") {
-        if (!formData.name?.trim()) {
-          toast.error("Category name is required");
-          setIsSaving(false);
-          return;
-        }
-
         const submitData = new FormData();
         submitData.append('name', formData.name.trim());
-        if (formData.description) submitData.append('description', formData.description);
+        if (formData.description) submitData.append('description', formData.description.trim());
         if (formData.status) submitData.append('status', formData.status);
 
         if (formData.imageFile) {
@@ -233,22 +274,10 @@ export default function MasterMenuPage() {
         }
       } else {
         const catId = formData.categoryId?._id || formData.categoryId;
-        if (!catId) {
-          toast.error("Please select a Category");
-          setIsSaving(false);
-          return;
-        }
-
-        if (!formData.name?.trim()) {
-          toast.error("Item name is required");
-          setIsSaving(false);
-          return;
-        }
-        
         const submitData = new FormData();
         submitData.append('name', formData.name.trim());
         submitData.append('categoryId', catId);
-        if (formData.description !== undefined) submitData.append('description', formData.description);
+        if (formData.description !== undefined) submitData.append('description', String(formData.description || '').trim());
         if (formData.status) submitData.append('status', formData.status);
         
         if (formData.imageFile) {
@@ -323,7 +352,9 @@ export default function MasterMenuPage() {
               <SearchInput 
                 value={searchQuery}
                 onChange={handleSearchChange}
-                placeholder={`Search ${activeTab === "categories" ? "categories" : "menu items"}`} 
+                placeholder={`Search ${activeTab === "categories" ? "categories" : "menu items"}`}
+                maxLength={60}
+                showCount
               />
             </div>
 
@@ -428,16 +459,28 @@ export default function MasterMenuPage() {
               <Input 
                 label="Category Name" 
                 maxLength={100}
+                showCount
                 value={formData.name || ''} 
-                onChange={(e) => setFormData({...formData, name: e.target.value})} 
+                onChange={(e) => {
+                  setModalTouched((prev) => ({ ...prev, name: true }));
+                  setFormData({...formData, name: e.target.value.slice(0, 100)});
+                }}
+                onBlur={() => setModalTouched((prev) => ({ ...prev, name: true }))}
                 placeholder="e.g. Appetizers" 
+                error={modalNameErr}
                 required 
               />
               <Input 
                 label="Description" 
                 maxLength={500}
+                showCount
                 value={formData.description || ''} 
-                onChange={(e) => setFormData({...formData, description: e.target.value})} 
+                onChange={(e) => {
+                  setModalTouched((prev) => ({ ...prev, description: true }));
+                  setFormData({...formData, description: e.target.value.slice(0, 500)});
+                }}
+                onBlur={() => setModalTouched((prev) => ({ ...prev, description: true }))}
+                error={modalDescErr}
                 placeholder="Short description" 
               />
               <Select 
@@ -461,9 +504,15 @@ export default function MasterMenuPage() {
               <Input 
                 label="Item Name" 
                 maxLength={100}
+                showCount
                 value={formData.name || ''} 
-                onChange={(e) => setFormData({...formData, name: e.target.value})} 
+                onChange={(e) => {
+                  setModalTouched((prev) => ({ ...prev, name: true }));
+                  setFormData({...formData, name: e.target.value.slice(0, 100)});
+                }}
+                onBlur={() => setModalTouched((prev) => ({ ...prev, name: true }))}
                 placeholder="e.g. Margherita Pizza" 
+                error={modalNameErr}
                 required 
               />
               {activeCategories.length > 0 ? (
@@ -471,8 +520,12 @@ export default function MasterMenuPage() {
                   label="Category" 
                   required
                   value={formData.categoryId?._id || formData.categoryId || ''}
-                  onChange={(val) => setFormData({...formData, categoryId: val})}
+                  onChange={(val) => {
+                    setModalTouched((prev) => ({ ...prev, categoryId: true }));
+                    setFormData({...formData, categoryId: val});
+                  }}
                   placeholder="Select Category"
+                  error={modalCatErr}
                   options={activeCategories.map(c => ({ value: c._id, label: c.name }))} 
                 />
               ) : (
@@ -483,8 +536,14 @@ export default function MasterMenuPage() {
               <Input 
                 label="Description" 
                 maxLength={500}
+                showCount
                 value={formData.description || ''} 
-                onChange={(e) => setFormData({...formData, description: e.target.value})} 
+                onChange={(e) => {
+                  setModalTouched((prev) => ({ ...prev, description: true }));
+                  setFormData({...formData, description: e.target.value.slice(0, 500)});
+                }}
+                onBlur={() => setModalTouched((prev) => ({ ...prev, description: true }))}
+                error={modalDescErr}
                 placeholder="Short culinary description" 
               />
               <Select 
