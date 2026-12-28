@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Search, X, SlidersHorizontal } from "lucide-react";
+import { X, SlidersHorizontal } from "lucide-react";
 import Button from "../../../components/ui/Button";
 import Select from "../../../components/ui/Select";
+import SearchInput from "../../../components/ui/SearchInput";
 
 export default function PackageFilters({ 
   filters, 
@@ -72,27 +73,15 @@ export default function PackageFilters({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
       {/* Search Input */}
-      <div className="flex-1">
-        <div className="relative">
-          <Search size={15} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
-          <input
-            type="text"
-            value={filters.search}
-            onChange={(e) => onFilterChange("search", e.target.value)}
-            placeholder="Search packages..."
-            className="w-full h-9 pl-9 pr-8 rounded-lg border border-theme text-sm text-theme bg-surface focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
-          />
-          {filters.search && (
-            <button
-              type="button"
-              onClick={() => onFilterChange("search", "")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-theme cursor-pointer"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-      </div>
+      <SearchInput
+        value={filters.search}
+        onChange={(e) => onFilterChange("search", e.target.value)}
+        onClear={() => onFilterChange("search", "")}
+        placeholder="Search packages..."
+        maxLength={60}
+        showCount
+        className="flex-1"
+      />
 
       {/* Filter Button & Reset */}
       <div className="flex items-center gap-2 relative" ref={drawerRef}>

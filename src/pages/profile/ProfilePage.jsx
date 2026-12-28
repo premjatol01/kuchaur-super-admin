@@ -96,44 +96,75 @@ export default function ProfilePage() {
     loadProfile();
   }, [activeTab]);
 
-  const handleFieldChange = (field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (formErrors[field]) {
-      setFormErrors((prev) => ({ ...prev, [field]: "" }));
+  const validateProfileField = (field, value, nextData) => {
+    const trimmed = String(value || "").trim();
+    switch (field) {
+      case "name":
+        if (!trimmed) return "Full name is required";
+        if (trimmed.length < 2) return "Full name must be at least 2 characters";
+        if (trimmed.length > 50) return "Full name cannot exceed 50 characters";
+        return "";
+      case "mobile": {
+        const cleanMobile = String(value || "").replace(/\D/g, "");
+        if (!cleanMobile) return "Mobile number is required";
+        if (cleanMobile.length !== 10) return `Mobile number must be 10 digits (${cleanMobile.length}/10)`;
+        return "";
+      }
+      case "line1":
+      case "line2":
+        if (String(value || "").length > 120) return "Cannot exceed 120 characters";
+        return "";
+      case "area":
+      case "landmark":
+        if (String(value || "").length > 80) return "Cannot exceed 80 characters";
+        return "";
+      case "city":
+        if (!trimmed) return "City is required";
+        if (trimmed.length < 2) return "City must be at least 2 characters";
+        if (trimmed.length > 50) return "City cannot exceed 50 characters";
+        return "";
+      case "state":
+        if (!trimmed) return "State is required";
+        return "";
+      case "pincode":
+        if (!trimmed) return "PIN Code is required";
+        if (nextData.country === "India" && !/^\d{6}$/.test(trimmed)) {
+          return `Please enter a valid 6-digit PIN code (${trimmed.length}/6)`;
+        }
+        return "";
+      case "country":
+        if (!trimmed) return "Country is required";
+        return "";
+      default:
+        return "";
     }
+  };
+
+  const handleFieldChange = (field, value) => {
+    const nextData = { ...formData, [field]: value };
+    setFormData(nextData);
+    setFormErrors((prev) => {
+      const updated = { ...prev, [field]: validateProfileField(field, value, nextData) };
+      if (field === "country" && nextData.pincode) {
+        updated.pincode = validateProfileField("pincode", nextData.pincode, nextData);
+      }
+      return updated;
+    });
   };
 
   // Validation
   const validateForm = () => {
-    const errors = {};
-    if (!formData.name.trim()) {
-      errors.name = "Full name is required";
-    }
-
-    const cleanMobile = formData.mobile.replace(/\D/g, "");
-    if (!cleanMobile) {
-      errors.mobile = "Mobile number is required";
-    } else if (cleanMobile.length !== 10) {
-      errors.mobile = "Mobile number must be exactly 10 digits";
-    }
-
-    if (!formData.city.trim()) {
-      errors.city = "City is required";
-    }
-    if (!formData.state.trim()) {
-      errors.state = "State is required";
-    }
-    if (!formData.pincode.trim()) {
-      errors.pincode = "PIN Code is required";
-    } else if (formData.country === "India" && !/^\d{6}$/.test(formData.pincode.trim())) {
-      errors.pincode = "Please enter a valid 6-digit PIN code";
-    }
-    if (!formData.country.trim()) {
-      errors.country = "Country is required";
-    }
-
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
+    const errors = {
+      name: validateProfileField("name", formData.name, formData),
+      mobile: validateProfileField("mobile", formData.mobile, formData),
+      city: validateProfileField("city", formData.city, formData),
+      state: validateProfileField("state", formData.state, formData),
+      pincode: validateProfileField("pincode", formData.pincode, formData),
+      country: validateProfileField("country", formData.country, formData),
+    };
+    const filtered = Object.fromEntries(Object.entries(errors).filter(([, msg]) => Boolean(msg)));
+    setFormErrors(filtered);
+    return Object.keys(filtered).length === 0;
   };
 
   const handleSaveDetails = async (e) => {
@@ -383,6 +414,7 @@ export default function ProfilePage() {
                 label="Super Admin Name"
                 required
                 maxLength={50}
+                showCount
                 placeholder="e.g. Master Admin"
                 value={formData.name}
                 onChange={(e) => handleFieldChange("name", e.target.value)}
@@ -390,9 +422,14 @@ export default function ProfilePage() {
               />
 
               <div>
-                <label className="block text-sm font-medium text-theme mb-1.5">
-                  Mobile Number <span className="text-red-500">*</span>
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="text-sm font-medium text-theme">
+                    Mobile Number <span className="text-red-500">*</span>
+                  </label>
+                  <span className={`text-[11px] font-mono-tabular ${formData.mobile.length >= 10 ? "text-amber-600 font-medium" : "text-secondary"}`}>
+                    {formData.mobile.length}/10
+                  </span>
+                </div>
                 <div className="flex items-center">
                   <span className="inline-flex items-center h-9 px-3 rounded-l-lg border border-r-0 border-theme bg-theme text-secondary text-sm select-none">
                     +91
@@ -440,39 +477,48 @@ export default function ProfilePage() {
               <Input
                 label="House / Building / Flat No."
                 maxLength={120}
+                showCount
                 placeholder="e.g. Flat 101 / Suite 402 / Plot 15"
                 value={formData.line1}
                 onChange={(e) => handleFieldChange("line1", e.target.value)}
+                error={formErrors.line1}
               />
 
               <Input
                 label="Street Address / Road"
                 maxLength={120}
+                showCount
                 placeholder="e.g. Civil Lines, Main Highway Road"
                 value={formData.line2}
                 onChange={(e) => handleFieldChange("line2", e.target.value)}
+                error={formErrors.line2}
               />
 
               <Input
                 label="Area / Locality"
                 maxLength={80}
+                showCount
                 placeholder="e.g. Malviya Nagar, C-Scheme"
                 value={formData.area}
                 onChange={(e) => handleFieldChange("area", e.target.value)}
+                error={formErrors.area}
               />
 
               <Input
                 label="Landmark"
                 maxLength={80}
+                showCount
                 placeholder="e.g. Near Central Plaza"
                 value={formData.landmark}
                 onChange={(e) => handleFieldChange("landmark", e.target.value)}
+                error={formErrors.landmark}
               />
 
               <Input
                 label="City"
                 required
                 maxLength={50}
+                showCount
                 placeholder="e.g. Jaipur, Delhi, Mumbai"
                 value={formData.city}
                 onChange={(e) => handleFieldChange("city", e.target.value)}
@@ -500,6 +546,7 @@ export default function ProfilePage() {
                 label="PIN Code"
                 required
                 maxLength={6}
+                showCount
                 placeholder="e.g. 302017 (6 digits)"
                 value={formData.pincode}
                 onChange={(e) =>
@@ -559,19 +606,26 @@ export default function ProfilePage() {
             </div>
             <div className="max-w-xl space-y-4">
               <div>
-                <label className="block text-sm font-medium text-theme mb-1.5">
-                  Current Password <span className="text-red-500">*</span>
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="text-sm font-medium text-theme">
+                    Current Password <span className="text-red-500">*</span>
+                  </label>
+                  <span className="text-[11px] font-mono-tabular text-secondary">
+                    {passwordData.currentPassword.length}/64
+                  </span>
+                </div>
                 <div className="relative">
                   <input
                     type={showCurrentPassword ? "text" : "password"}
                     maxLength={64}
                     value={passwordData.currentPassword}
                     onChange={(e) => {
-                      setPasswordData((prev) => ({ ...prev, currentPassword: e.target.value }));
-                      if (passwordErrors.currentPassword) {
-                        setPasswordErrors((prev) => ({ ...prev, currentPassword: "" }));
-                      }
+                      const val = e.target.value;
+                      setPasswordData((prev) => ({ ...prev, currentPassword: val }));
+                      setPasswordErrors((prev) => ({
+                        ...prev,
+                        currentPassword: val ? "" : "Current password is required",
+                      }));
                     }}
                     placeholder="Enter current password"
                     className={`w-full h-9 px-3 pr-10 rounded-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${
@@ -594,19 +648,36 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-theme mb-1.5">
-                  New Password <span className="text-red-500">*</span>
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="text-sm font-medium text-theme">
+                    New Password <span className="text-red-500">*</span>
+                  </label>
+                  <span className="text-[11px] font-mono-tabular text-secondary">
+                    {passwordData.newPassword.length}/64
+                  </span>
+                </div>
                 <div className="relative">
                   <input
                     type={showNewPassword ? "text" : "password"}
                     maxLength={64}
                     value={passwordData.newPassword}
                     onChange={(e) => {
-                      setPasswordData((prev) => ({ ...prev, newPassword: e.target.value }));
-                      if (passwordErrors.newPassword) {
-                        setPasswordErrors((prev) => ({ ...prev, newPassword: "" }));
-                      }
+                      const val = e.target.value;
+                      setPasswordData((prev) => ({ ...prev, newPassword: val }));
+                      setPasswordErrors((prev) => ({
+                        ...prev,
+                        newPassword: !val
+                          ? "New password is required"
+                          : val.length < 6
+                          ? `New password must be at least 6 characters (${val.length}/6)`
+                          : "",
+                        confirmPassword:
+                          passwordData.confirmPassword && val !== passwordData.confirmPassword
+                            ? "Passwords do not match"
+                            : passwordData.confirmPassword
+                            ? ""
+                            : prev.confirmPassword,
+                      }));
                     }}
                     placeholder="Enter new password (min. 6 characters)"
                     className={`w-full h-9 px-3 pr-10 rounded-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${
@@ -629,19 +700,30 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-theme mb-1.5">
-                  Confirm New Password <span className="text-red-500">*</span>
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="text-sm font-medium text-theme">
+                    Confirm New Password <span className="text-red-500">*</span>
+                  </label>
+                  <span className="text-[11px] font-mono-tabular text-secondary">
+                    {passwordData.confirmPassword.length}/64
+                  </span>
+                </div>
                 <div className="relative">
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     maxLength={64}
                     value={passwordData.confirmPassword}
                     onChange={(e) => {
-                      setPasswordData((prev) => ({ ...prev, confirmPassword: e.target.value }));
-                      if (passwordErrors.confirmPassword) {
-                        setPasswordErrors((prev) => ({ ...prev, confirmPassword: "" }));
-                      }
+                      const val = e.target.value;
+                      setPasswordData((prev) => ({ ...prev, confirmPassword: val }));
+                      setPasswordErrors((prev) => ({
+                        ...prev,
+                        confirmPassword: !val
+                          ? "Confirm password is required"
+                          : val !== passwordData.newPassword
+                          ? "Passwords do not match"
+                          : "",
+                      }));
                     }}
                     placeholder="Re-enter new password"
                     className={`w-full h-9 px-3 pr-10 rounded-lg border text-sm text-theme bg-surface focus:outline-none transition-colors ${

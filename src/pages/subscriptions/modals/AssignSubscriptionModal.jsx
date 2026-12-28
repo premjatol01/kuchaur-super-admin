@@ -39,6 +39,7 @@ export default function AssignSubscriptionModal() {
   const [restaurantsLoading, setRestaurantsLoading] = useState(false);
   const [packages, setPackages] = useState([]);
   const [catalogDurations, setCatalogDurations] = useState(DEFAULT_DURATIONS);
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (showAssignModal) {
@@ -136,6 +137,10 @@ export default function AssignSubscriptionModal() {
       adminName: restaurant?.admin?.name || "",
       adminEmail: restaurant?.admin?.email || "",
     }));
+    setErrors((prev) => ({
+      ...prev,
+      restaurantId: rId ? "" : "Please select a restaurant",
+    }));
   };
 
   const handlePackageChange = (pName) => {
@@ -148,6 +153,10 @@ export default function AssignSubscriptionModal() {
       duration: firstTier?.durationDays || catalogDurations[0]?.durationDays || 90,
       durationDisplay: firstTier?.durationDisplay || catalogDurations[0]?.label || "3 Months (90 Days)",
       price: firstTier?.price ?? pkg?.price ?? 0
+    }));
+    setErrors((prev) => ({
+      ...prev,
+      packageName: pName ? "" : "Please select a package",
     }));
   };
 
@@ -163,7 +172,15 @@ export default function AssignSubscriptionModal() {
     }));
   };
 
-  const handleChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
+  const handleChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    if (field === "startDate") {
+      setErrors((prev) => ({
+        ...prev,
+        startDate: value ? "" : "Please select a start date",
+      }));
+    }
+  };
 
   const calculatedEndDate = useMemo(() => {
     if (!formData.startDate || !formData.duration) return "";
@@ -271,16 +288,15 @@ export default function AssignSubscriptionModal() {
 
   const handleContinueToConfirm = (e) => {
     e.preventDefault();
-    if (!formData.restaurantId) {
-      toast.error("Please select a restaurant");
-      return;
-    }
-    if (!formData.packageName) {
-      toast.error("Please select a package");
-      return;
-    }
-    if (!formData.startDate) {
-      toast.error("Please select a start date");
+    const nextErrors = {
+      restaurantId: !formData.restaurantId ? "Please select a restaurant" : "",
+      packageName: !formData.packageName ? "Please select a package" : "",
+      startDate: !formData.startDate ? "Please select a start date" : "",
+    };
+    setErrors(nextErrors);
+    const firstError = Object.values(nextErrors).find(Boolean);
+    if (firstError) {
+      toast.error(firstError);
       return;
     }
     setShowConfirm(true);
@@ -297,9 +313,11 @@ export default function AssignSubscriptionModal() {
             </p>
           </div>
           <Select
-            label="Restaurant *"
+            label="Restaurant"
+            required
             value={formData.restaurantId}
             onChange={handleRestaurantChange}
+            error={errors.restaurantId}
             options={restaurants.map(r => ({
               value: r._id || r.id,
               label: `${r.name} (Admin: ${r.admin?.name || '-'})`
@@ -327,14 +345,17 @@ export default function AssignSubscriptionModal() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Select
-              label="Package tier *"
+              label="Package tier"
+              required
               value={formData.packageName}
               onChange={handlePackageChange}
+              error={errors.packageName}
               options={packages.map(p => ({ value: p.name, label: `${p.name} (${p.maxTables || 15} Tables limit)` }))}
               placeholder="Select package"
             />
             <Select
-              label="Duration option *"
+              label="Duration option"
+              required
               value={String(formData.duration)}
               onChange={handleDurationChange}
               options={durationSelectOptions}
@@ -369,10 +390,12 @@ export default function AssignSubscriptionModal() {
           <h3 className="text-sm font-semibold text-theme">Subscription timeline</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
-              label="Start date *"
+              label="Start date"
+              required
               type="date"
               value={formData.startDate}
               onChange={(e) => handleChange("startDate", e.target.value)}
+              error={errors.startDate}
             />
             <div>
               <label className="block text-sm font-medium text-theme mb-1">Calculated end date</label>

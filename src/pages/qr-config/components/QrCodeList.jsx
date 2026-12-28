@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
 import QrCodeCard from "./QrCodeCard";
 import EmptyState from "./EmptyState";
+import SearchInput from "../../../components/ui/SearchInput";
 
 const FILTERS = [
   { value: "all", label: "All" },
@@ -44,18 +44,15 @@ export default function QrCodeList({
   return (
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search
-            size={16}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-secondary"
-          />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search QR codes"
-            className="w-full h-9 rounded-lg border border-theme bg-surface pl-9 pr-3 text-sm text-theme outline-none focus:border-primary"
-          />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          onClear={() => setSearch("")}
+          placeholder="Search QR codes"
+          maxLength={60}
+          showCount
+          className="w-full sm:max-w-xs"
+        />
 
         <div className="flex items-center gap-1 rounded-lg border border-theme bg-surface p-1">
           {FILTERS.map((filter) => (

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Search, ShieldCheck, Clock, CheckCircle2, XCircle, ExternalLink, ImageOff } from "lucide-react";
+import { ShieldCheck, Clock, CheckCircle2, XCircle, ExternalLink, ImageOff } from "lucide-react";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
 import { getApiUrl } from "../../../utils/network";
 import Button from "../../../components/ui/Button";
+import SearchInput from "../../../components/ui/SearchInput";
 
 function getImageUrl(path) {
   if (!path) return "";
@@ -61,20 +62,15 @@ export default function PaymentVerificationView() {
     <div className="flex-1 min-h-0 flex flex-col space-y-4">
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search
-            size={15}
-            strokeWidth={1.5}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary"
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by restaurant, UTR number or plan..."
-            className="w-full h-9 pl-9 pr-4 rounded-lg border border-theme text-sm text-theme bg-surface focus:outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary-light)]"
-          />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          onClear={() => setSearch("")}
+          placeholder="Search by restaurant, UTR number or plan..."
+          maxLength={60}
+          showCount
+          className="flex-1 max-w-md"
+        />
 
         <div className="flex items-center gap-1.5 flex-wrap">
           {[

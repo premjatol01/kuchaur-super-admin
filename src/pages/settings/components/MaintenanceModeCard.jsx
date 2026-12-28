@@ -3,7 +3,7 @@ import SectionCard from './SectionCard';
 import ToggleField from './ToggleField';
 import TextField from './TextField';
 
-export default function MaintenanceModeCard({ values, setValue, register, editing = true }) {
+export default function MaintenanceModeCard({ values, setValue, register, errors = {}, editing = true }) {
   const handleToggle = (next) => {
     setValue('maintenanceEnabled', next, { shouldDirty: true });
     setValue('platformStatus', next ? 'Maintenance' : 'Active', { shouldDirty: true });
@@ -40,6 +40,7 @@ export default function MaintenanceModeCard({ values, setValue, register, editin
         maxLength={500}
         textarea
         editing={editing}
+        error={errors.maintenanceMessage?.message}
         placeholder="e.g. We are currently performing scheduled maintenance to improve our systems. KuchAur will be back shortly!"
         {...register('maintenanceMessage')}
       />

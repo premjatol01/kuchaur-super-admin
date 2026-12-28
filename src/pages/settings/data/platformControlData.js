@@ -29,28 +29,90 @@ export const TIME_FORMAT_OPTIONS = [
   { value: '24 Hour', label: '24-Hour (e.g. 14:30)' },
 ];
 
-export const platformSettingsSchema = z.object({
-  platformName: z.string().min(1, 'Platform name is required.'),
-  logoUrl: z.string().optional().nullable(),
-  logoFile: z.any().optional().nullable(),
-  faviconUrl: z.string().optional().nullable(),
-  faviconFile: z.any().optional().nullable(),
-  platformStatus: z.enum(PLATFORM_STATUS_OPTIONS).default('Active'),
-  maintenanceEnabled: z.boolean().default(false),
-  maintenanceMessage: z.string().optional().nullable(),
-  companyName: z.string().optional().nullable(),
-  supportEmail: z.string().optional().nullable(),
-  supportPhone: z.string().optional().nullable(),
-  address: z.string().optional().nullable(),
-  websiteUrl: z.string().optional().nullable(),
-  copyrightText: z.string().optional().nullable(),
-  currency: z.string().optional().nullable(),
-  timezone: z.string().optional().nullable(),
-  dateFormat: z.string().optional().nullable(),
-  timeFormat: z.string().optional().nullable(),
-  platformWebsiteEnabled: z.boolean().default(true),
-  restaurantWebsiteAvailability: z.boolean().default(true),
-});
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export const platformSettingsSchema = z
+  .object({
+    platformName: z
+      .string()
+      .trim()
+      .min(2, 'Platform name must be at least 2 characters.')
+      .max(80, 'Platform name cannot exceed 80 characters.'),
+    logoUrl: z.string().optional().nullable(),
+    logoFile: z.any().optional().nullable(),
+    faviconUrl: z.string().optional().nullable(),
+    faviconFile: z.any().optional().nullable(),
+    platformStatus: z.enum(PLATFORM_STATUS_OPTIONS).default('Active'),
+    maintenanceEnabled: z.boolean().default(false),
+    maintenanceMessage: z
+      .string()
+      .max(500, 'Maintenance message cannot exceed 500 characters.')
+      .optional()
+      .nullable(),
+    companyName: z
+      .string()
+      .max(100, 'Company name cannot exceed 100 characters.')
+      .optional()
+      .nullable(),
+    supportEmail: z
+      .string()
+      .max(100, 'Support email cannot exceed 100 characters.')
+      .optional()
+      .nullable()
+      .refine((v) => !v || !v.trim() || EMAIL_REGEX.test(v.trim()), {
+        message: 'Enter a valid support email address.',
+      }),
+    supportPhone: z
+      .string()
+      .max(20, 'Support phone cannot exceed 20 characters.')
+      .optional()
+      .nullable()
+      .refine(
+        (v) => {
+          if (!v || !v.trim()) return true;
+          const digits = v.replace(/\D/g, '');
+          return digits.length >= 7 && digits.length <= 15;
+        },
+        { message: 'Enter a valid support phone number (7-15 digits).' }
+      ),
+    address: z
+      .string()
+      .max(250, 'Address cannot exceed 250 characters.')
+      .optional()
+      .nullable(),
+    websiteUrl: z
+      .string()
+      .max(200, 'Website URL cannot exceed 200 characters.')
+      .optional()
+      .nullable()
+      .refine(
+        (v) => {
+          if (!v || !v.trim()) return true;
+          return /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(v.trim());
+        },
+        { message: 'Enter a valid URL starting with http:// or https://' }
+      ),
+    copyrightText: z
+      .string()
+      .max(120, 'Copyright text cannot exceed 120 characters.')
+      .optional()
+      .nullable(),
+    currency: z.string().optional().nullable(),
+    timezone: z.string().optional().nullable(),
+    dateFormat: z.string().optional().nullable(),
+    timeFormat: z.string().optional().nullable(),
+    platformWebsiteEnabled: z.boolean().default(true),
+    restaurantWebsiteAvailability: z.boolean().default(true),
+  })
+  .superRefine((data, ctx) => {
+    if (data.maintenanceEnabled && !data.maintenanceMessage?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['maintenanceMessage'],
+        message: 'Maintenance message is required while maintenance mode is active.',
+      });
+    }
+  });
 
 export async function fetchPlatformSettings() {
   const res = await axiosClient.get('/platform-settings');

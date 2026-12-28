@@ -47,6 +47,7 @@ export default function SettingsPage() {
     formState: { errors, isDirty },
   } = useForm({
     resolver: zodResolver(platformSettingsSchema),
+    mode: 'onChange',
     defaultValues: {
       platformName: 'KuchAur',
       platformStatus: 'Active',
@@ -144,6 +145,17 @@ export default function SettingsPage() {
       .finally(() => setIsSaving(false));
   };
 
+  const onInvalid = (formErrors) => {
+    const firstKey = Object.keys(formErrors)[0];
+    if (!firstKey) return;
+    if (['companyName', 'supportEmail', 'supportPhone', 'address', 'websiteUrl', 'copyrightText'].includes(firstKey)) {
+      setActiveTab('company');
+    } else {
+      setActiveTab('general');
+    }
+    toast.error(formErrors[firstKey]?.message || 'Please fix the highlighted validation errors.');
+  };
+
   const onSubmit = (formValues) => {
     const changes = [];
 
@@ -185,7 +197,7 @@ export default function SettingsPage() {
       {loadStatus === 'error' && <ErrorState variant="load" onRetry={loadData} />}
 
       {loadStatus === 'ready' && savedSettings && (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-6">
           {/* Navigation Tabs */}
           <div className="inline-flex flex-wrap items-center gap-1 bg-surface-raised p-1 rounded-xl border border-theme-faded">
             {TABS.map(({ id, label, icon: Icon }) => (
@@ -218,6 +230,7 @@ export default function SettingsPage() {
               values={values}
               setValue={setValue}
               register={register}
+              errors={errors}
               editing={true}
             />
           </div>
