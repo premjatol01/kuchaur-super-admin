@@ -28,15 +28,38 @@ const isTokenValid = (token) => {
   }
 };
 
-const initialToken = localStorage.getItem('token');
-const initialUser = getStoredUser();
-const initialAuth = Boolean(
-  isTokenValid(initialToken) && initialUser?.role === 'super_admin'
-);
+const LAST_ACTIVITY_KEY = 'super_admin_last_activity';
+const REMEMBER_KEY = 'super_admin_remember';
+const REFRESH_TOKEN_KEY = 'super_admin_refresh_token';
+const INACTIVITY_LIMIT_MS = 3 * 24 * 60 * 60 * 1000;
 
-if (!initialAuth && (initialToken || initialUser)) {
+const clearStoredSession = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
+  localStorage.removeItem(REMEMBER_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem(LAST_ACTIVITY_KEY);
+};
+
+const isSessionExpiredByActivity = () => {
+  const remember = localStorage.getItem(REMEMBER_KEY) === 'true';
+  if (!remember) return false;
+  const last = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || 0);
+  return Boolean(last && Date.now() - last >= INACTIVITY_LIMIT_MS);
+};
+
+const initialToken = localStorage.getItem('token');
+const initialUser = getStoredUser();
+const initialRemember = localStorage.getItem(REMEMBER_KEY) === 'true';
+const initialRefresh = localStorage.getItem(REFRESH_TOKEN_KEY);
+const initialAuth = Boolean(
+  initialUser?.role === 'super_admin' &&
+    !isSessionExpiredByActivity() &&
+    (isTokenValid(initialToken) || (initialRemember && initialRefresh))
+);
+
+if (!initialAuth && (initialToken || initialUser || initialRefresh)) {
+  clearStoredSession();
 }
 
 const useAuthStore = create((set) => ({
@@ -46,13 +69,25 @@ const useAuthStore = create((set) => ({
   isLoading: false,
   error: null,
 
+  setRefreshedSession: ({ token, refreshToken, user }) => {
+    if (token) localStorage.setItem('token', token);
+    if (refreshToken) localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+    if (user) localStorage.setItem('user', JSON.stringify(user));
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+    set((state) => ({
+      token: token || state.token,
+      user: user || state.user,
+      isAuthenticated: true,
+    }));
+  },
+
   login: async (email, password, rememberMe = false) => {
     set({ isLoading: true, error: null });
     try {
       const response = await authAPI.login({ email, password, rememberMe });
 
       const payload = response?.data || response;
-      const { user, token } = payload || {};
+      const { user, token, refreshToken } = payload || {};
 
       if (!token || !user) {
         throw new Error(response?.message || 'Invalid login response from server');
@@ -64,6 +99,16 @@ const useAuthStore = create((set) => ({
 
       localStorage.setItem('user', JSON.stringify(user));
       localStorage.setItem('token', token);
+      localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+      if (rememberMe) {
+        localStorage.setItem(REMEMBER_KEY, 'true');
+        if (refreshToken) {
+          localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+        }
+      } else {
+        localStorage.setItem(REMEMBER_KEY, 'false');
+        localStorage.removeItem(REFRESH_TOKEN_KEY);
+      }
 
       set({
         user,
@@ -84,13 +129,13 @@ const useAuthStore = create((set) => ({
   },
 
   logout: async () => {
+    const currentRefresh = localStorage.getItem(REFRESH_TOKEN_KEY);
     try {
-      await authAPI.logout();
+      await authAPI.logout(currentRefresh ? { refreshToken: currentRefresh } : undefined);
     } catch (error) {
       console.error('Logout API failed', error);
     } finally {
-      localStorage.removeItem('user');
-      localStorage.removeItem('token');
+      clearStoredSession();
       set({ user: null, token: null, isAuthenticated: false, error: null });
     }
   },

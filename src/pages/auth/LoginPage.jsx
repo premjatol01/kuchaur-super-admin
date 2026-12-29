@@ -243,7 +243,7 @@ export default function LoginPage() {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="h-4 w-4 rounded accent-[var(--color-primary)] cursor-pointer"
                 />
-                <span>Keep me signed in</span>
+                <span>Keep me signed in (3-day active session)</span>
               </label>
             </div>
 
