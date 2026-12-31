@@ -19,8 +19,8 @@ export const subscriptionsAPI = {
   changePackage: async (id, data) => {
     return await axiosClient.patch(`/subscriptions/${id}/package`, data);
   },
-  cancelSubscription: async (id) => {
-    return await axiosClient.patch(`/subscriptions/${id}/cancel`);
+  cancelSubscription: async (id, data) => {
+    return await axiosClient.patch(`/subscriptions/${id}/cancel`, data);
   },
   reactivateSubscription: async (id) => {
     return await axiosClient.patch(`/subscriptions/${id}/reactivate`);

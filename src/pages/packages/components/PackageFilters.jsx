@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { X, SlidersHorizontal } from "lucide-react";
+import { X, SlidersHorizontal, Plus } from "lucide-react";
 import Button from "../../../components/ui/Button";
 import Select from "../../../components/ui/Select";
 import SearchInput from "../../../components/ui/SearchInput";
@@ -9,8 +9,8 @@ export default function PackageFilters({
   onFilterChange, 
   onApplyFilters,
   onResetFilters, 
-  packageCount,
-  durations = []
+  durations = [],
+  onCreate,
 }) {
   const [showFilterDrawer, setShowFilterDrawer] = useState(false);
   const drawerRef = useRef(null);
@@ -77,7 +77,7 @@ export default function PackageFilters({
         value={filters.search}
         onChange={(e) => onFilterChange("search", e.target.value)}
         onClear={() => onFilterChange("search", "")}
-        placeholder="Search packages..."
+        placeholder="Search plans"
         maxLength={60}
         showCount
         className="flex-1"
@@ -104,6 +104,10 @@ export default function PackageFilters({
           </Button>
         )}
 
+        <Button size="md" onClick={onCreate}>
+          <Plus size={14} strokeWidth={1.5} /> New plan
+        </Button>
+
         {/* Filter Drawer */}
         {showFilterDrawer && (
           <div className="fixed inset-0 z-50 flex justify-end">
@@ -126,8 +130,9 @@ export default function PackageFilters({
                   value={draftFilters.status} 
                   onChange={(v) => handleDraftChange("status", v)} 
                   options={[
-                    { value: "active", label: "Active" },
-                    { value: "inactive", label: "Inactive" },
+                    { value: "active", label: "On sale" },
+                    { value: "draft", label: "Draft" },
+                    { value: "inactive", label: "Retired" },
                   ]} 
                   placeholder="All Status" 
                 />

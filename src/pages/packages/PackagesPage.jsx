@@ -12,6 +12,7 @@ export default function PackagesPage() {
     packages,
     durations,
     loading,
+    error,
     filters,
     setFilter,
     setFilters,
@@ -21,6 +22,7 @@ export default function PackagesPage() {
     setLimit,
     openDetails,
     openEditModal,
+    openCreateModal,
     showConfirm,
     getFilteredPackages,
     fetchPackages,
@@ -62,8 +64,8 @@ export default function PackagesPage() {
           onFilterChange={handleFilterChange}
           onApplyFilters={setFilters}
           onResetFilters={handleResetFilters}
-          packageCount={filteredPackages.length}
           durations={durations}
+          onCreate={openCreateModal}
         />
       </div>
 
@@ -71,10 +73,13 @@ export default function PackagesPage() {
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         <PackageTable
           packages={paginatedPackages}
-          loading={loading}
+          loading={loading && packages.length === 0}
+          error={error}
+          onRetry={fetchPackages}
           onView={handleViewDetails}
           onEdit={openEditModal}
           onToggleStatus={handleToggleStatus}
+          onDelete={(pkg) => showConfirm("delete", pkg)}
         />
 
         {/* Pinned Pagination at Bottom */}
@@ -83,7 +88,7 @@ export default function PackagesPage() {
           totalItems={filteredPackages.length}
           onPageChange={setPage}
           onLimitChange={setLimit}
-          itemName="packages"
+          itemName="plans"
         />
       </div>
 

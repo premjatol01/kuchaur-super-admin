@@ -319,9 +319,9 @@ export const useSubscriptionsStore = create((set, get) => ({
     }
   },
 
-  cancelSubscription: async (id) => {
+  cancelSubscription: async (id, when = "now") => {
     try {
-      const res = await subscriptionsAPI.cancelSubscription(id);
+      const res = await subscriptionsAPI.cancelSubscription(id, { when });
       const msg = res?.message || res?.data?.message || "Subscription cancelled";
       toast.success(msg);
       set({ showConfirmModal: false, showDetailsDrawer: false });

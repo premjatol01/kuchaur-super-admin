@@ -75,6 +75,7 @@ export const usePackagesStore = create((set, get) => ({
   // Drawer & Modal controls
   openDetails: (pkg) => set({ selectedPackage: pkg, showDetailsDrawer: true }),
   closeDetails: () => set({ selectedPackage: null, showDetailsDrawer: false }),
+  openCreateModal: () => set({ editingPackage: null, showAddModal: true }),
   openEditModal: (pkg) => set({ editingPackage: pkg, showAddModal: true }),
   closeAddModal: () => set({ editingPackage: null, showAddModal: false }),
 
@@ -89,43 +90,29 @@ export const usePackagesStore = create((set, get) => ({
     selectedPackage: null,
   }),
 
-  updatePackage: async (id, data) => {
-    const res = await packagesAPI.updatePackage(id, data);
-    const updated = res?.data?._id ? res.data : (res?.data?.data || res);
-    if (updated && (updated._id || updated.id)) {
-      const formatted = { ...updated, id: updated._id || updated.id };
-      set((state) => ({
-        packages: state.packages.map((p) => (p._id === id || p.id === id ? formatted : p)),
-        selectedPackage:
-          state.selectedPackage && (state.selectedPackage._id === id || state.selectedPackage.id === id)
-            ? formatted
-            : state.selectedPackage,
-      }));
-    }
-    return updated;
+  // Each action returns the server's message and refreshes the list, so counts and versions stay right
+  createPackage: async (data) => {
+    const res = await packagesAPI.createPackage(data);
+    await get().fetchPackages();
+    return res.message;
   },
 
-  // Status toggle in DB
+  updatePackage: async (id, data) => {
+    const res = await packagesAPI.updatePackage(id, data);
+    await get().fetchPackages();
+    return res.message;
+  },
+
   toggleStatus: async (id) => {
-    try {
-      const res = await packagesAPI.toggleStatus(id);
-      const updated = res?.data?._id ? res.data : (res?.data?.data || res);
-      if (updated && updated.status) {
-        set((state) => ({
-          packages: state.packages.map((p) =>
-            (p._id === id || p.id === id)
-              ? { ...p, status: updated.status }
-              : p
-          ),
-          selectedPackage:
-            state.selectedPackage && (state.selectedPackage._id === id || state.selectedPackage.id === id)
-              ? { ...state.selectedPackage, status: updated.status }
-              : state.selectedPackage,
-        }));
-      }
-    } catch (err) {
-      console.error("Failed to toggle package status:", err);
-    }
+    const res = await packagesAPI.toggleStatus(id);
+    await get().fetchPackages();
+    return res.message;
+  },
+
+  deletePackage: async (id) => {
+    const res = await packagesAPI.deletePackage(id);
+    await get().fetchPackages();
+    return res.message;
   },
 
   getFilteredPackages: () => {

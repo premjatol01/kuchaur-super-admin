@@ -97,12 +97,12 @@ export default function SubscriptionTable({
             <thead className="bg-theme border-b border-theme-faded sticky top-0 z-10">
               <tr>
                 <th className="px-5 py-3 text-left text-xs font-medium text-muted">Restaurant</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-muted">Package</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-muted">Plan</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-muted">Duration</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-muted">Start date</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-muted">End date</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-muted">Status</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-muted">Features</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-muted">Modules</th>
                 <th className="px-4 py-3 text-center text-xs font-medium text-muted w-28">Actions</th>
               </tr>
             </thead>
@@ -126,12 +126,12 @@ export default function SubscriptionTable({
           <thead className="bg-theme border-b border-theme-faded sticky top-0 z-10">
             <tr>
               <th className="px-5 py-3 text-left text-xs font-medium text-muted">Restaurant</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted">Package</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-muted">Plan</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-muted">Duration</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-muted">Start date</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-muted">End date</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-muted">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted">Features</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-muted">Modules</th>
               <th className="px-4 py-3 text-center text-xs font-medium text-muted w-28">Actions</th>
             </tr>
           </thead>
@@ -139,8 +139,8 @@ export default function SubscriptionTable({
             {subscriptions.map((sub) => {
               const subId = sub._id || sub.id;
               const daysRemaining = getDaysRemaining(sub.endDate);
-              const isExpired = sub.status === "expired" || sub.realtimeStatus === "expired" || (daysRemaining !== null && daysRemaining <= 0);
-              const isExpiring = !isExpired && (sub.status === "expiring" || (daysRemaining !== null && daysRemaining > 0 && daysRemaining <= 7));
+              const isExpired = sub.status !== "cancelled" && (sub.status === "expired" || sub.realtimeStatus === "expired" || (daysRemaining !== null && daysRemaining <= 0));
+              const isExpiring = !isExpired && !["cancelled", "scheduled"].includes(sub.status) && (sub.status === "expiring" || (daysRemaining !== null && daysRemaining > 0 && daysRemaining <= 7));
               const hasPendingPayment = Boolean(sub.hasPendingPayment || sub.pendingPayment);
               const effectiveStatus = isExpired ? "expired" : sub.status;
 
@@ -196,6 +196,8 @@ export default function SubscriptionTable({
                         <p className="text-[11px] font-medium text-[#dc2626]">
                           Ended
                         </p>
+                      ) : sub.cancelAtEnd ? (
+                        <p className="text-[11px] font-medium text-amber-700 dark:text-amber-400">Stops then</p>
                       ) : isExpiring && daysRemaining !== null && daysRemaining > 0 ? (
                         <p className="text-[11px] font-mono-tabular text-amber-700 dark:text-amber-400">
                           {daysRemaining} {daysRemaining === 1 ? "day" : "days"} left
@@ -212,7 +214,7 @@ export default function SubscriptionTable({
                   </td>
                   <td className="px-4 py-3.5">
                     <span className="inline-flex items-center text-xs font-mono-tabular px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-secondary">
-                      {sub.features?.length || 0} features
+                      {sub.features?.length || 0}
                     </span>
                   </td>
                   <td className="px-4 py-3.5 text-center">
@@ -283,13 +285,13 @@ export default function SubscriptionTable({
             onClick={() => handleActionClick(onRenew, dropdownMenu.sub)}
             className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-theme hover:bg-surface-raised transition-colors duration-150 cursor-pointer text-left"
           >
-            <RefreshCw size={14} strokeWidth={1.5} className="text-primary" /> Renew subscription
+            <RefreshCw size={14} strokeWidth={1.5} className="text-primary" /> Renew plan
           </button>
           <button 
             onClick={() => handleActionClick(onChangePackage, dropdownMenu.sub)}
             className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-theme hover:bg-surface-raised transition-colors duration-150 cursor-pointer text-left"
           >
-            <Package size={14} strokeWidth={1.5} className="text-muted" /> Change package
+            <Package size={14} strokeWidth={1.5} className="text-muted" /> Change plan
           </button>
         </div>,
         document.body
@@ -312,17 +314,17 @@ function StatusBadge({ status, isExpiring, hasPendingPayment }) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme">
         <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-        <span>Expiring soon</span>
+        <span>Ends soon</span>
       </span>
     );
   }
 
   const config = {
     active: { label: "Active", dot: "bg-[#16a34a]" },
-    expiring: { label: "Expiring soon", dot: "bg-amber-500" },
-    expired: { label: "Expired", dot: "bg-[#dc2626]" },
+    expiring: { label: "Ends soon", dot: "bg-amber-500" },
+    expired: { label: "Ended", dot: "bg-[#dc2626]" },
     cancelled: { label: "Cancelled", dot: "bg-[#7b7266]" },
-    scheduled: { label: "Scheduled", dot: "bg-blue-500" },
+    scheduled: { label: "Booked", dot: "bg-blue-500" },
   };
 
   const current = config[status] || (status === "expired" ? config.expired : config.active);

@@ -30,6 +30,15 @@ export const packagesAPI = {
   getPackage: async (id) => {
     return await axiosClient.get(`/packages/${id}`);
   },
+  createPackage: async (data) => {
+    return await axiosClient.post('/packages', data);
+  },
+  deletePackage: async (id) => {
+    return await axiosClient.delete(`/packages/${id}`);
+  },
+  getVersions: async (id) => {
+    return await axiosClient.get(`/packages/${id}/versions`);
+  },
   updatePackage: async (id, data) => {
     return await axiosClient.put(`/packages/${id}`, data);
   },

@@ -4,10 +4,11 @@ import axios from "axios";
 import useAuthStore from "./store/authStore";
 import { getApiUrl } from "./utils/network";
 import AdminLayout from "./layouts/AdminLayout";
-import PlaceholderPage from "./pages/PlaceholderPage";
 import DashboardPage from "./pages/dashboard/DashboardPage";
 import RestaurantsPage from "./pages/restaurants/RestaurantsPage";
 import PackagesPage from "./pages/packages/PackagesPage";
+import ModulesPage from "./pages/modules/ModulesPage";
+import BillingPage from "./pages/billing/BillingPage";
 import SubscriptionsPage from "./pages/subscriptions/SubscriptionsPage";
 import LeadsPage from "./pages/leads/LeadsPage";
 import QRConfigPage from "./pages/qr-config/QRConfigPage";
@@ -164,7 +165,9 @@ export default function App() {
             <Route path="/biz-growth" element={<Navigate to="/" replace />} />
             <Route path="/leads" element={<LeadsPage />} />
             <Route path="/packages" element={<PackagesPage />} />
-            <Route path="/packages/new" element={<PlaceholderPage title="Create New Package" />} />
+            <Route path="/packages/new" element={<Navigate to="/packages" replace />} />
+            <Route path="/modules" element={<ModulesPage />} />
+            <Route path="/billing" element={<BillingPage />} />
             <Route path="/subscriptions" element={<SubscriptionsPage />} />
             <Route path="/qr-config" element={<QRConfigPage />} />
             <Route path="/settings" element={<SettingsPage />} />

@@ -1,64 +1,53 @@
+import { useState } from "react";
+import { toast } from "sonner";
 import { usePackagesStore } from "../../../store/packagesStore";
+import { plural } from "../../../utils/format";
 import Button from "../../../components/ui/Button";
+import Modal from "../../../components/ui/Modal";
+
+function contentFor(action, plan) {
+  if (action === "delete") {
+    return { title: `Delete ${plan.name}`, text: "This draft has never been sold. Deleting it can't be undone.", label: "Delete draft", danger: true };
+  }
+  if (plan.status === "active") {
+    const customers = plan.customers ? ` ${plural(plan.customers, "restaurant")} on it can use it until it ends, then choose another plan.` : "";
+    return { title: `Retire ${plan.name}`, text: `Restaurants can no longer buy or renew this plan.${customers}`, label: "Retire plan", danger: true };
+  }
+  return {
+    title: `Put ${plan.name} on sale`,
+    text: plan.restaurantName ? `${plan.restaurantName} can buy it from their Subscription page.` : "Every restaurant can buy it, and it shows on the public pricing list.",
+    label: "Put on sale",
+  };
+}
 
 export default function ConfirmModal() {
-  const { showConfirmModal, confirmAction, selectedPackage, hideConfirm, toggleStatus, deletePackage } = usePackagesStore();
+  const { showConfirmModal, confirmAction, selectedPackage, hideConfirm, closeDetails, toggleStatus, deletePackage } = usePackagesStore();
+  const [saving, setSaving] = useState(false);
 
-  if (!showConfirmModal || !confirmAction) return null;
+  if (!showConfirmModal || !selectedPackage) return null;
+  const content = contentFor(confirmAction, selectedPackage);
 
-  const handleConfirm = () => {
-    if (confirmAction === "toggleStatus" && selectedPackage) {
-      toggleStatus(selectedPackage.id);
-    } else if (confirmAction === "delete" && selectedPackage) {
-      deletePackage(selectedPackage.id);
-    }
-    hideConfirm();
-  };
-
-  const getContent = () => {
-    switch (confirmAction) {
-      case "toggleStatus":
-        const isActivating = selectedPackage?.status === "inactive";
-        return {
-          title: isActivating ? "Activate Package?" : "Deactivate Package?",
-          message: isActivating 
-            ? "This package will become available for restaurants." 
-            : "This package will no longer be available for new restaurants.",
-          confirmLabel: isActivating ? "Activate" : "Deactivate",
-          variant: "danger",
-        };
-      case "delete":
-        return {
-          title: "Delete Package?",
-          message: `Are you sure you want to delete "${selectedPackage?.name}"? This action cannot be undone.`,
-          confirmLabel: "Delete",
-          variant: "danger",
-        };
-      default:
-        return {
-          title: "Confirm Action",
-          message: "Are you sure you want to perform this action?",
-          confirmLabel: "Confirm",
-          variant: "primary",
-        };
+  const confirm = async () => {
+    setSaving(true);
+    try {
+      const action = confirmAction === "delete" ? deletePackage : toggleStatus;
+      toast.success(await action(selectedPackage._id));
+      hideConfirm();
+      closeDetails();
+    } catch (err) {
+      toast.error(err.message || "That didn't work. Please try again.");
+    } finally {
+      setSaving(false);
     }
   };
-
-  const content = getContent();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={hideConfirm} />
-      <div className="relative bg-surface rounded-xl border border-theme p-6 max-w-sm w-full shadow-xl">
-        <h3 className="text-lg font-semibold text-theme mb-2">{content.title}</h3>
-        <p className="text-sm text-secondary mb-6">{content.message}</p>
-        <div className="flex justify-end gap-3">
-          <Button variant="secondary" onClick={hideConfirm}>Cancel</Button>
-          <Button variant={content.variant} onClick={handleConfirm}>
-            {content.confirmLabel}
-          </Button>
-        </div>
+    <Modal isOpen onClose={hideConfirm} title={content.title} size="sm">
+      <p className="text-sm text-secondary mb-6">{content.text}</p>
+      <div className="flex justify-end gap-3">
+        <Button variant="secondary" onClick={hideConfirm}>Cancel</Button>
+        <Button variant={content.danger ? "danger" : "primary"} loading={saving} onClick={confirm}>{content.label}</Button>
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -5,6 +5,8 @@ import {
   Store,
   ClipboardList,
   Package,
+  Blocks,
+  ReceiptIndianRupee,
   CreditCard,
   QrCode,
   ChevronLeft,
@@ -27,10 +29,12 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: "Billing & Catalog",
+    label: "Plans & billing",
     items: [
       { label: "Subscriptions", icon: CreditCard, path: "/subscriptions" },
-      { label: "Packages", icon: Package, path: "/packages" },
+      { label: "Plans", icon: Package, path: "/packages" },
+      { label: "Modules", icon: Blocks, path: "/modules" },
+      { label: "Billing", icon: ReceiptIndianRupee, path: "/billing" },
       { label: "Master Menu", icon: Utensils, path: "/master-menu" },
     ],
   },

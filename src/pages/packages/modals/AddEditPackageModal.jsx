@@ -1,234 +1,261 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { restaurantAPI } from "../../../api/restaurantAPI";
 import { usePackagesStore } from "../../../store/packagesStore";
-import { packageFeatureGroups } from "../data/featureData";
+import { groupModules, useModulesStore } from "../../../store/modulesStore";
+import { useLoad } from "../../../utils/useLoad";
 import Button from "../../../components/ui/Button";
-import Modal from "../../../components/ui/Modal";
 import Input from "../../../components/ui/Input";
-import Textarea from "../../../components/ui/Textarea";
+import Modal from "../../../components/ui/Modal";
 import Select from "../../../components/ui/Select";
+import Textarea from "../../../components/ui/Textarea";
 
-const getInitialFormData = (pkg = null) => ({
-  name: pkg?.name || "",
-  description: pkg?.description || "",
-  maxTables: pkg?.maxTables ?? 15,
-  pricing: Array.isArray(pkg?.pricing) ? pkg.pricing.map((t) => ({ ...t })) : [],
-  features: Array.isArray(pkg?.features) ? [...pkg.features] : [],
-  status: pkg?.status || "active",
-});
+const KINDS = [
+  { value: "public", label: "Every restaurant" },
+  { value: "custom", label: "One restaurant" },
+  { value: "trial", label: "Free trial" },
+];
 
-export default function AddEditPackageModal() {
-  const { showAddModal, closeAddModal, updatePackage, editingPackage } = usePackagesStore();
-  const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState(getInitialFormData());
-  const [touched, setTouched] = useState({ description: false, maxTables: false, features: false });
+const kindOf = (pkg) => (pkg?.isTrial ? "trial" : pkg?.restaurantId ? "custom" : "public");
 
-  useEffect(() => {
-    if (showAddModal) {
-      setFormData(getInitialFormData(editingPackage));
-      setTouched({ description: false, maxTables: false, features: false });
-    }
-  }, [showAddModal, editingPackage]);
-
-  const handleChange = (field, value) => {
-    setTouched((prev) => ({ ...prev, [field]: true }));
-    setFormData((prev) => ({ ...prev, [field]: value }));
+function initialForm(pkg, durations) {
+  const tiers = pkg?.pricing || [];
+  return {
+    kind: kindOf(pkg),
+    restaurantId: pkg?.restaurantId || "",
+    name: pkg?.name || "",
+    description: pkg?.description || "",
+    maxTables: pkg?.maxTables ?? 15,
+    features: pkg?.features || [],
+    prices: Object.fromEntries(durations.map((d) => [d.durationDays, tiers.find((t) => t.durationDays === d.durationDays)?.price ?? ""])),
+    popular: tiers.find((t) => t.isPopular)?.durationDays || null,
+    applyToCurrent: false,
   };
+}
 
-  const handleTierPriceChange = (index, rawValue) => {
-    const clean = rawValue === "" ? "" : Math.min(1000000, Number(String(rawValue).replace(/\D/g, "")) || 0);
-    setFormData((prev) => ({
-      ...prev,
-      pricing: prev.pricing.map((tier, i) => (i === index ? { ...tier, price: clean } : tier)),
-    }));
+function ModulePicker({ modules, value, onChange }) {
+  const names = Object.fromEntries(modules.map((m) => [m.key, m.name]));
+
+  const toggle = (module) => {
+    const next = new Set(value);
+    if (next.has(module.key)) {
+      // Anything that needs this module goes too
+      const drop = (key) => {
+        next.delete(key);
+        modules.filter((m) => next.has(m.key) && m.needs.some((n) => n.key === key)).forEach((m) => drop(m.key));
+      };
+      drop(module.key);
+    } else {
+      const add = (key) => {
+        next.add(key);
+        modules.find((m) => m.key === key)?.needs.forEach((n) => !next.has(n.key) && add(n.key));
+      };
+      add(module.key);
+    }
+    onChange([...next]);
   };
-
-  const handleFeatureToggle = (featureId) => {
-    setTouched((prev) => ({ ...prev, features: true }));
-    setFormData((prev) => ({
-      ...prev,
-      features: prev.features.includes(featureId)
-        ? prev.features.filter((f) => f !== featureId)
-        : [...prev.features, featureId],
-    }));
-  };
-
-  const validateFields = (data = formData) => {
-    const errs = {};
-    const trimmedDesc = (data.description || "").trim();
-    if (!trimmedDesc) {
-      errs.description = data.description?.length > 0 ? "Description cannot contain only spaces" : "Description is required";
-    } else if (trimmedDesc.length < 5) {
-      errs.description = "Description must be at least 5 characters";
-    }
-
-    const maxTablesNum = Number(data.maxTables);
-    if (String(data.maxTables).trim() === "" || isNaN(maxTablesNum) || !Number.isInteger(maxTablesNum) || maxTablesNum < 1 || maxTablesNum > 10000) {
-      errs.maxTables = "Table limit must be a whole number between 1 and 10,000";
-    }
-
-    if (data.features.length === 0) {
-      errs.features = "Select at least one module for this package";
-    }
-    return errs;
-  };
-
-  const liveErrors = validateFields();
-  const descError = touched.description ? liveErrors.description : "";
-  const maxTablesError = touched.maxTables ? liveErrors.maxTables : "";
-  const featuresError = touched.features ? liveErrors.features : "";
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!editingPackage) return;
-
-    setTouched({ description: true, maxTables: true, features: true });
-    const errs = validateFields();
-    const firstErr = errs.maxTables || errs.description || errs.features;
-    if (firstErr) {
-      toast.error(firstErr);
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const targetId = editingPackage._id || editingPackage.id;
-      await updatePackage(targetId, {
-        description: formData.description.trim(),
-        maxTables: Number(formData.maxTables),
-        pricing: formData.pricing.map((t) => ({ ...t, price: Number(t.price) || 0 })),
-        features: formData.features,
-        status: formData.status,
-      });
-      toast.success("Package updated successfully");
-      closeAddModal();
-    } catch (err) {
-      toast.error(err?.response?.data?.message || err.message || "Failed to update package");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (!showAddModal || !editingPackage) return null;
 
   return (
-    <Modal isOpen={showAddModal} onClose={closeAddModal} title={`Edit ${formData.name}`} size="lg">
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="space-y-4">
-          <div>
-            <h3 className="text-sm font-semibold text-theme">Package configuration</h3>
-            <p className="text-xs text-secondary mt-0.5">
-              Update table capacity, status, and module description for this static tier
-            </p>
-          </div>
-          <Input label="Package name" value={formData.name} disabled />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input
-              label="Max table capacity"
-              type="number"
-              min={1}
-              max={10000}
-              required
-              value={formData.maxTables}
-              onChange={(e) => handleChange("maxTables", e.target.value)}
-              onBlur={() => setTouched((prev) => ({ ...prev, maxTables: true }))}
-              error={maxTablesError}
-            />
-            <Select
-              label="Package status"
-              value={formData.status}
-              onChange={(v) => handleChange("status", v)}
-              options={[
-                { value: "active", label: "Active" },
-                { value: "inactive", label: "Inactive" },
-              ]}
-            />
-          </div>
-          <Textarea
-            label="Description"
-            required
-            maxLength={500}
-            value={formData.description}
-            onChange={(e) => handleChange("description", e.target.value.slice(0, 500))}
-            onBlur={() => setTouched((prev) => ({ ...prev, description: true }))}
-            error={descError}
-            placeholder="Describe what this package includes"
-            rows={3}
-          />
+    <div className="space-y-5">
+      {groupModules(modules).map(([group, items]) => (
+        <fieldset key={group}>
+          <legend className="text-xs font-medium text-secondary mb-1">{group}</legend>
+          {items.map((m) => (
+            <label key={m.key} className="flex items-start gap-3 py-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={value.includes(m.key)}
+                onChange={() => toggle(m)}
+                className="mt-1 accent-[var(--color-primary)]"
+              />
+              <span>
+                <span className="block text-sm font-medium text-theme">{m.name}</span>
+                <span className="block text-xs text-secondary">
+                  {m.description}
+                  {m.needs.length > 0 && `. Needs ${m.needs.map((n) => names[n.key] || n.name).join(", ")}`}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+    </div>
+  );
+}
+
+function RestaurantSelect({ value, onChange }) {
+  const load = useCallback(async () => (await restaurantAPI.getRestaurants({ limit: 500 })).data, []);
+  const { data, loading, error } = useLoad(load);
+  return (
+    <Select
+      label="Restaurant"
+      required
+      value={value}
+      onChange={onChange}
+      disabled={!data}
+      error={error}
+      placeholder={loading ? "Loading" : "Choose a restaurant"}
+      options={(data || []).map((r) => ({ value: r._id || r.id, label: r.name }))}
+    />
+  );
+}
+
+function PlanForm({ plan, onClose }) {
+  const { durations, trialDuration, createPackage, updatePackage } = usePackagesStore();
+  const { modules, error: modulesError, fetchModules } = useModulesStore();
+  const [form, setForm] = useState(() => initialForm(plan, durations));
+  const [saving, setSaving] = useState("");
+  const isTrial = form.kind === "trial";
+  const customers = plan?.customers || 0;
+
+  useEffect(() => {
+    fetchModules();
+  }, [fetchModules]);
+
+  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+
+  const problem = () => {
+    if (!form.name.trim()) return "Give the plan a name";
+    if (form.kind === "custom" && !form.restaurantId) return "Choose the restaurant this plan is for";
+    if (!(Number(form.maxTables) >= 1)) return "Enter how many tables the plan allows";
+    if (!isTrial && !Object.values(form.prices).some((p) => Number(p) > 0)) return "Enter at least one price";
+    if (!form.features.length) return "Choose at least one module";
+    return "";
+  };
+
+  const save = async (publish) => {
+    const text = problem();
+    if (text) {
+      toast.error(text);
+      return;
+    }
+    const body = {
+      name: form.name.trim(),
+      description: form.description.trim(),
+      maxTables: Number(form.maxTables),
+      features: form.features,
+      pricing: isTrial
+        ? [{ durationDays: trialDuration.durationDays, price: 0 }]
+        : durations
+            .filter((d) => form.prices[d.durationDays] !== "")
+            .map((d) => ({
+              durationDays: d.durationDays,
+              price: Number(form.prices[d.durationDays]),
+              isPopular: form.popular === d.durationDays,
+            })),
+    };
+    setSaving(publish ? "publish" : "save");
+    try {
+      const message = plan
+        ? await updatePackage(plan._id, { ...body, applyToCurrent: form.applyToCurrent })
+        : await createPackage({ ...body, isTrial, restaurantId: form.kind === "custom" ? form.restaurantId : null, publish });
+      toast.success(message);
+      onClose();
+    } catch (err) {
+      toast.error(err.message || "Couldn't save the plan. Please try again.");
+      setSaving("");
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        save(false);
+      }}
+      className="space-y-6"
+    >
+      <div className="space-y-4">
+        {!plan && <Select label="Who can buy it" value={form.kind} onChange={(v) => set("kind", v)} options={KINDS} />}
+        {!plan && form.kind === "custom" && <RestaurantSelect value={form.restaurantId} onChange={(v) => set("restaurantId", v)} />}
+        <div className="grid sm:grid-cols-[1fr_140px] gap-4">
+          <Input label="Name" required maxLength={100} value={form.name} onChange={(e) => set("name", e.target.value)} />
+          <Input label="Table limit" required type="number" min={1} max={10000} value={form.maxTables} onChange={(e) => set("maxTables", e.target.value)} />
         </div>
+        <Textarea label="Description" maxLength={500} rows={2} value={form.description} onChange={(e) => set("description", e.target.value)} />
+      </div>
 
-        {formData.pricing.length > 0 && (
-          <div className="pt-5 border-t border-theme-faded space-y-4">
-            <div>
-              <h3 className="text-sm font-semibold text-theme">Duration pricing (₹)</h3>
-              <p className="text-xs text-secondary mt-0.5">
-                Configure prices for supported durations (3, 6, and 12 months)
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {formData.pricing.map((tier, idx) => (
+      {isTrial ? (
+        <p className="text-sm text-secondary">Free for {trialDuration.durationDays} days. Each restaurant can use a trial once.</p>
+      ) : (
+        <div>
+          <h3 className="text-sm font-medium text-theme">Prices</h3>
+          <p className="text-xs text-secondary mt-0.5 mb-3">For the whole period. Leave a price empty to not sell that length.</p>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {durations.map((d) => (
+              <div key={d.durationDays} className="space-y-2">
                 <Input
-                  key={tier.duration}
-                  label={tier.durationDisplay}
+                  label={`${d.label} (₹)`}
                   type="number"
-                  min={0}
+                  min={1}
                   max={1000000}
-                  disabled={tier.duration === "free_trial"}
-                  value={tier.price}
-                  onChange={(e) => handleTierPriceChange(idx, e.target.value)}
+                  value={form.prices[d.durationDays]}
+                  onChange={(e) => setForm((f) => ({ ...f, prices: { ...f.prices, [d.durationDays]: e.target.value } }))}
                 />
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="pt-5 border-t border-theme-faded space-y-4">
-          <div>
-            <h3 className="text-sm font-semibold text-theme">
-              Included modules <span className="text-red-500">*</span>
-            </h3>
-            <p className="text-xs text-secondary mt-0.5">
-              Select modules included in this package ({formData.features.length} selected)
-            </p>
-            {featuresError && <p className="text-xs text-red-500 mt-1">{featuresError}</p>}
-          </div>
-          <div className="space-y-5">
-            {packageFeatureGroups.map((group) => (
-              <div key={group.group} className="space-y-2.5">
-                <h4 className="text-xs font-medium text-secondary">{group.group}</h4>
-                <div className="divide-y divide-theme-faded">
-                  {group.features.map((feature) => (
-                    <label
-                      key={feature.id}
-                      className="flex items-start gap-3 py-2.5 cursor-pointer hover:bg-surface-raised/40 transition-colors"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={formData.features.includes(feature.id)}
-                        onChange={() => handleFeatureToggle(feature.id)}
-                        className="mt-0.5 rounded border-theme text-primary accent-[var(--color-primary)]"
-                      />
-                      <div>
-                        <p className="font-medium text-theme text-sm">{feature.name}</p>
-                        <p className="text-xs text-secondary">{feature.description}</p>
-                      </div>
-                    </label>
-                  ))}
-                </div>
+                <label className="flex items-center gap-2 text-xs text-secondary cursor-pointer">
+                  <input
+                    type="radio"
+                    name="popular"
+                    checked={form.popular === d.durationDays}
+                    onChange={() => set("popular", d.durationDays)}
+                    className="accent-[var(--color-primary)]"
+                  />
+                  Mark as popular
+                </label>
               </div>
             ))}
           </div>
         </div>
+      )}
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-theme-faded">
-          <Button type="button" variant="secondary" onClick={closeAddModal}>
-            Cancel
-          </Button>
-          <Button type="submit" loading={loading}>
-            Save changes
-          </Button>
+      <div>
+        <h3 className="text-sm font-medium text-theme mb-3">Modules</h3>
+        {modules ? (
+          <ModulePicker modules={modules} value={form.features} onChange={(v) => set("features", v)} />
+        ) : modulesError ? (
+          <div className="flex items-center gap-3 text-sm text-theme">
+            {modulesError}
+            <Button type="button" size="sm" variant="secondary" onClick={fetchModules}>Try again</Button>
+          </div>
+        ) : (
+          <div className="h-24 rounded-lg bg-surface-raised animate-pulse" aria-label="Loading modules" />
+        )}
+      </div>
+
+      {customers > 0 && (
+        <div className="pt-4 border-t border-theme-faded">
+          <p className="text-sm text-secondary">
+            {customers === 1 ? "1 restaurant is" : `${customers} restaurants are`} on this plan. They keep the modules and table limit they bought until they renew.
+          </p>
+          <label className="flex items-center gap-2 text-sm text-theme mt-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.applyToCurrent}
+              onChange={(e) => set("applyToCurrent", e.target.checked)}
+              className="accent-[var(--color-primary)]"
+            />
+            Change modules and tables for them now
+          </label>
         </div>
-      </form>
+      )}
+
+      <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-theme-faded">
+        <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+        <Button type="submit" variant={plan ? "primary" : "secondary"} loading={saving === "save"}>{plan ? "Save changes" : "Save as draft"}</Button>
+        {!plan && (
+          <Button type="button" loading={saving === "publish"} onClick={() => save(true)}>Save and put on sale</Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+export default function AddEditPackageModal() {
+  const { showAddModal, closeAddModal, editingPackage } = usePackagesStore();
+  if (!showAddModal) return null;
+  return (
+    <Modal isOpen onClose={closeAddModal} title={editingPackage ? `Edit ${editingPackage.name}` : "New plan"} size="lg">
+      <PlanForm plan={editingPackage} onClose={closeAddModal} />
     </Modal>
   );
 }

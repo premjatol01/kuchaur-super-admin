@@ -113,7 +113,7 @@ export default function SubscriptionFilters({
         value={filters.search}
         onChange={(e) => onFilterChange("search", e.target.value)}
         onClear={() => onFilterChange("search", "")}
-        placeholder="Search restaurant, admin, package..."
+        placeholder="Search restaurant, owner or plan"
         maxLength={60}
         showCount
         className="flex-1"
@@ -141,7 +141,7 @@ export default function SubscriptionFilters({
 
         {onAssign && (
           <Button size="md" onClick={onAssign}>
-            <Plus size={14} strokeWidth={1.5} /> Assign Subscription
+            <Plus size={14} strokeWidth={1.5} /> Assign plan
           </Button>
         )}
 
@@ -166,20 +166,20 @@ export default function SubscriptionFilters({
                   onChange={(v) => handleDraftChange("status", v)} 
                   options={[
                     { value: "active", label: "Active" },
-                    { value: "expiring", label: "Expiring Soon" },
-                    { value: "expired", label: "Expired" },
+                    { value: "expiring", label: "Ends soon" },
+                    { value: "expired", label: "Ended" },
                     { value: "cancelled", label: "Cancelled" },
-                    { value: "scheduled", label: "Scheduled" },
+                    { value: "scheduled", label: "Booked" },
                   ]} 
                   placeholder="All Status" 
                 />
                 
                 <Select 
-                  label="Package" 
+                  label="Plan" 
                   value={draftFilters.package} 
                   onChange={(v) => handleDraftChange("package", v)} 
                   options={effectivePackages}
-                  placeholder="All Packages" 
+                  placeholder="All plans" 
                 />
 
                 <Select 
