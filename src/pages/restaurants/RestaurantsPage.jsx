@@ -2,6 +2,7 @@ import { getApiUrl } from "../../utils/network";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useRestaurantsStore } from "../../store/restaurantsStore";
+import { useAsyncAction } from "../../utils/useAsyncAction";
 import Button from "../../components/ui/Button";
 import SearchFilters from "./components/SearchFilters";
 import RestaurantTable from "./components/RestaurantTable";
@@ -32,6 +33,7 @@ export default function RestaurantsPage() {
     fetchRestaurants,
     bulkUpdateStatus,
   } = useRestaurantsStore();
+  const { busyKey, isBusy, run } = useAsyncAction();
 
   useEffect(() => {
     fetchRestaurants();
@@ -57,44 +59,49 @@ export default function RestaurantsPage() {
     showConfirm("toggleStatus", restaurant);
   };
 
-  const handleSendInvite = async (restaurant) => {
-    try {
-      toast.loading("Sending invitation...", { id: "invite" });
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${getApiUrl()}/restaurants/${restaurant._id || restaurant.id}/send-invite`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
+  const handleSendInvite = (restaurant) => {
+    const id = restaurant._id || restaurant.id;
+    return run(`invite:${id}`, async () => {
+      try {
+        toast.loading("Sending invitation...", { id: "invite" });
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${getApiUrl()}/restaurants/${id}/send-invite`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        const data = await response.json();
+        if (data.success) {
+          toast.success(`Invitation sent to ${restaurant.admin?.email}`, { id: "invite" });
+        } else {
+          toast.error(data.message || 'Failed to send invite', { id: "invite" });
         }
-      });
-      const data = await response.json();
-      if (data.success) {
-        toast.success(`Invitation sent to ${restaurant.admin?.email}`, { id: "invite" });
-      } else {
-        toast.error(data.message || 'Failed to send invite', { id: "invite" });
+      } catch {
+        toast.error('Network error', { id: "invite" });
       }
-    } catch {
-      toast.error('Network error', { id: "invite" });
-    }
+    });
   };
 
-  const handleBulkActivate = async () => {
-    try {
-      await bulkUpdateStatus(selectedRestaurants, 'active');
-      toast.success(`Activated ${selectedRestaurants.length} restaurants`);
-    } catch {
-      toast.error('Failed to activate restaurants');
-    }
-  };
+  const handleBulkActivate = () =>
+    run("bulkActivate", async () => {
+      try {
+        await bulkUpdateStatus(selectedRestaurants, 'active');
+        toast.success(`Activated ${selectedRestaurants.length} restaurants`);
+      } catch {
+        toast.error('Failed to activate restaurants');
+      }
+    });
 
-  const handleBulkDeactivate = async () => {
-    try {
-      await bulkUpdateStatus(selectedRestaurants, 'inactive');
-      toast.success(`Deactivated ${selectedRestaurants.length} restaurants`);
-    } catch {
-      toast.error('Failed to deactivate restaurants');
-    }
-  };
+  const handleBulkDeactivate = () =>
+    run("bulkDeactivate", async () => {
+      try {
+        await bulkUpdateStatus(selectedRestaurants, 'inactive');
+        toast.success(`Deactivated ${selectedRestaurants.length} restaurants`);
+      } catch {
+        toast.error('Failed to deactivate restaurants');
+      }
+    });
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
@@ -124,6 +131,7 @@ export default function RestaurantsPage() {
           onManageSubscription={handleManageSubscription}
           onManageFeatures={handleManageFeatures}
           onSendInvite={handleSendInvite}
+          sendingInviteId={busyKey?.startsWith("invite:") ? busyKey.slice(7) : null}
         />
 
         {/* Pinned Pagination at Bottom */}
@@ -141,13 +149,13 @@ export default function RestaurantsPage() {
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-surface border border-theme rounded-xl px-5 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] flex items-center gap-4 z-40">
           <span className="text-sm font-mono-tabular text-theme font-medium">{selectedRestaurants.length} selected</span>
           <div className="flex gap-2">
-            <Button variant="secondary" size="sm" onClick={handleBulkActivate}>
+            <Button variant="secondary" size="sm" loading={isBusy("bulkActivate")} disabled={isBusy()} onClick={handleBulkActivate}>
               Activate
             </Button>
-            <Button variant="secondary" size="sm" onClick={handleBulkDeactivate}>
+            <Button variant="secondary" size="sm" loading={isBusy("bulkDeactivate")} disabled={isBusy()} onClick={handleBulkDeactivate}>
               Deactivate
             </Button>
-            <Button variant="ghost" size="sm" onClick={clearSelection}>
+            <Button variant="ghost" size="sm" disabled={isBusy()} onClick={clearSelection}>
               Clear
             </Button>
           </div>

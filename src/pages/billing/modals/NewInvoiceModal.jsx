@@ -53,7 +53,7 @@ export default function NewInvoiceModal({ onClose, onCreated }) {
           <Input label="Due in days" required type="number" min="1" max="90" value={form.dueDays} onChange={set("dueDays")} />
         </div>
         <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
           <Button type="submit" loading={saving}>Create invoice</Button>
         </div>
       </form>

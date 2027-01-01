@@ -4,6 +4,7 @@ import { modulesAPI } from "../../api/modules";
 import { restaurantAPI } from "../../api/restaurantAPI";
 import { useModulesStore } from "../../store/modulesStore";
 import { useLoad } from "../../utils/useLoad";
+import { useAsyncAction } from "../../utils/useAsyncAction";
 import { showDate } from "../../utils/format";
 import Button from "../../components/ui/Button";
 import DataTable from "../../components/ui/DataTable";
@@ -40,7 +41,7 @@ function ActionModal({ title, submitLabel, danger, onSubmit, onClose, children }
       <form onSubmit={submit} className="space-y-4">
         {children}
         <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
           <Button type="submit" variant={danger ? "danger" : "primary"} loading={saving}>{submitLabel}</Button>
         </div>
       </form>
@@ -91,20 +92,22 @@ function PauseModule({ module, onClose, onSaved }) {
 function Catalog() {
   const { modules, error, fetchModules } = useModulesStore();
   const [open, setOpen] = useState(null); // { type, module }
+  const { isBusy, run } = useAsyncAction();
 
   useEffect(() => {
     fetchModules();
   }, [fetchModules]);
 
-  const resume = async (module) => {
-    try {
-      const res = await modulesAPI.update(module.key, { maintenance: false });
-      toast.success(res.message);
-      fetchModules();
-    } catch (err) {
-      toast.error(err.message || "Couldn't resume this module");
-    }
-  };
+  const resume = (module) =>
+    run(`resume:${module.key}`, async () => {
+      try {
+        const res = await modulesAPI.update(module.key, { maintenance: false });
+        toast.success(res.message);
+        await fetchModules();
+      } catch (err) {
+        toast.error(err.message || "Couldn't resume this module");
+      }
+    });
 
   const close = () => setOpen(null);
 
@@ -124,8 +127,13 @@ function Catalog() {
           {
             render: (m) => (
               <div className="flex gap-1">
-                <Button size="sm" variant="ghost" onClick={() => setOpen({ type: "edit", module: m })}>Edit</Button>
-                <Button size="sm" variant="ghost" onClick={() => (m.maintenance ? resume(m) : setOpen({ type: "pause", module: m }))}>
+                <Button size="sm" variant="ghost" disabled={isBusy(`resume:${m.key}`)} onClick={() => setOpen({ type: "edit", module: m })}>Edit</Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  loading={isBusy(`resume:${m.key}`)}
+                  onClick={() => (m.maintenance ? resume(m) : setOpen({ type: "pause", module: m }))}
+                >
                   {m.maintenance ? "Resume" : "Pause"}
                 </Button>
               </div>
@@ -173,6 +181,7 @@ function whyText(module, exception) {
 function ByRestaurant() {
   const [restaurantId, setRestaurantId] = useState("");
   const [changing, setChanging] = useState(null);
+  const { isBusy, run } = useAsyncAction();
 
   const loadRestaurants = useCallback(async () => (await restaurantAPI.getRestaurants({ limit: 500 })).data, []);
   const restaurants = useLoad(loadRestaurants);
@@ -183,15 +192,16 @@ function ByRestaurant() {
   const access = useLoad(loadAccess);
   const data = access.data?.restaurant.id === restaurantId ? access.data : null;
 
-  const removeException = async (module) => {
-    try {
-      const res = await modulesAPI.removeException(restaurantId, module.key);
-      toast.success(res.message);
-      access.reload();
-    } catch (err) {
-      toast.error(err.message || "Couldn't end this exception");
-    }
-  };
+  const removeException = (module) =>
+    run(`remove:${module.key}`, async () => {
+      try {
+        const res = await modulesAPI.removeException(restaurantId, module.key);
+        toast.success(res.message);
+        await access.reload();
+      } catch (err) {
+        toast.error(err.message || "Couldn't end this exception");
+      }
+    });
 
   return (
     <div className="space-y-4">
@@ -234,7 +244,14 @@ function ByRestaurant() {
             {
               render: (m) =>
                 m.exception ? (
-                  <Button size="sm" variant="ghost" onClick={() => removeException(m)}>End exception</Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    loading={isBusy(`remove:${m.key}`)}
+                    onClick={() => removeException(m)}
+                  >
+                    End exception
+                  </Button>
                 ) : ["", "plan"].includes(m.reason) ? (
                   <Button size="sm" variant="ghost" onClick={() => setChanging(m)}>Turn {m.available ? "off" : "on"}</Button>
                 ) : null,

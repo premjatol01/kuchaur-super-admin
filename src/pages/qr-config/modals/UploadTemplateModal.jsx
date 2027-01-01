@@ -119,7 +119,7 @@ export default function UploadTemplateModal() {
         </div>
 
         <div className="pt-4 flex justify-end gap-3 border-t border-theme-faded">
-          <Button variant="secondary" onClick={handleClose} type="button">Cancel</Button>
+          <Button variant="secondary" onClick={handleClose} type="button" disabled={loading}>Cancel</Button>
           <Button type="submit" loading={loading} disabled={!file || !name.trim()}>Upload</Button>
         </div>
       </form>

@@ -1,12 +1,13 @@
 import { getBackendOrigin } from "../../utils/network";
 import { useEffect } from "react";
-import { Plus, LayoutTemplate, Trash2, Edit3 } from "lucide-react";
+import { Plus, LayoutTemplate, Trash2, Edit3, Loader2 } from "lucide-react";
+import { useAsyncAction } from "../../utils/useAsyncAction";
 import Button from "../../components/ui/Button";
 import { useQRTemplateStore } from "../../store/qrTemplateStore";
 import UploadTemplateModal from "./modals/UploadTemplateModal";
 import MapCoordinatesModal from "./modals/MapCoordinatesModal";
 
-function TemplateCard({ template, onEdit, onDelete, API_BASE }) {
+function TemplateCard({ template, onEdit, onDelete, deleting = false, API_BASE }) {
   return (
     <div className="bg-surface border border-theme-faded rounded-2xl overflow-hidden flex flex-col group relative">
       {/* Canvas container for the template image */}
@@ -41,24 +42,28 @@ function TemplateCard({ template, onEdit, onDelete, API_BASE }) {
         </div>
         
         {/* Hover Actions overlay */}
-        <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-center justify-center gap-2.5 z-20">
+        <div className={`absolute inset-0 bg-black/55 transition-opacity duration-150 flex items-center justify-center gap-2.5 z-20 ${deleting ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
           <button 
+            type="button"
+            disabled={deleting}
             onClick={() => onEdit(template)}
-            className="p-2.5 bg-surface text-theme rounded-lg hover:bg-primary hover:text-white transition-colors duration-150 shadow-sm cursor-pointer"
+            className="p-2.5 bg-surface text-theme rounded-lg hover:bg-primary hover:text-white transition-colors duration-150 shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             title="Map QR coordinates"
           >
             <Edit3 size={16} strokeWidth={1.5} />
           </button>
           <button 
+            type="button"
+            disabled={deleting}
             onClick={() => {
               if (window.confirm(`Delete "${template.name}" template?`)) {
                 onDelete(template._id);
               }
             }}
-            className="p-2.5 bg-surface text-red-600 rounded-lg hover:bg-red-600 hover:text-white transition-colors duration-150 shadow-sm cursor-pointer"
+            className="p-2.5 bg-surface text-red-600 rounded-lg hover:bg-red-600 hover:text-white transition-colors duration-150 shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             title="Delete template"
           >
-            <Trash2 size={16} strokeWidth={1.5} />
+            {deleting ? <Loader2 size={16} strokeWidth={1.5} className="animate-spin" /> : <Trash2 size={16} strokeWidth={1.5} />}
           </button>
         </div>
       </div>
@@ -86,6 +91,7 @@ export default function QRConfigPage() {
     openMapModal, 
     deleteTemplate 
   } = useQRTemplateStore();
+  const { isBusy, run } = useAsyncAction();
 
   useEffect(() => {
     fetchTemplates();
@@ -118,7 +124,8 @@ export default function QRConfigPage() {
               key={template._id}
               template={template}
               onEdit={openMapModal}
-              onDelete={deleteTemplate}
+              deleting={isBusy(`delete:${template._id}`)}
+              onDelete={(id) => run(`delete:${id}`, () => deleteTemplate(id))}
               API_BASE={API_BASE}
             />
           ))}

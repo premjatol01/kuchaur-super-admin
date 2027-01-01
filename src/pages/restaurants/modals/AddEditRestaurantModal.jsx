@@ -767,6 +767,7 @@ export default function AddEditRestaurantModal() {
               <Button
                 type="button"
                 variant="secondary"
+                disabled={loading}
                 onClick={() => {
                   setErrors({});
                   setStep((s) => Math.max(1, s - 1));
@@ -776,7 +777,7 @@ export default function AddEditRestaurantModal() {
                 Previous
               </Button>
             ) : (
-              <Button type="button" variant="secondary" onClick={closeAddModal}>
+              <Button type="button" variant="secondary" disabled={loading} onClick={closeAddModal}>
                 Cancel
               </Button>
             )}
@@ -784,13 +785,13 @@ export default function AddEditRestaurantModal() {
 
           <div className="flex items-center gap-2">
             {step > 1 && (
-              <Button type="button" variant="ghost" onClick={closeAddModal}>
+              <Button type="button" variant="ghost" disabled={loading} onClick={closeAddModal}>
                 Cancel
               </Button>
             )}
 
             {step < 3 ? (
-              <Button type="button" onClick={handleNext}>
+              <Button type="button" disabled={loading} onClick={handleNext}>
                 Next
                 <ChevronRight size={15} strokeWidth={1.5} />
               </Button>

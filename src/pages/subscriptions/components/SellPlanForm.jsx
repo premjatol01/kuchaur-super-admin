@@ -163,7 +163,7 @@ export default function SellPlanForm({ restaurantId, restaurantField, fixedPlanI
       )}
 
       <div className="flex justify-end gap-3 pt-4 border-t border-theme-faded">
-        <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+        <Button type="button" variant="secondary" onClick={onClose} disabled={saving}>Cancel</Button>
         <Button type="submit" loading={saving} disabled={saving || quoteLoading || !quote || Boolean(quoteError)}>
           {mode === "invoice" && !quote?.isTrial ? "Send invoice" : submitLabel}
         </Button>

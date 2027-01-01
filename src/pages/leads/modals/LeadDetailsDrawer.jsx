@@ -1,6 +1,7 @@
 import { X, Edit2, ArrowRight, Phone, Mail, Building2, MapPin, User } from "lucide-react";
 import { toast } from "sonner";
 import { useLeadsStore } from "../../../store/leadsStore";
+import { useAsyncAction } from "../../../utils/useAsyncAction";
 import { leadStages, stageOrder } from "../data/leadData";
 import Button from "../../../components/ui/Button";
 import Select from "../../../components/ui/Select";
@@ -17,6 +18,7 @@ export default function LeadDetailsDrawer() {
     changeStage,
     toggleStatus
   } = useLeadsStore();
+  const { isBusy, run } = useAsyncAction();
 
   if (!showDetailsDrawer || !selectedLead) return null;
 
@@ -33,14 +35,15 @@ export default function LeadDetailsDrawer() {
     changeStage(selectedLead.id, newStage);
   };
 
-  const handleStatusToggle = async () => {
-    try {
-      await toggleStatus(selectedLead.id);
-      toast.success("Lead status updated");
-    } catch (err) {
-      toast.error("Failed to update status");
-    }
-  };
+  const handleStatusToggle = () =>
+    run("status", async () => {
+      try {
+        await toggleStatus(selectedLead.id);
+        toast.success("Lead status updated");
+      } catch (err) {
+        toast.error("Failed to update status");
+      }
+    });
 
   return (
     <div className="fixed inset-0 z-50">
@@ -150,6 +153,7 @@ export default function LeadDetailsDrawer() {
                 <Button 
                   variant={selectedLead.status === "active" ? "secondary" : "primary"}
                   size="md"
+                  loading={isBusy("status")}
                   onClick={handleStatusToggle}
                 >
                   {selectedLead.status === "active" ? "Deactivate" : "Activate"}

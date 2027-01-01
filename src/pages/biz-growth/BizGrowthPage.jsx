@@ -9,9 +9,11 @@ import {
   ExternalLink,
   Pencil,
   Trash2,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { bizGrowthApi } from "../../api/bizGrowth.api";
+import { useAsyncAction } from "../../utils/useAsyncAction";
 import Button from "../../components/ui/Button";
 import SearchInput from "../../components/ui/SearchInput";
 import Select from "../../components/ui/Select";
@@ -36,6 +38,7 @@ export default function BizGrowthPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [saving, setSaving] = useState(false);
+  const { isBusy, run } = useAsyncAction();
 
   const fetchResources = useCallback(async () => {
     setLoading(true);
@@ -95,32 +98,35 @@ export default function BizGrowthPage() {
     }
   };
 
-  const handleDelete = async (id, title) => {
+  const handleDelete = (id, title) => {
     if (!window.confirm(`Are you sure you want to delete "${title}"?`)) return;
-    try {
-      await bizGrowthApi.delete(id);
-      toast.success("Resource deleted successfully");
-      fetchResources();
-    } catch (err) {
-      toast.error(err?.response?.data?.message || "Failed to delete resource");
-    }
+    return run(`delete:${id}`, async () => {
+      try {
+        await bizGrowthApi.delete(id);
+        toast.success("Resource deleted successfully");
+        await fetchResources();
+      } catch (err) {
+        toast.error(err?.response?.data?.message || "Failed to delete resource");
+      }
+    });
   };
 
-  const handleToggleStatus = async (id) => {
-    try {
-      const res = await bizGrowthApi.toggleStatus(id);
-      const isSuccess = res?.success ?? res?.data?.success;
-      const updatedItem = res?.data?.data || res?.data;
-      if (isSuccess && updatedItem) {
-        toast.success(res?.message || res?.data?.message || "Status updated");
-        setItems((prev) =>
-          prev.map((item) => ((item._id === id || item.id === id) ? updatedItem : item))
-        );
+  const handleToggleStatus = (id) =>
+    run(`toggle:${id}`, async () => {
+      try {
+        const res = await bizGrowthApi.toggleStatus(id);
+        const isSuccess = res?.success ?? res?.data?.success;
+        const updatedItem = res?.data?.data || res?.data;
+        if (isSuccess && updatedItem) {
+          toast.success(res?.message || res?.data?.message || "Status updated");
+          setItems((prev) =>
+            prev.map((item) => ((item._id === id || item.id === id) ? updatedItem : item))
+          );
+        }
+      } catch {
+        toast.error("Failed to toggle status");
       }
-    } catch {
-      toast.error("Failed to toggle status");
-    }
-  };
+    });
 
   return (
     <div className="flex-1 min-h-0 flex flex-col space-y-4">
@@ -296,11 +302,16 @@ export default function BizGrowthPage() {
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <button
                           type="button"
+                          disabled={isBusy(`toggle:${id}`) || isBusy(`delete:${id}`)}
                           onClick={() => handleToggleStatus(id)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme-faded text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme-faded text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
                           title="Toggle status"
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${item.status === "active" ? "bg-[#16a34a]" : "bg-[#7b7266]"}`} />
+                          {isBusy(`toggle:${id}`) ? (
+                            <Loader2 size={12} className="animate-spin text-primary" />
+                          ) : (
+                            <span className={`w-1.5 h-1.5 rounded-full ${item.status === "active" ? "bg-[#16a34a]" : "bg-[#7b7266]"}`} />
+                          )}
                           <span>{item.status === "active" ? "Active" : "Inactive"}</span>
                         </button>
                       </td>
@@ -321,19 +332,25 @@ export default function BizGrowthPage() {
                           )}
                           <button
                             type="button"
+                            disabled={isBusy(`delete:${id}`)}
                             onClick={() => handleOpenEdit(item)}
-                            className="p-1.5 text-muted hover:text-theme hover:bg-surface-raised rounded-lg transition-colors duration-150 cursor-pointer"
+                            className="p-1.5 text-muted hover:text-theme hover:bg-surface-raised rounded-lg transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             title="Edit resource"
                           >
                             <Pencil size={15} strokeWidth={1.5} />
                           </button>
                           <button
                             type="button"
+                            disabled={isBusy(`delete:${id}`) || isBusy(`toggle:${id}`)}
                             onClick={() => handleDelete(id, item.title)}
-                            className="p-1.5 text-muted hover:text-red-600 hover:bg-red-500/10 rounded-lg transition-colors duration-150 cursor-pointer"
+                            className="p-1.5 text-muted hover:text-red-600 hover:bg-red-500/10 rounded-lg transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                             title="Delete resource"
                           >
-                            <Trash2 size={15} strokeWidth={1.5} />
+                            {isBusy(`delete:${id}`) ? (
+                              <Loader2 size={15} strokeWidth={1.5} className="animate-spin text-red-600" />
+                            ) : (
+                              <Trash2 size={15} strokeWidth={1.5} />
+                            )}
                           </button>
                         </div>
                       </td>

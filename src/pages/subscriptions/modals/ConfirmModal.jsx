@@ -59,7 +59,7 @@ export default function ConfirmModal() {
         </p>
       )}
       <div className="flex justify-end gap-3 pt-6">
-        <Button variant="secondary" onClick={hideConfirm}>Back</Button>
+        <Button variant="secondary" onClick={hideConfirm} disabled={saving}>Back</Button>
         <Button variant={cancelling ? "danger" : "primary"} loading={saving} onClick={confirm}>
           {cancelling ? "Cancel plan" : "Reactivate"}
         </Button>

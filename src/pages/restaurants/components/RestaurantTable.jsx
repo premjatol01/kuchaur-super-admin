@@ -1,7 +1,7 @@
 import { getBackendOrigin } from "../../../utils/network";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { MoreHorizontal, Eye, Edit2, Power, CreditCard, ToggleLeft, X, Mail } from "lucide-react";
+import { MoreHorizontal, Eye, Edit2, Power, CreditCard, ToggleLeft, X, Mail, Loader2 } from "lucide-react";
 import StatusBadge from "./StatusBadge";
 
 export default function RestaurantTable({ 
@@ -15,7 +15,8 @@ export default function RestaurantTable({
   onToggleStatus,
   onManageSubscription,
   onManageFeatures,
-  onSendInvite
+  onSendInvite,
+  sendingInviteId = null,
 }) {
   const [dropdownMenu, setDropdownMenu] = useState(null);
 
@@ -278,12 +279,18 @@ export default function RestaurantTable({
             <ToggleLeft size={15} strokeWidth={1.5} className="text-muted" /> 
             <span>Features</span>
           </button>
-          <button 
+          <button
+            type="button"
+            disabled={sendingInviteId === dropdownMenu.id}
             onClick={() => handleActionClick(onSendInvite, dropdownMenu.restaurant)}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-theme hover:bg-surface-raised transition-colors duration-150 text-left cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-theme hover:bg-surface-raised transition-colors duration-150 text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Mail size={15} strokeWidth={1.5} className="text-muted" /> 
-            <span>Send invite</span>
+            {sendingInviteId === dropdownMenu.id ? (
+              <Loader2 size={15} strokeWidth={1.5} className="text-muted animate-spin" />
+            ) : (
+              <Mail size={15} strokeWidth={1.5} className="text-muted" />
+            )}
+            <span>{sendingInviteId === dropdownMenu.id ? "Sending invite..." : "Send invite"}</span>
           </button>
           <div className="h-px bg-[var(--color-border)] my-1" />
           <button 

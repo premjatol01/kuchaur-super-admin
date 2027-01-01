@@ -1,16 +1,19 @@
 import { useRestaurantsStore } from "../../../store/restaurantsStore";
+import { useAsyncAction } from "../../../utils/useAsyncAction";
 import Button from "../../../components/ui/Button";
 
 export default function ConfirmModal() {
   const { showConfirmModal, confirmAction, selectedRestaurant, hideConfirm, toggleStatus } = useRestaurantsStore();
+  const { isBusy, run } = useAsyncAction();
 
   if (!showConfirmModal || !confirmAction) return null;
 
-  const handleConfirm = async () => {
-    if (confirmAction === "toggleStatus" && selectedRestaurant) {
-      await toggleStatus(selectedRestaurant._id || selectedRestaurant.id);
-    }
-  };
+  const handleConfirm = () =>
+    run("confirm", async () => {
+      if (confirmAction === "toggleStatus" && selectedRestaurant) {
+        await toggleStatus(selectedRestaurant._id || selectedRestaurant.id);
+      }
+    });
 
   const getContent = () => {
     switch (confirmAction) {
@@ -44,8 +47,8 @@ export default function ConfirmModal() {
         <h3 className="text-lg font-semibold text-theme mb-2">{content.title}</h3>
         <p className="text-sm text-secondary mb-6">{content.message}</p>
         <div className="flex justify-end gap-3">
-          <Button variant="secondary" onClick={hideConfirm}>Cancel</Button>
-          <Button variant={content.variant} onClick={handleConfirm}>
+          <Button variant="secondary" onClick={hideConfirm} disabled={isBusy()}>Cancel</Button>
+          <Button variant={content.variant} loading={isBusy("confirm")} onClick={handleConfirm}>
             {content.confirmLabel}
           </Button>
         </div>

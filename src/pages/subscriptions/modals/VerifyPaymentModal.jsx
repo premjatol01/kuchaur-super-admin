@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { X, CheckCircle, XCircle, ExternalLink, AlertCircle, Clock } from "lucide-react";
 import { useSubscriptionsStore } from "../../../store/subscriptionsStore";
+import { useAsyncAction } from "../../../utils/useAsyncAction";
 import Button from "../../../components/ui/Button";
 
 function getImageUrl(path) {
@@ -19,7 +20,7 @@ export default function VerifyPaymentModal() {
   const { verifyingPayment, showVerifyPaymentModal, closeVerifyPaymentModal, reviewPayment } = useSubscriptionsStore();
   const [reviewNote, setReviewNote] = useState("");
   const [noteError, setNoteError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const { isBusy, run } = useAsyncAction();
 
   useEffect(() => {
     if (showVerifyPaymentModal) {
@@ -36,13 +37,10 @@ export default function VerifyPaymentModal() {
   const rawUrl = payment.screenshotUrl || payment.screenshot?.url || payment.screenshot?.dataUrl || "";
   const imageUrl = getImageUrl(rawUrl);
 
-  const handleConfirm = async () => {
-    setLoading(true);
-    await reviewPayment(payment._id || payment.id, "confirmed", reviewNote);
-    setLoading(false);
-  };
+  const handleConfirm = () =>
+    run("confirm", () => reviewPayment(payment._id || payment.id, "confirmed", reviewNote));
 
-  const handleReject = async () => {
+  const handleReject = () => {
     const trimmed = reviewNote.trim();
     if (!trimmed) {
       const msg = "Please provide a rejection note explaining why the payment proof was rejected.";
@@ -57,9 +55,7 @@ export default function VerifyPaymentModal() {
       return;
     }
     setNoteError("");
-    setLoading(true);
-    await reviewPayment(payment._id || payment.id, "rejected", trimmed);
-    setLoading(false);
+    return run("reject", () => reviewPayment(payment._id || payment.id, "rejected", trimmed));
   };
 
   return (
@@ -220,7 +216,7 @@ export default function VerifyPaymentModal() {
             type="button"
             variant="secondary"
             onClick={closeVerifyPaymentModal}
-            disabled={loading}
+            disabled={isBusy()}
           >
             {isPending ? "Cancel" : "Close"}
           </Button>
@@ -229,9 +225,10 @@ export default function VerifyPaymentModal() {
             <div className="flex items-center gap-2.5">
               <Button
                 type="button"
-                className="bg-red-600 hover:bg-red-700 text-white border-red-600"
+                variant="danger"
                 onClick={handleReject}
-                disabled={loading}
+                loading={isBusy("reject")}
+                disabled={isBusy()}
               >
                 <XCircle size={14} /> Reject Payment
               </Button>
@@ -239,8 +236,8 @@ export default function VerifyPaymentModal() {
                 type="button"
                 className="bg-green-600 hover:bg-green-700 text-white border-green-600"
                 onClick={handleConfirm}
-                loading={loading}
-                disabled={loading}
+                loading={isBusy("confirm")}
+                disabled={isBusy()}
               >
                 <CheckCircle size={14} /> Confirm & Activate Subscription
               </Button>

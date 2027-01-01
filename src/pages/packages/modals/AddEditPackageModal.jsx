@@ -240,10 +240,10 @@ function PlanForm({ plan, onClose }) {
       )}
 
       <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-theme-faded">
-        <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button type="submit" variant={plan ? "primary" : "secondary"} loading={saving === "save"}>{plan ? "Save changes" : "Save as draft"}</Button>
+        <Button type="button" variant="secondary" onClick={onClose} disabled={Boolean(saving)}>Cancel</Button>
+        <Button type="submit" variant={plan ? "primary" : "secondary"} loading={saving === "save"} disabled={Boolean(saving)}>{plan ? "Save changes" : "Save as draft"}</Button>
         {!plan && (
-          <Button type="button" loading={saving === "publish"} onClick={() => save(true)}>Save and put on sale</Button>
+          <Button type="button" loading={saving === "publish"} disabled={Boolean(saving)} onClick={() => save(true)}>Save and put on sale</Button>
         )}
       </div>
     </form>

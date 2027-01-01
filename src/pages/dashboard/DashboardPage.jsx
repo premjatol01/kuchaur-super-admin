@@ -25,6 +25,7 @@ import {
   Legend,
 } from "recharts";
 import { getSuperAdminAnalytics } from "../../api/analytics.api";
+import Button from "../../components/ui/Button";
 
 // Custom Tooltip component for Recharts (crisp hairline, no blur)
 function CustomChartTooltip({ active, payload, label, prefix = "", suffix = "" }) {
@@ -140,13 +141,14 @@ export default function DashboardPage() {
             <AlertCircle size={16} strokeWidth={1.5} />
             <span>{error}</span>
           </div>
-          <button
-            type="button"
+          <Button
+            size="sm"
+            variant="secondary"
+            loading={loading}
             onClick={() => fetchAnalytics()}
-            className="font-medium underline cursor-pointer hover:text-red-800"
           >
             Retry
-          </button>
+          </Button>
         </div>
       )}
 

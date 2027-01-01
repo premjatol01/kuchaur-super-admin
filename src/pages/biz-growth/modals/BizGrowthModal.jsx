@@ -375,8 +375,8 @@ export default function BizGrowthModal({ isOpen, onClose, initialData, onSave, s
           <Button type="button" variant="secondary" onClick={onClose} disabled={saving} className="border-theme-faded">
             Cancel
           </Button>
-          <Button type="submit" disabled={saving || !title.trim()}>
-            {saving ? "Saving..." : isEditing ? "Update Resource" : "Create Resource"}
+          <Button type="submit" loading={saving} disabled={!title.trim()}>
+            {isEditing ? "Update Resource" : "Create Resource"}
           </Button>
         </div>
       </form>

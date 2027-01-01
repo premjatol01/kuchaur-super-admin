@@ -386,7 +386,7 @@ export default function AddEditLeadModal() {
         </div>
 
         <div className="flex justify-end gap-3 pt-4 border-t border-theme-faded">
-          <Button type="button" variant="secondary" onClick={closeAddModal}>
+          <Button type="button" variant="secondary" onClick={closeAddModal} disabled={loading}>
             Cancel
           </Button>
           <Button type="submit" loading={loading}>

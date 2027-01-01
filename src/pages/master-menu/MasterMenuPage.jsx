@@ -9,6 +9,7 @@ import ImageUploader from "../../components/ui/ImageUploader";
 import Pagination from "../restaurants/components/Pagination";
 import { Plus, Edit2, Loader2, ToggleLeft, ToggleRight, RotateCcw } from "lucide-react";
 import { masterMenuAPI } from "../../api/masterMenu";
+import { useAsyncAction } from "../../utils/useAsyncAction";
 import { toast } from "sonner";
 
 export default function MasterMenuPage() {
@@ -23,6 +24,7 @@ export default function MasterMenuPage() {
   const [items, setItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const { isBusy, run } = useAsyncAction();
 
   // Pagination states
   const [categoryPagination, setCategoryPagination] = useState({ page: 1, limit: 10 });
@@ -214,31 +216,33 @@ export default function MasterMenuPage() {
   const modalCatErr = modalTouched.categoryId ? liveModalErrors.categoryId : "";
   const modalDescErr = modalTouched.description ? liveModalErrors.description : "";
 
-  const handleToggleCategoryStatus = async (cat) => {
-    const newStatus = (cat.status === 'active' || !cat.status) ? 'inactive' : 'active';
-    try {
-      const submitData = new FormData();
-      submitData.append('status', newStatus);
-      await masterMenuAPI.updateCategory(cat._id, submitData);
-      setCategories(prev => prev.map(c => c._id === cat._id ? { ...c, status: newStatus } : c));
-      toast.success(`Category "${cat.name}" marked as ${newStatus}`);
-    } catch (error) {
-      toast.error(error.message || "Failed to update category status");
-    }
-  };
+  const handleToggleCategoryStatus = (cat) =>
+    run(`cat:${cat._id}`, async () => {
+      const newStatus = (cat.status === 'active' || !cat.status) ? 'inactive' : 'active';
+      try {
+        const submitData = new FormData();
+        submitData.append('status', newStatus);
+        await masterMenuAPI.updateCategory(cat._id, submitData);
+        setCategories(prev => prev.map(c => c._id === cat._id ? { ...c, status: newStatus } : c));
+        toast.success(`Category "${cat.name}" marked as ${newStatus}`);
+      } catch (error) {
+        toast.error(error.message || "Failed to update category status");
+      }
+    });
 
-  const handleToggleItemStatus = async (item) => {
-    const newStatus = (item.status === 'active' || !item.status) ? 'inactive' : 'active';
-    try {
-      const submitData = new FormData();
-      submitData.append('status', newStatus);
-      await masterMenuAPI.updateItem(item._id, submitData);
-      setItems(prev => prev.map(i => i._id === item._id ? { ...i, status: newStatus } : i));
-      toast.success(`Item "${item.name}" marked as ${newStatus}`);
-    } catch (error) {
-      toast.error(error.message || "Failed to update item status");
-    }
-  };
+  const handleToggleItemStatus = (item) =>
+    run(`item:${item._id}`, async () => {
+      const newStatus = (item.status === 'active' || !item.status) ? 'inactive' : 'active';
+      try {
+        const submitData = new FormData();
+        submitData.append('status', newStatus);
+        await masterMenuAPI.updateItem(item._id, submitData);
+        setItems(prev => prev.map(i => i._id === item._id ? { ...i, status: newStatus } : i));
+        toast.success(`Item "${item.name}" marked as ${newStatus}`);
+      } catch (error) {
+        toast.error(error.message || "Failed to update item status");
+      }
+    });
 
   const handleSave = async () => {
     setModalTouched({ name: true, categoryId: true, description: true });
@@ -413,9 +417,9 @@ export default function MasterMenuPage() {
               <p className="text-sm text-secondary">Loading {activeTab === "categories" ? "categories" : "menu items"}...</p>
             </div>
           ) : activeTab === "categories" ? (
-            <CategoriesTable categories={paginatedCategories} onEdit={handleEdit} onToggleStatus={handleToggleCategoryStatus} hasActiveFilters={hasActiveFilters} />
+            <CategoriesTable categories={paginatedCategories} onEdit={handleEdit} onToggleStatus={handleToggleCategoryStatus} isBusy={isBusy} hasActiveFilters={hasActiveFilters} />
           ) : (
-            <ItemsTable items={paginatedItems} onEdit={handleEdit} onToggleStatus={handleToggleItemStatus} hasActiveFilters={hasActiveFilters} />
+            <ItemsTable items={paginatedItems} onEdit={handleEdit} onToggleStatus={handleToggleItemStatus} isBusy={isBusy} hasActiveFilters={hasActiveFilters} />
           )}
         </div>
 
@@ -558,7 +562,7 @@ export default function MasterMenuPage() {
             </>
           )}
           <div className="flex justify-end gap-2 pt-4 border-t border-theme-faded">
-            <Button variant="secondary" onClick={() => setIsModalOpen(false)}>Cancel</Button>
+            <Button variant="secondary" disabled={isSaving} onClick={() => setIsModalOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} loading={isSaving}>Save</Button>
           </div>
         </div>
@@ -567,7 +571,7 @@ export default function MasterMenuPage() {
   );
 }
 
-function CategoriesTable({ categories, onEdit, onToggleStatus, hasActiveFilters }) {
+function CategoriesTable({ categories, onEdit, onToggleStatus, isBusy, hasActiveFilters }) {
   if (!categories.length) {
     return (
       <table className="w-full text-left border-collapse">
@@ -622,26 +626,36 @@ function CategoriesTable({ categories, onEdit, onToggleStatus, hasActiveFilters 
             <td className="px-6 py-3.5 text-xs text-secondary">{cat.description || "-"}</td>
             <td className="px-6 py-3.5 text-sm">
               <button
+                type="button"
+                disabled={isBusy(`cat:${cat._id}`)}
                 onClick={() => onToggleStatus(cat)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
                 title={`Click to mark as ${cat.status === 'active' || !cat.status ? 'inactive' : 'active'}`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${cat.status === 'active' || !cat.status ? 'bg-[#16a34a]' : 'bg-[#dc2626]'}`} />
+                {isBusy(`cat:${cat._id}`) ? (
+                  <Loader2 size={12} className="animate-spin text-primary" />
+                ) : (
+                  <span className={`w-1.5 h-1.5 rounded-full ${cat.status === 'active' || !cat.status ? 'bg-[#16a34a]' : 'bg-[#dc2626]'}`} />
+                )}
                 <span className="capitalize">{cat.status || 'active'}</span>
               </button>
             </td>
             <td className="px-6 py-3.5 text-right">
               <div className="flex items-center justify-end gap-1.5">
-                <button 
+                <button
+                  type="button"
+                  disabled={isBusy(`cat:${cat._id}`)}
                   onClick={() => onToggleStatus(cat)} 
-                  className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer flex items-center justify-center ${
+                  className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed ${
                     cat.status === 'active' || !cat.status
                       ? 'text-[#16a34a] hover:bg-emerald-500/10'
                       : 'text-muted hover:text-red-600 hover:bg-red-500/10'
                   }`}
                   title={cat.status === 'active' || !cat.status ? 'Deactivate category' : 'Activate category'}
                 >
-                  {cat.status === 'active' || !cat.status ? (
+                  {isBusy(`cat:${cat._id}`) ? (
+                    <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
+                  ) : cat.status === 'active' || !cat.status ? (
                     <ToggleRight size={18} strokeWidth={1.5} />
                   ) : (
                     <ToggleLeft size={18} strokeWidth={1.5} />
@@ -663,7 +677,7 @@ function CategoriesTable({ categories, onEdit, onToggleStatus, hasActiveFilters 
   );
 }
 
-function ItemsTable({ items, onEdit, onToggleStatus, hasActiveFilters }) {
+function ItemsTable({ items, onEdit, onToggleStatus, isBusy, hasActiveFilters }) {
   if (!items.length) {
     return (
       <table className="w-full text-left border-collapse">
@@ -727,26 +741,36 @@ function ItemsTable({ items, onEdit, onToggleStatus, hasActiveFilters }) {
             </td>
             <td className="px-6 py-3.5 text-sm">
               <button
+                type="button"
+                disabled={isBusy(`item:${item._id}`)}
                 onClick={() => onToggleStatus(item)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-surface-raised border border-theme text-xs font-medium text-theme cursor-pointer hover:border-[var(--color-primary)]/40 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
                 title={`Click to mark as ${item.status === 'active' || !item.status ? 'inactive' : 'active'}`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full ${item.status === 'active' || !item.status ? 'bg-[#16a34a]' : 'bg-[#dc2626]'}`} />
+                {isBusy(`item:${item._id}`) ? (
+                  <Loader2 size={12} className="animate-spin text-primary" />
+                ) : (
+                  <span className={`w-1.5 h-1.5 rounded-full ${item.status === 'active' || !item.status ? 'bg-[#16a34a]' : 'bg-[#dc2626]'}`} />
+                )}
                 <span className="capitalize">{item.status || 'active'}</span>
               </button>
             </td>
             <td className="px-6 py-3.5 text-right">
               <div className="flex items-center justify-end gap-1.5">
-                <button 
+                <button
+                  type="button"
+                  disabled={isBusy(`item:${item._id}`)}
                   onClick={() => onToggleStatus(item)} 
-                  className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer flex items-center justify-center ${
+                  className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed ${
                     item.status === 'active' || !item.status
                       ? 'text-[#16a34a] hover:bg-emerald-500/10'
                       : 'text-muted hover:text-red-600 hover:bg-red-500/10'
                   }`}
                   title={item.status === 'active' || !item.status ? 'Deactivate item' : 'Activate item'}
                 >
-                  {item.status === 'active' || !item.status ? (
+                  {isBusy(`item:${item._id}`) ? (
+                    <Loader2 size={16} strokeWidth={1.5} className="animate-spin" />
+                  ) : item.status === 'active' || !item.status ? (
                     <ToggleRight size={18} strokeWidth={1.5} />
                   ) : (
                     <ToggleLeft size={18} strokeWidth={1.5} />

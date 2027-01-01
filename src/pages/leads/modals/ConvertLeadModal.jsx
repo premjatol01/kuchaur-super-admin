@@ -604,15 +604,15 @@ export default function ConvertLeadModal() {
         <div className="px-6 py-4 border-t border-theme-faded flex justify-between">
           <div>
             {convertStep > 1 && (
-              <Button variant="secondary" onClick={handleBack}>
+              <Button variant="secondary" onClick={handleBack} disabled={loading}>
                 <ArrowLeft size={14} /> Back
               </Button>
             )}
           </div>
           <div className="flex gap-3">
-            <Button variant="secondary" onClick={closeConvertModal}>Cancel</Button>
+            <Button variant="secondary" onClick={closeConvertModal} disabled={loading}>Cancel</Button>
             {convertStep < 3 ? (
-              <Button onClick={handleNext}>
+              <Button onClick={handleNext} disabled={loading}>
                 Continue <ArrowRight size={14} />
               </Button>
             ) : (

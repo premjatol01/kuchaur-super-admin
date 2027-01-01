@@ -145,7 +145,7 @@ export default function BillingSettingsTab({ settings, ended, onSaved }) {
             <p className="text-sm text-secondary">No restaurant is affected today. From now on, service stops when a plan and its grace days are over.</p>
           )}
           <div className="flex justify-end gap-3">
-            <Button variant="secondary" onClick={() => setConfirming(false)}>Cancel</Button>
+            <Button variant="secondary" disabled={busy === "enforce"} onClick={() => setConfirming(false)}>Cancel</Button>
             <Button variant="danger" loading={busy === "enforce"} onClick={() => setEnforce(true)}>
               {ended.length ? `Stop ${plural(ended.length, "restaurant")}` : "Turn on"}
             </Button>

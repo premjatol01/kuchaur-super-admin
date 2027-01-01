@@ -45,7 +45,7 @@ export default function ConfirmModal() {
     <Modal isOpen onClose={hideConfirm} title={content.title} size="sm">
       <p className="text-sm text-secondary mb-6">{content.text}</p>
       <div className="flex justify-end gap-3">
-        <Button variant="secondary" onClick={hideConfirm}>Cancel</Button>
+        <Button variant="secondary" onClick={hideConfirm} disabled={saving}>Cancel</Button>
         <Button variant={content.danger ? "danger" : "primary"} loading={saving} onClick={confirm}>{content.label}</Button>
       </div>
     </Modal>

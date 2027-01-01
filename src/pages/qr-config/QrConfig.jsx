@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { Toaster } from "sonner";
 import { useQrConfigStore } from "./data/qrConfigStore";
+import { useAsyncAction } from "../../utils/useAsyncAction";
 import QrCodeList from "./components/QrCodeList";
 import QrFormModal from "./modals/QrFormModal";
 import ConfirmToggleModal from "./modals/ConfirmToggleModal";
@@ -23,6 +24,7 @@ export default function QrConfig() {
     qrCode: null,
   });
   const [toggleTarget, setToggleTarget] = useState(null);
+  const { isBusy, run } = useAsyncAction();
 
   useEffect(() => {
     fetchQrCodes();
@@ -42,10 +44,11 @@ export default function QrConfig() {
     }
   };
 
-  const handleToggleConfirm = async (qrCode) => {
-    await toggleStatus(qrCode.id);
-    setToggleTarget(null);
-  };
+  const handleToggleConfirm = (qrCode) =>
+    run("toggle", async () => {
+      await toggleStatus(qrCode.id);
+      setToggleTarget(null);
+    });
 
   return (
     <div className="p-4 sm:p-6">
@@ -82,7 +85,8 @@ export default function QrConfig() {
       {toggleTarget && (
         <ConfirmToggleModal
           qrCode={toggleTarget}
-          onCancel={() => setToggleTarget(null)}
+          loading={isBusy("toggle")}
+          onCancel={() => !isBusy("toggle") && setToggleTarget(null)}
           onConfirm={handleToggleConfirm}
         />
       )}

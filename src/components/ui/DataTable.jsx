@@ -6,7 +6,7 @@ export default function DataTable({ columns, rows, rowKey = (r) => r._id, loadin
     return (
       <div className="px-5 py-12">
         <p className="text-sm text-theme mb-3">{error}</p>
-        {onRetry && <Button variant="secondary" size="sm" onClick={onRetry}>Try again</Button>}
+        {onRetry && <Button variant="secondary" size="sm" loading={loading} onClick={onRetry}>Try again</Button>}
       </div>
     );
   }

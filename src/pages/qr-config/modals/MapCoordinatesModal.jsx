@@ -539,7 +539,7 @@ export default function MapCoordinatesModal() {
             <Button onClick={handleSave} loading={loading} className="w-full flex items-center justify-center gap-2">
               <Save size={16} /> Save Mapping
             </Button>
-            <Button variant="secondary" onClick={closeMapModal} className="w-full">
+            <Button variant="secondary" onClick={closeMapModal} disabled={loading} className="w-full">
               Close
             </Button>
           </div>

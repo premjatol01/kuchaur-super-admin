@@ -100,12 +100,12 @@ export default function InvoiceModal({ id, onClose, onChanged }) {
 
           {invoice.status === "issued" && step === "" && (
             <div className="flex flex-wrap gap-2 pt-4 border-t border-theme-faded">
-              <Button onClick={() => setStep("pay")}>Mark paid</Button>
-              <Button variant="secondary" loading={busy === "link"} onClick={copyLink}>Copy payment link</Button>
+              <Button disabled={Boolean(busy)} onClick={() => setStep("pay")}>Mark paid</Button>
+              <Button variant="secondary" loading={busy === "link"} disabled={Boolean(busy)} onClick={copyLink}>Copy payment link</Button>
               {invoice.razorpay?.linkId && (
-                <Button variant="secondary" loading={busy === "check"} onClick={() => run("check", () => billingAPI.checkPayment(id))}>Check Razorpay</Button>
+                <Button variant="secondary" loading={busy === "check"} disabled={Boolean(busy)} onClick={() => run("check", () => billingAPI.checkPayment(id))}>Check Razorpay</Button>
               )}
-              <Button variant="ghost" onClick={() => setStep("void")}>Void</Button>
+              <Button variant="ghost" disabled={Boolean(busy)} onClick={() => setStep("void")}>Void</Button>
             </div>
           )}
 
@@ -123,7 +123,7 @@ export default function InvoiceModal({ id, onClose, onChanged }) {
               </div>
               <div className="flex gap-2">
                 <Button type="submit" loading={busy === "pay"}>Mark {rupees(invoice.total)} paid</Button>
-                <Button type="button" variant="secondary" onClick={() => setStep("")}>Back</Button>
+                <Button type="button" variant="secondary" disabled={busy === "pay"} onClick={() => setStep("")}>Back</Button>
               </div>
             </form>
           )}
@@ -139,7 +139,7 @@ export default function InvoiceModal({ id, onClose, onChanged }) {
               <Input label="Reason" required maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} hint="A voided invoice can no longer be paid" />
               <div className="flex gap-2">
                 <Button type="submit" variant="danger" loading={busy === "void"}>Void invoice</Button>
-                <Button type="button" variant="secondary" onClick={() => setStep("")}>Back</Button>
+                <Button type="button" variant="secondary" disabled={busy === "void"} onClick={() => setStep("")}>Back</Button>
               </div>
             </form>
           )}

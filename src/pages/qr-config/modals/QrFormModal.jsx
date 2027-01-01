@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Select from "react-select";
 import { X, Upload, ImageOff } from "lucide-react";
 import { toast } from "sonner";
+import Button from "../../../components/ui/Button";
 import { getQrConfigSchema } from "../data/qrConfigSchema";
 
 const selectStyles = {
@@ -228,24 +229,12 @@ export default function QrFormModal({ qrCode, restaurants, onClose, onSubmit }) 
           </div>
 
           <div className="mt-2 flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-theme px-3.5 py-2 text-sm font-medium text-theme hover:bg-theme"
-            >
+            <Button type="button" variant="secondary" onClick={onClose} disabled={isSubmitting}>
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)] transition-colors disabled:opacity-60"
-            >
-              {isSubmitting
-                ? "Saving..."
-                : isEditMode
-                ? "Save changes"
-                : "Add QR Code"}
-            </button>
+            </Button>
+            <Button type="submit" loading={isSubmitting}>
+              {isEditMode ? "Save changes" : "Add QR Code"}
+            </Button>
           </div>
         </form>
       </div>

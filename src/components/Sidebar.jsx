@@ -16,8 +16,10 @@ import {
   LogOut,
   Utensils,
   X,
+  Loader2,
 } from "lucide-react";
 import useAuthStore from "../store/authStore";
+import { useAsyncAction } from "../utils/useAsyncAction";
 
 const NAV_GROUPS = [
   {
@@ -51,6 +53,7 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
   const navigate = useNavigate();
   const location = useLocation();
   const logout = useAuthStore((state) => state.logout);
+  const { isBusy, run } = useAsyncAction();
 
   const isProfileActive = location.pathname.startsWith("/profile");
   const isSettingsActive = location.pathname.startsWith("/settings");
@@ -217,16 +220,23 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
 
           <button
             type="button"
-            onClick={async () => {
-              onClose?.();
-              await logout();
-              navigate("/login", { replace: true });
-            }}
+            disabled={isBusy("logout")}
+            onClick={() =>
+              run("logout", async () => {
+                onClose?.();
+                await logout();
+                navigate("/login", { replace: true });
+              })
+            }
             title="Sign out"
             aria-label="Sign out"
-            className="h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-muted hover:text-red-600 hover:bg-red-500/10 transition-colors duration-150 cursor-pointer"
+            className="h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-muted hover:text-red-600 hover:bg-red-500/10 transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <LogOut size={16} strokeWidth={1.5} />
+            {isBusy("logout") ? (
+              <Loader2 size={16} strokeWidth={1.5} className="animate-spin text-red-600" />
+            ) : (
+              <LogOut size={16} strokeWidth={1.5} />
+            )}
           </button>
         </div>
       </aside>

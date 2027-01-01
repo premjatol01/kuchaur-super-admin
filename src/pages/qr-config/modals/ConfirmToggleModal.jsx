@@ -1,6 +1,7 @@
 import { X, AlertTriangle } from "lucide-react";
+import Button from "../../../components/ui/Button";
 
-export default function ConfirmToggleModal({ qrCode, onCancel, onConfirm }) {
+export default function ConfirmToggleModal({ qrCode, loading = false, onCancel, onConfirm }) {
   if (!qrCode) return null;
   const willActivate = qrCode.status !== "active";
 
@@ -12,8 +13,10 @@ export default function ConfirmToggleModal({ qrCode, onCancel, onConfirm }) {
             <AlertTriangle size={18} className="text-theme" />
           </div>
           <button
+            type="button"
             onClick={onCancel}
-            className="text-secondary hover:text-theme"
+            disabled={loading}
+            className="text-secondary hover:text-theme disabled:opacity-50 cursor-pointer"
             aria-label="Close"
           >
             <X size={18} />
@@ -30,18 +33,12 @@ export default function ConfirmToggleModal({ qrCode, onCancel, onConfirm }) {
         </p>
 
         <div className="mt-5 flex justify-end gap-2">
-          <button
-            onClick={onCancel}
-            className="rounded-lg border border-theme px-3.5 py-2 text-sm font-medium text-theme hover:bg-theme"
-          >
+          <Button variant="secondary" onClick={onCancel} disabled={loading}>
             Cancel
-          </button>
-          <button
-            onClick={() => onConfirm(qrCode)}
-            className="rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)] transition-colors"
-          >
+          </Button>
+          <Button loading={loading} onClick={() => onConfirm(qrCode)}>
             {willActivate ? "Activate" : "Deactivate"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -271,7 +271,8 @@ export default function SettingsPage() {
 
       <ConfirmationModal
         confirmation={confirmation}
-        onCancel={() => setConfirmation(null)}
+        isSaving={isSaving}
+        onCancel={() => !isSaving && setConfirmation(null)}
         onConfirm={() => confirmation?.onConfirm()}
       />
 

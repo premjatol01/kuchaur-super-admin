@@ -1,35 +1,36 @@
+import Button from '../../../components/ui/Button';
 import ModalShell from './ModalShell';
 
 /**
  * confirmation shape: { title, message, confirmLabel, tone: 'disable' | 'enable' }
  */
-export default function ConfirmationModal({ confirmation, onCancel, onConfirm }) {
+export default function ConfirmationModal({ confirmation, isSaving = false, onCancel, onConfirm }) {
   if (!confirmation) return null;
 
   const { title, message, confirmLabel, tone } = confirmation;
   const isDisable = tone === 'disable';
 
   return (
-    <ModalShell title={title} onClose={onCancel}>
+    <ModalShell title={title} onClose={isSaving ? undefined : onCancel}>
       <p className="text-sm text-secondary">{message}</p>
 
       <div className="mt-5 flex justify-end gap-2">
-        <button
+        <Button
           type="button"
+          variant="secondary"
           onClick={onCancel}
-          className="rounded-lg border border-theme px-4 py-2 text-sm font-medium text-theme hover:bg-gray-50 transition-colors"
+          disabled={isSaving}
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant={isDisable ? 'danger' : 'primary'}
+          loading={isSaving}
           onClick={onConfirm}
-          className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors ${
-            isDisable ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-600 hover:bg-teal-700'
-          }`}
         >
           {confirmLabel}
-        </button>
+        </Button>
       </div>
     </ModalShell>
   );
